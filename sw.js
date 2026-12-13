@@ -8,8 +8,8 @@
    - This file itself is never cached by the worker, and the browser re-checks it on every visit,
      so a new deploy is picked up, activated at once (skipWaiting + clients.claim) and old caches are removed.
    Bump VERSION only if you ever want to force-delete every saved file. */
-var VERSION='iq-v4';
-var CORE=['./','index.html','manifest.webmanifest','icon-192.png'];
+var VERSION='iq-v5';
+var CORE=['./','index.html','manifest.webmanifest','icon-192.png','data/pack1.js','data/pack2.js','data/pack3.js'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 var NET_WAIT=6000;   /* ms to wait for the network before falling back to the saved copy */
 
