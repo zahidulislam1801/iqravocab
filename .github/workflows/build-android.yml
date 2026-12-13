@@ -42,6 +42,17 @@ jobs:
           cp -r data www/
           cp apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png www/
 
+      - name: Put the tiny pictures inside the app
+        continue-on-error: true
+        run: node tools/get_pics.js
+
+      - name: Turn on one-tap Google sign-in (only when google-services.json is in the repo)
+        run: |
+          if [ -f google-services.json ]; then
+            node -e "const f='capacitor.config.json',j=require('./'+f);j.plugins={FirebaseAuthentication:{skipNativeAuth:true,providers:['google.com']}};require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+            echo "IQ_GOOGLE=1" >> $GITHUB_ENV
+          fi
+
       - name: Install and create Android project
         run: |
           npm install
@@ -49,7 +60,12 @@ jobs:
           npm install @capacitor/browser@$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
           npm install @capacitor/filesystem@$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
           npm install @capacitor/share@$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
+          if [ "$IQ_GOOGLE" = "1" ]; then npm install firebase@10 @capacitor-firebase/authentication@6; fi
           npx cap add android
+          if [ "$IQ_GOOGLE" = "1" ]; then
+            cp google-services.json android/app/
+            sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+          fi
           npx cap sync android
 
       - name: Apply IQRA Vocab name and logo

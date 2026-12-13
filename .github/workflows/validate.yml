@@ -68,7 +68,7 @@ jobs:
           if "REPO-NAME" in html:
               warns.append("index.html still contains REPO-NAME in the share-preview image link")
 
-          for name in re.findall(r'<script src="(data/pack\d\.js)">', html):
+          for name in re.findall(r'<script src="(data/pack\d\.js)(?:\?v=\w+)?">', html):
               if need(name):
                   if os.path.getsize(name) > 25*1048576: errors.append(name+" is over 25 MiB")
                   if subprocess.run(["node","--check",name]).returncode: errors.append(name+" is broken")
