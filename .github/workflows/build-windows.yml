@@ -34,6 +34,12 @@ jobs:
         run: |
           Copy-Item index.html, manifest.webmanifest, logo.svg, privacy.html, terms.html desktop\
           Copy-Item icon-512.png desktop\icon.png
+          Copy-Item data desktop\data -Recurse
+
+      - name: Put the small pictures inside the installer
+        continue-on-error: true
+        run: |
+          node -e "const fs=require('fs');(async()=>{const j=await (await fetch('https://zahidulislam1801.github.io/iqra-media/manifest/index.json')).json();const r=await fetch(j.pack.g);if(!r.ok)throw new Error('HTTP '+r.status);fs.writeFileSync('desktop/pictures.pack',Buffer.from(await r.arrayBuffer()));console.log('pictures',fs.statSync('desktop/pictures.pack').size)})()"
 
       - name: Stamp build number into the app
         run: |

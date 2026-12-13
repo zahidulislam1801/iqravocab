@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir www
           cp index.html manifest.webmanifest logo.svg privacy.html terms.html www/
+          cp -r data www/
           cp apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png www/
 
       - name: Install and create Android project

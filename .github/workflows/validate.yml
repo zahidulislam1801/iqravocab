@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'data/**'
       - 'sw.js'
       - 'manifest.webmanifest'
       - 'firebase-messaging-sw.js'
@@ -18,7 +19,7 @@ on:
 
 env:
   # Fewer JSON data blocks than this means data may have been deleted. Raise it if you add more.
-  MIN_DATA_BLOCKS: 33
+  MIN_DATA_BLOCKS: 1
 
 jobs:
   validate:
@@ -67,10 +68,16 @@ jobs:
           if "REPO-NAME" in html:
               warns.append("index.html still contains REPO-NAME in the share-preview image link")
 
+          for name in re.findall(r'<script src="(data/pack\d\.js)">', html):
+              if need(name):
+                  if os.path.getsize(name) > 25*1048576: errors.append(name+" is over 25 MiB")
+                  if subprocess.run(["node","--check",name]).returncode: errors.append(name+" is broken")
+          if html.count("<!--iqra:") < 20: errors.append("data markers missing from index.html")
+
           # 3. Every script: JSON must parse, JavaScript must have valid syntax
           tmp = tempfile.mkdtemp()
           js_ok = json_ok = 0
-          for n, (attrs, body) in enumerate(re.findall(r"<script([^>]*)>(.*?)</script>", html, re.S)):
+          for n, (attrs, body) in enumerate(x for x in re.findall(r"<!--.*?-->|<style\b[^>]*>.*?</style>|<script([^>]*)>(.*?)</script>", html, re.S) if x != ("","")):
               m = re.search(r'id="([^"]+)"', attrs)
               label = f"#{n}" + (f" ({m.group(1)})" if m else "")
               if "application/json" in attrs:
