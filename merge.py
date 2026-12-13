@@ -7,6 +7,6 @@ for f in glob.glob(os.path.join(root,'data','pack*.js')):
     for line in open(f,encoding='utf-8',newline='').read().split('\n'):
         m=re.match(r'\(function\(\)\{.*?s\.id=("[\w-]+");s\.textContent=(".*");document\.head',line)
         if m: data[json.loads(m.group(1))]=json.loads(m.group(2))
-s=re.sub(r'<script src="data/pack\d\.js"></script>(?=<!--iqra:)','',s)
+s=re.sub(r'<script src="data/pack\d\.js(?:\?v=\w+)?"></script>(?=<!--iqra:)','',s)
 s=re.sub(r'<!--iqra:([\w-]+)-->',lambda m:'<script type="application/json" id="%s">%s</script>'%(m.group(1),data[m.group(1)]),s)
 open(out,'w',encoding='utf-8',newline='').write(s); print('OK',out,len(data),'blocks')

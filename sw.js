@@ -8,8 +8,9 @@
    - This file itself is never cached by the worker, and the browser re-checks it on every visit,
      so a new deploy is picked up, activated at once (skipWaiting + clients.claim) and old caches are removed.
    Bump VERSION only if you ever want to force-delete every saved file. */
-var VERSION='iq-v5';
-var CORE=['./','index.html','manifest.webmanifest','icon-192.png','data/pack1.js','data/pack2.js','data/pack3.js'];
+var VERSION='iq-v6';
+var DATA='iqdata';   /* word data: saved once per version */
+var CORE=['./','index.html','manifest.webmanifest','icon-192.png'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 var NET_WAIT=6000;   /* ms to wait for the network before falling back to the saved copy */
 
@@ -21,7 +22,7 @@ self.addEventListener('install',function(e){
 
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){
-    return Promise.all(ks.filter(function(k){return k!==VERSION&&k.indexOf('iq-')===0;}).map(function(k){return caches.delete(k);}));
+    return Promise.all(ks.filter(function(k){return k!==VERSION&&k!==DATA&&k.indexOf('iq-')===0;}).map(function(k){return caches.delete(k);}));
   }).then(function(){return self.clients.claim();}));
 });
 
@@ -56,6 +57,12 @@ self.addEventListener('fetch',function(e){
   var font=FONT_HOSTS.indexOf(u.hostname)>-1;
   if(!same&&!font)return;                                   /* Firebase, APIs, auth: never touched */
   if(same&&/(^|\/)(firebase-messaging-sw|sw)\.js$/.test(u.pathname))return;   /* worker scripts: always straight from the network */
+  if(same&&/\/data\/pack\d\.js$/.test(u.pathname)){          /* data: saved copy first; a new ?v= replaces it */
+    e.respondWith(caches.open(DATA).then(function(c){return c.match(r).then(function(h){
+      return h||fetch(r).then(function(n){if(n.ok){var copy=n.clone();c.keys().then(function(ks){ks.forEach(function(k){if(new URL(k.url).pathname===u.pathname)c.delete(k);});c.put(r,copy);});}return n;});
+    });}));
+    return;
+  }
   if(font){                                                  /* fonts: cache first */
     e.respondWith(caches.match(r).then(function(h){
       return h||fetch(r).then(function(n){var c=n.clone();caches.open(VERSION).then(function(x){x.put(r,c);});return n;});
@@ -63,7 +70,9 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(r.mode==='navigate'){                                   /* the app page: newest copy first, saved copy if offline/slow */
-    e.respondWith(networkFirst(r,'index.html',NET_WAIT));
+    var fresh=networkFirst(r,'index.html',0);       /* open the saved page at once, refresh it for next time */
+    e.waitUntil(fresh.catch(function(){}));
+    e.respondWith(caches.open(VERSION).then(function(c){return c.match('index.html');}).then(function(h){return h||fresh;}));
     return;
   }
   e.respondWith(networkFirst(r,r,0));                        /* every other own file */
