@@ -22,7 +22,9 @@
       "manifest.webmanifest",
       "logo.svg",
       "privacy.html",
-      "terms.html"
+      "terms.html",
+      "data/**",
+      "pictures.pack"
     ],
     "win": {
       "target": "nsis"
