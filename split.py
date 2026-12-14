@@ -5,11 +5,18 @@ src=sys.argv[1] if len(sys.argv)>1 else 'index.full.html'; out=sys.argv[2] if le
 s=open(src,encoding='utf-8',newline='').read()
 PAT=re.compile(r'<script type="application/json" id="([\w-]+)">(.*?)</script>',re.S)
 big=[m for m in PAT.finditer(s) if len(m.group(2))>150000]
-total=sum(len(m.group(2).encode()) for m in big); packs=[[]]; n=0
+# keep every block in the pack it is already in, so one edit changes only one pack
+old={}
+for k in (1,2,3):
+    f=os.path.join(out,'data','pack%d.js'%k)
+    if os.path.exists(f):
+        for i in re.findall(r'^\(function\(\)\{.*?s\.id="([\w-]+)"',open(f,encoding='utf-8').read(),re.M): old[i]=k
+packs=[[],[],[]]; size=[0,0,0]
 for m in big:
-    z=len(m.group(2).encode())
-    if n+z>total/3*1.05 and packs[-1] and len(packs)<3: packs.append([]); n=0
-    packs[-1].append(m); n+=z
+    k=old.get(m.group(1),0)-1
+    if k<0: k=size.index(min(size))
+    packs[k].append(m); size[k]+=len(m.group(2).encode())
+packs=[p for p in packs if p]
 os.makedirs(os.path.join(out,'data'),exist_ok=True); edits=[]
 for k,p in enumerate(packs,1):
     js=''.join('(function(){var s=document.createElement("script");s.type="application/json";s.id=%s;s.textContent=%s;document.head.appendChild(s)})();\n'%(json.dumps(m.group(1)),json.dumps(m.group(2),ensure_ascii=False)) for m in p)
