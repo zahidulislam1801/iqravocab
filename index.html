@@ -48763,3 +48763,29 @@ new MutationObserver(queue).observe(document.documentElement,{childList:true,sub
 window.addEventListener('resize',queue);window.addEventListener('load',queue);queue();
 })();
 </script>
+<style id="iq-fix-ui">
+#app button,.rchip,.relbtn,.rit>button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+</style>
+<script id="iq-fix-heads">
+/* Adds the missing "Closest words" / "Antonyms / opposite" headings on cards where only the hidden toggle buttons were built. Same markup the other cards already use. */
+(function(){
+  var T={syn:'Closest words',ant:'Antonyms / opposite'},q=0;
+  function fix(){
+    q=0;
+    try{
+      var g=document.querySelectorAll('article.wcard .rel[data-ijr] .relcols>.syn,article.wcard .rel[data-ijr] .relcols>.ant');
+      for(var i=0;i<g.length;i++){
+        var e=g[i],k=e.classList.contains('syn')?'syn':'ant';
+        if(e.querySelector(':scope>h4')||!e.querySelector(':scope>.rlist,:scope>.g28pan'))continue;
+        var h=document.createElement('h4');h.appendChild(document.createTextNode(T[k]));
+        var sm=document.createElement('small');sm.textContent=' Tap each word';h.appendChild(sm);
+        var b=e.querySelector(':scope>.relbtn');
+        if(b)b.after(h);else e.insertBefore(h,e.firstChild);
+      }
+    }catch(x){}
+  }
+  function queue(){if(!q){q=1;(window.requestAnimationFrame||setTimeout)(fix);}}
+  new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+  queue();
+})();
+</script>
