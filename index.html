@@ -34690,7 +34690,7 @@ App.addListener('backButton',function(){
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.tm-exit .tm-act .btn:not(.primary)');if(b)setTimeout(leave,350);},true);   /* the "Exit app" button really closes the app */
 })();
 </script>
-<script id="iq-boot-done">/* show the home page only when its own look (fonts + ghost letter decoration) is fully ready */(function(){var D=document,R=D.documentElement,B=D.getElementById("iq-boot"),fin=0,t0=Date.now(),AR="\u0625\u0642\u0631\u0623";function out(){if(fin)return;fin=1;requestAnimationFrame(function(){R.classList.remove("iq-boot");var s=R.style;s.removeProperty("--iqb-bg");s.removeProperty("--iqb-ink");s.removeProperty("--iqb-ac");if(!B)return;B.classList.add("out");setTimeout(function(){if(B.parentNode)B.remove();},520);});}function frames(n,f){if(n<=0)return f();requestAnimationFrame(function(){frames(n-1,f);});}var cT=0;function poll(){var T=Date.now()-t0,deco=R.hasAttribute("data-iq35")||T>3200;if(D.readyState==="complete"&&!cT)cT=Date.now();var ready=cT?(Date.now()-cT>=Math.min(1600,Math.max(500,.12*(cT-t0)))):T>30000;if(deco&&T>=900&&ready)setTimeout(function(){frames(3,out);},380);else setTimeout(poll,60);}function deco(){var d=0,f=function(){if(d)return;d=1;poll();};try{Promise.all([D.fonts.load('700 120px "Noorehira"',AR),D.fonts.ready]).then(f,f);}catch(x){f();}setTimeout(f,1600);}function settle(){frames(2,function(){var g=0,f=function(){if(!g){g=1;deco();}};if(D.fonts&&D.fonts.ready)D.fonts.ready.then(f,f);setTimeout(f,500);});}function go(){var t1=Date.now();(function chk(){var L=D.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis.com"]'),ok=true,i;for(i=0;i<L.length;i++)if(!L[i].dataset.d)ok=false;if(ok||Date.now()-t1>1400)settle();else setTimeout(chk,50);})();}if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();setTimeout(out,40000);})();</script>
+<script id="iq-boot-done">/* show the home page only when its own look (fonts + ghost letter decoration) is fully ready */(function(){var D=document,R=D.documentElement,B=D.getElementById("iq-boot"),fin=0,t0=Date.now(),AR="\u0625\u0642\u0631\u0623";function out(){if(fin)return;fin=1;requestAnimationFrame(function(){R.classList.remove("iq-boot");var s=R.style;s.removeProperty("--iqb-bg");s.removeProperty("--iqb-ink");s.removeProperty("--iqb-ac");if(!B)return;B.classList.add("out");setTimeout(function(){if(B.parentNode)B.remove();},520);});}function frames(n,f){if(n<=0)return f();requestAnimationFrame(function(){frames(n-1,f);});}var cT=0,DL=/^#.{2,}/.test(location.hash||'');function poll(){var T=Date.now()-t0,deco=R.hasAttribute("data-iq35")||T>(DL?1200:3200);if(D.readyState==="complete"&&!cT)cT=Date.now();var ready=cT?(Date.now()-cT>=(DL?60:Math.min(1600,Math.max(500,.12*(cT-t0))))):T>30000;if(deco&&T>=(DL?200:900)&&ready)setTimeout(function(){frames(DL?1:3,out);},DL?30:380);else setTimeout(poll,DL?30:60);}function deco(){var d=0,f=function(){if(d)return;d=1;poll();};try{Promise.all([D.fonts.load('700 120px "Noorehira"',AR),D.fonts.ready]).then(f,f);}catch(x){f();}setTimeout(f,1600);}function settle(){frames(2,function(){var g=0,f=function(){if(!g){g=1;deco();}};if(D.fonts&&D.fonts.ready)D.fonts.ready.then(f,f);setTimeout(f,500);});}function go(){var t1=Date.now();(function chk(){var L=D.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis.com"]'),ok=true,i;for(i=0;i<L.length;i++)if(!L[i].dataset.d)ok=false;if(ok||Date.now()-t1>1400)settle();else setTimeout(chk,50);})();}if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();setTimeout(out,40000);})();</script>
 
 <style id="iq-setscreen-css">
 /* ============================================================================================
@@ -43006,7 +43006,7 @@ function allCSS(){var s='';
 function injectCSS(){if(document.getElementById('iql-css'))return;var st=document.createElement('style');st.id='iql-css';st.textContent=allCSS();document.head.appendChild(st);}
 function fonts(){if(document.getElementById('iql-fonts'))return;try{var l=document.createElement('link');l.id='iql-fonts';l.rel='stylesheet';l.href=FONT_URL;document.head.appendChild(l);}catch(e){}}
 /* ---- storage ---- */
-function ldv(){try{var v=localStorage.getItem(KEY);return LOOKS.some(function(l){return l.id===v;})?v:'classic';}catch(e){return 'classic';}}
+function ldv(){try{var v=localStorage.getItem(KEY);return LOOKS.some(function(l){return l.id===v;})?v:'mkt';}catch(e){return 'mkt';}}
 function svv(v){try{localStorage.setItem(KEY,v);}catch(e){}}
 function apply(id){var h=document.documentElement;if(!id||id==='classic'){h.removeAttribute('data-iqlook');return;}h.setAttribute('data-iqlook',id);fonts();}
 /* ---- the sheet ---- */
@@ -48764,8 +48764,41 @@ window.addEventListener('resize',queue);window.addEventListener('load',queue);qu
 })();
 </script>
 <style id="iq-fix-ui">
-#app button,.rchip,.relbtn,.rit>button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#app button,#app [role=button],.rchip,.relbtn,.rit>button,.rlist,.relcols,.bx-row,.bx-row *:not(.dd-det):not(.dd-det *),.wp-as .wp-cap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.rchip,.relbtn{touch-action:manipulation;transition:none!important}
+.rit .dbox,.dd-det.show{animation-duration:.12s!important}
+/* Other forms: rows that open details */
+html body article.wcard .bx-row.dd-has{border-radius:16px!important;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line))!important;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 9%,var(--surface)),var(--surface))!important;padding:8px 14px!important;cursor:pointer;touch-action:manipulation;transition:border-color .12s,box-shadow .12s}
+html body article.wcard .bx-row.dd-has:active{filter:brightness(.97)}
+html body article.wcard .bx-row.dd-has.dd-on{border-color:var(--brand)!important;box-shadow:0 8px 18px -12px var(--brand)}
+html body article.wcard .bx-row.dd-has>.bx-tag{background:var(--brand)!important;color:#fff!important;border-radius:999px!important;padding:3px 10px!important;font-weight:800}
+html body article.wcard .bx-row.dd-has>.dd-det{background:color-mix(in srgb,var(--brand) 7%,var(--surface))!important;border-left:3px solid var(--brand)!important;margin:8px 0 2px!important;width:100%}
+
+/* Collocations: chips without an example sit side by side; chips with an example keep their own full row */
+html body article.wcard .wp-cl.dd-ci-list{display:flex!important;flex-wrap:wrap;align-items:flex-start;gap:8px 8px}
+html body article.wcard .wp-cl.dd-ci-list>.dd-row{margin:0!important}
+html body article.wcard .wp-cl.dd-ci-list>.dd-row.dd-plain{flex:0 0 auto;max-width:100%}
+html body article.wcard .wp-cl.dd-ci-list>.dd-row:not(.dd-plain){flex:0 0 100%;min-width:0}
+html body article.wcard .wp-cl.dd-ci-list>.dd-row[hidden]{display:none!important}
+/* Quick revision cards: picture is a square on the right, under the check box / star row; word stays on the left. Card height is not changed. */
+html body :is(#iqq,.wbc-root,.wbc-end) .qc{position:relative}
+html body :is(#iqq,.wbc-root,.wbc-end) .qc .r1{position:relative}
+html body :is(#iqq,.wbc-root,.wbc-end) .qc .dd-qp{position:absolute!important;top:var(--qpt,46px)!important;right:0!important;left:auto!important;order:0!important;width:var(--qps,84px)!important;height:var(--qps,84px)!important;min-width:0!important;margin:0!important;padding:0!important;border-radius:14px!important;overflow:hidden;border:1px solid color-mix(in srgb,var(--brand) 25%,var(--line))!important;background:var(--surface-2);box-shadow:0 6px 14px -9px rgba(0,0,0,.45);z-index:2}
+html body :is(#iqq,.wbc-root,.wbc-end) .qc .dd-qp[hidden]{display:none!important}
+html body :is(#iqq,.wbc-root,.wbc-end) .qc .dd-qp img{display:block;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;border-radius:0!important}
+html body :is(#iqq,.wbc-root,.wbc-end) .qc:has(.dd-qp:not([hidden])) :is(.p,.d,.b){margin-right:var(--qpm,96px)!important}
 </style>
+<script id="iq-fix-sel">
+/* Tapping chips, forms and buttons must open their details, never start a text selection (which also pops the phone's own dictionary sheet). */
+(function(){
+  var Z='.rlist,.relcols,.bx-row,.rchip,.relbtn,.wp-as,button,[role=button]',K='.dd-det,.dbox,input,textarea';
+  function el(e){var t=e.target;return t&&(t.nodeType===1?t:t.parentElement);}
+  function hit(e){var t=el(e);return t&&t.closest&&t.closest(Z)&&!t.closest(K);}
+  document.addEventListener('selectstart',function(e){if(hit(e))e.preventDefault();},true);
+  document.addEventListener('contextmenu',function(e){var t=el(e);if(t&&t.closest&&t.closest('.rlist,.bx-row,.rchip')&&!t.closest(K))e.preventDefault();},true);
+  document.addEventListener('click',function(e){if(!hit(e))return;try{var g=getSelection();if(g&&!g.isCollapsed)g.removeAllRanges();}catch(x){}},true);
+})();
+</script>
 <script id="iq-fix-heads">
 /* Adds the missing "Closest words" / "Antonyms / opposite" headings on cards where only the hidden toggle buttons were built. Same markup the other cards already use. */
 (function(){
@@ -48787,5 +48820,22 @@ window.addEventListener('resize',queue);window.addEventListener('load',queue);qu
   function queue(){if(!q){q=1;(window.requestAnimationFrame||setTimeout)(fix);}}
   new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
   queue();
+})();
+</script>
+<script id="iq-fix-pic">
+/* Quick revision: sizes the square picture to the free space between the check-box/star row and the example, on the right. */
+(function(){
+  var Q='#iqq .qc,.wbc-root .qc,.wbc-end .qc',n=0;
+  function place(c){
+    var rd=c.querySelector('.rd'),q=c.querySelector('.dd-qp'),x=c.querySelector('.x');
+    if(!rd||!q||q.hidden)return;
+    var cr=c.getBoundingClientRect(),t=rd.getBoundingClientRect().bottom-cr.top+4;
+    var xt=x?x.getBoundingClientRect().top-cr.top:t+80,sz=Math.max(60,Math.min(104,Math.round(xt-t-4)));
+    c.style.setProperty('--qpt',Math.round(t)+'px');c.style.setProperty('--qps',sz+'px');c.style.setProperty('--qpm',(sz+12)+'px');
+  }
+  function run(){n=0;try{var l=document.querySelectorAll(Q);for(var i=0;i<l.length;i++)place(l[i]);}catch(e){}}
+  function queue(){if(!n){n=1;(window.requestAnimationFrame||setTimeout)(run);}}
+  new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','src']});
+  window.addEventListener('resize',queue);
 })();
 </script>
