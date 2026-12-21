@@ -34714,6 +34714,17 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 @media (min-width:760px){.hub-head.iqss .mktk.rvtk.rvpm.iqss-scr{height:150px}.iqss-scr .rxrow{padding:12px 20px 12px 18px;gap:16px}.iqss-scr .rxorb{width:58px;height:58px}.iqss-scr.rvpm .rxico img{width:58px;height:58px}}
 @media (prefers-reduced-motion:reduce){.iqss-track i{animation:none}}
 .iqss-scr.idle,.iqss-scr.idle *{animation-play-state:paused!important}
+/* picture beat: right after a word appears, its picture shows once */
+.iqss-scr .rxln.rxpic{display:flex;align-items:center;gap:12px;height:100%;line-height:1}
+.iqss-scr .rxpic .rxpw{flex:none;width:78px;height:78px;border-radius:14px;overflow:hidden;background:hsl(var(--rvh) 40% 50%/.12);box-shadow:0 0 0 1px hsl(var(--rvh) 80% 62%/.35),0 8px 20px -10px hsl(var(--rvh) 90% 40%/.6);animation:iqssPic .7s cubic-bezier(.2,.8,.2,1) both}
+.iqss-scr .rxpic .rxpw img{display:block;width:100%;height:100%;object-fit:cover}
+.iqss-scr .rxpic .rxpc{min-width:0;font:800 1.2rem/1.15 var(--f-display);overflow-wrap:anywhere;animation:iqssPicT .6s .15s ease both}
+.iqss-scr .rxpst{position:absolute;left:0;top:0;width:78px;height:78px;opacity:0;pointer-events:none;overflow:hidden}
+.iqss-scr .rxpst img{display:block;width:100%;height:100%}
+@keyframes iqssPic{from{opacity:0;transform:scale(.72) rotate(-5deg)}}
+@keyframes iqssPicT{from{opacity:0;transform:translateX(-8px)}}
+@media (min-width:760px){.iqss-scr .rxpic .rxpw{width:96px;height:96px}.iqss-scr .rxpic .rxpc{font-size:1.45rem}}
+@media (prefers-reduced-motion:reduce){.iqss-scr .rxpic .rxpw,.iqss-scr .rxpic .rxpc{animation:none}}
 </style>
 <script id="iq-setscreen">
 /* ============================================================================================
@@ -34813,7 +34824,7 @@ function wordScene(c,k){
  var tag=st==='new'?'new':st==='weak'?'needs you':st==='secure'?'secure ✓':'learning';
  var kick='word '+(k+1)+' of '+n+' · '+tag;
  var hb=hookBeat(w,st,k,n);hb.k=hb.k||kick;
- var beats=[hb].concat(meaning(w));
+ var beats=[hb].concat(picBeat(w),meaning(w));
  var ex=extraBeat(w,st==='weak'||st==='new');if(ex)beats.push(ex);
  return sc('word',k,kick,beats,{hue:hashS(w.w)%360,mood:hb.mood||'calm',count:(k+1)+'/'+n});}
 function introScene(c){
@@ -34845,10 +34856,19 @@ function insQuiz(c){var n=c.ws.length;return sc('insight',null,'test yourself',[
 function insNext(c){var t=tally(c),k=t.weak.length?t.weak[0]:t.fresh.length?t.fresh[0]:Math.floor(rnd()*c.ws.length),w=c.ws[k];
  return sc('insight',k,'up next',[bt('hk',['up next for you:',quote(w)],{k:'up next · tap to open'}),bt('en',[eng(w)],{k:lc(w)+' · english'})],{hue:hashS(w.w)%360});}
 function sGold(c){var t=tally(c),ks=t.weak.length?t.weak:t.fresh.length?t.fresh:c.ws.map(function(_,i){return i;}),k=pickT(ks),w=c.ws[k];
- return sc('sur',k,'✦ golden word',[bt('sr',['✦ I picked a golden word from this set.'],{k:'✦ surprise',mood:'alert',fx:'spark',hold:2500}),bt('hk',[quote(w)],{k:'a gift for you ✦',fs:24,fx:'burst'})].concat(meaning(w)),{hue:44,mood:'alert',count:(k+1)+'/'+c.ws.length});}
+ return sc('sur',k,'✦ golden word',[bt('sr',['✦ I picked a golden word from this set.'],{k:'✦ surprise',mood:'alert',fx:'spark',hold:2500}),bt('hk',[quote(w)],{k:'a gift for you ✦',fs:24,fx:'burst'})].concat(picBeat(w),meaning(w)),{hue:44,mood:'alert',count:(k+1)+'/'+c.ws.length});}
 var INS=[insProgress,insWeak,insMix,insLong,insPair,insNext,insQuiz];
 function insight(c){for(var k=0;k<INS.length;k++){var f=INS[(c.insI+k)%INS.length],s=null;try{s=f(c);}catch(e){}if(s){c.insI=(c.insI+k+1)%INS.length;return s;}}return null;}
 
+/* ---------- picture beat: the word's own picture shows once, right after the word (nothing shown if the word has no picture) ---------- */
+var PQ={};
+function picFor(word){
+ var P=window.IqraPics;word=String(word||'').toLowerCase();
+ if(!word||!P||!P.lookup||!window.IqraMedia)return Promise.resolve(null);
+ try{if(P.cfg&&P.cfg.on===false)return Promise.resolve(null);}catch(e){}
+ if(PQ[word]!==undefined)return Promise.resolve(PQ[word]);
+ return Promise.race([P.lookup(word,'').then(function(it){var ok=it&&String(it.w||'').toLowerCase()===word;PQ[word]=ok?it:null;return PQ[word];},function(){return null;}),sleep(2500).then(function(){return null;})]);}
+function picBeat(w){return bt('pic',[],{pic:lc(w),k:lc(w)+' · picture',hold:2800});}
 var PTR={};
 function compose(c){
  var out=[],n=c.ws.length;
@@ -34915,12 +34935,20 @@ async function waitHold(c,ms){
   if(!document.hidden&&!c.press&&gate(c))held+=120;}}
 async function showBeat(c,s,b,bi){
  var box=c.box,main=c.m,old=c.line;
+ var pim=null,pit=null,stg=null;
+ if(b.pic){pit=await picFor(b.pic);if(!pit||!alive(c))return;
+  pim=document.createElement('img');pim.alt='';pim.decoding='async';pim.draggable=false;
+  stg=h('div',{class:'rxpst','aria-hidden':'true'});stg.append(pim);box.append(stg);
+  try{await Promise.race([window.IqraMedia.show(pim,pit),sleep(3500)]);}catch(e){}
+  if(!alive(c)||!pim.getAttribute('src')){stg.remove();return;}}
  if(old&&old.isConnected){old.classList.remove('settled');old.classList.add('out');await sleep(RED()?100:360);old.remove();}
  if(!alive(c))return;
  setKicker(c,b.k||s.kicker);
  setMood(c,b.mood||s.mood);
- var line=h('div',{class:'rxln '+(b.cls||'')});line.append(toks(b.parts));main.append(line);c.line=line;
- fit(line,main,b.fs||(b.cls==='hk'?22:b.cls==='sr'?20:17));
+ var line;
+ if(pim){var pw=h('span',{class:'rxpw'});pw.append(pim);line=h('div',{class:'rxln rxpic'},pw,h('span',{class:'rxpc'},clip(b.pic,24)));main.append(line);c.line=line;if(stg)stg.remove();}
+ else{line=h('div',{class:'rxln '+(b.cls||'')});line.append(toks(b.parts));main.append(line);c.line=line;
+ fit(line,main,b.fs||(b.cls==='hk'?22:b.cls==='sr'?20:17));}
  setDots(c,s.beats.length,bi);
  var nt=line.querySelectorAll('.rxt').length,hasW=!!line.querySelector('.rxw');
  var enter=Math.min(1900,780+nt*34+(hasW?520:0));
@@ -34937,6 +34965,7 @@ async function playScene(c,s){
  setHue(c,s.hue);setMood(c,'think');pulse(c);icoNext(c);sheen(c);
  setCount(c,s.count);
  await sleep(RED()?0:260);
+ for(var pj=s.beats.length-1;pj>=0;pj--){if(s.beats[pj].pic&&!(await picFor(s.beats[pj].pic)))s.beats.splice(pj,1);}
  for(var i=0;i<s.beats.length;i++){await ready(c);if(!alive(c))break;await showBeat(c,s,s.beats[i],i);if(c.skip){c.skip=false;break;}}
 }
 async function run(c){
@@ -44859,7 +44888,7 @@ function exam(u,k,o){if(o.xs!=='mix')return examApp(u,k,o);var ws=u.w,r=RNG(HS(u
  return{b:b,key:key,count:n-1}}
 
 /* ---------------- 3 · building blocks shared by the three styles ---------------- */
-var OD={st:1,scope:'sets',size:'a4',fold:0,fs:1,kw:1,kd:1,kb:1,ke:1,zc:1,zr:1,zf:1,zq:1,zl:1,zh:1,hwf:'def',enf:'lit',bnf:'nsb',ql:'table',tTitle:'',tSub:'',tAbout:'',dev:0,devT:'',devS:'',theme:'classic',cd:'auto',wm:1,gh:1,bw:0,pf:0,res:'auto',bn:1,pr:1,fm:1,rt:1,gl:1,nEx:3,nCx:1,nRel:3,nQ:3,wx:['mcq'],qx:0,vol:'auto',pic:1,rw:1,cvn:1,cvv:1,cvl:'bn',qon:1,prac:1,ptypes:['mm','cz','sy','an','eq','cx','fm'],pq:4,xn:1,xs:'app',xsize:36,keyAt:'each',why:1,cv:1,toc:1,ix:1,op:1,lcCue:0,lcMn:0,lcKey:0,lcCol:0,lcVis:0,spDx:1,spRv:1,spSs:1,spSt:1,spFt:1,spFm:'bn',scMode:'prac',scBn:0,scVoc:1,scLog:1,gaMode:'prac',gaBn:0,gaVoc:1,gaLog:1,gaEx:1,msMode:'prac',msTest:1,msLog:0};
+var OD={st:1,scope:'sets',size:'a4',fold:0,fs:1,kw:1,kd:1,kb:1,ke:1,zc:1,zr:1,zf:1,zq:1,zl:1,zh:1,hwf:'def',enf:'lit',bnf:'nsb',ql:'table',tTitle:'',tSub:'',tAbout:'',dev:0,devT:'',devS:'',theme:'classic',cd:'auto',wm:1,gh:1,bw:0,pf:0,res:'auto',bn:1,pr:1,fm:1,rt:1,gl:1,nEx:3,nCx:1,nRel:3,nQ:3,wx:['mcq'],qx:0,vol:'auto',pic:1,rw:1,cvn:1,cvv:1,cv2:1,cvl:'bn',qon:1,prac:1,ptypes:['mm','cz','sy','an','eq','cx','fm'],pq:4,xn:1,xs:'app',xsize:36,keyAt:'each',why:1,cv:1,toc:1,ix:1,op:1,lcCue:0,lcMn:0,lcKey:0,lcCol:0,lcVis:0,spDx:1,spRv:1,spSs:1,spSt:1,spFt:1,spFm:'bn',scMode:'prac',scBn:0,scVoc:1,scLog:1,gaMode:'prac',gaBn:0,gaVoc:1,gaLog:1,gaEx:1,msMode:'prac',msTest:1,msLog:0};
 function hl(t,e){return t&&e&&e.w?t.replace(new RegExp('\\b('+e.w.slice(0,Math.max(4,e.w.length-3)).replace(/[^a-z]/g,'')+'\\w*)','gi'),'<b>$1</b>'):t}
 var LB=function(t){return'<span class=lb>'+t+'</span>'};
 /* ---- v70: word pictures, conversation card, full (untruncated) text ---- */
@@ -44899,6 +44928,21 @@ function cvBox(e,o,cs){
  if((lg!=='bn'||!e.b)&&e.d)m+='<span>'+esc(e.d)+'</span>';
  var rows=String(v).split('&&').map(function(x,i){return'<div class="xvr'+(i%2?' r':'')+'"><span class=xvi><img src="'+(i%2?B:A)+'" alt=""'+(i%2?FB:FA)+'></span><div class=xvt>'+esc(x.trim()).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</div></div>'}).join('');
  return'<div class="xvc'+(cs?' sm':'')+'"><div class=xvh><span class=xva><img src="'+A+'" alt=""'+FA+'></span><div class=xvm><b>'+esc(e.w)+'</b>'+m+'</div><span class=xva><img src="'+B+'" alt=""'+FB+'></span></div>'+rows+'</div>'}
+/* second conversation, shown under the first when the page has room (Studio + Reference); always two different characters from the first pair */
+function cvBox2(e,o,cs){
+ if(!on(o.cvn)||!on(o.cv2)||!(o.st===1||o.st===3))return'';
+ var R=null,CH=window.__SFCH;try{R=window.IQSF&&window.IQSF.rec&&window.IQSF.rec()}catch(x){}
+ var rec=R&&R[sfNz(e.w)];if(!rec||!CH||!rec[6]||!rec[7])return'';
+ var v=(o.cvv==2)?rec[6]:rec[7];if(!v)return'';
+ var h=HS(e.w),gd=(h&1)?'b':'g',lst=CH[gd]||[];if(lst.length<4)return'';
+ var a=h%lst.length,b=(a+1+Math.floor(h/7)%(lst.length-1))%lst.length,rest=[];
+ for(var q=0;q<lst.length;q++)if(q!==a&&q!==b)rest.push(q);
+ var k1=rest[(h>>>3)%rest.length],k2=rest[((h>>>3)+1+Math.floor(h/11)%(rest.length-1))%rest.length];
+ var im=function(k){return'data:image/webp;base64,'+lst[k]},A=im(k1),B=im(k2),lg=o.cvl||'bn',m='';
+ if(lg!=='en'&&e.b)m+='<span class=bn>'+esc(e.b)+'</span>';
+ if((lg!=='bn'||!e.b)&&e.d)m+='<span>'+esc(e.d)+'</span>';
+ var rows=String(v).split('&&').map(function(x,i){return'<div class="xvr'+(i%2?' r':'')+'"><span class=xvi><img src="'+(i%2?B:A)+'" alt=""></span><div class=xvt>'+esc(x.trim()).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</div></div>'}).join('');
+ return'<div style="margin-top:8px"><div class="xvc'+(cs?' sm':'')+'"><div class=xvh><span class=xva><img src="'+A+'" alt=""></span><div class=xvm><b>'+esc(e.w)+'</b>'+m+'</div><span class=xva><img src="'+B+'" alt=""></span></div>'+rows+'</div></div>'}
 function GH(e,o,i){var hasP=on(o.pic)&&e.pic&&!o.pf,avail=hasP?205:290,est=e.w.length*12.4*(o.kw||1)*(o.fs||1),pos=POSC(e),inl=!pos||est+62<=avail,pr=PRN(e,o);
  return'<div class=gh><b class=gn>'+pad(i+1)+'</b><h3>'+esc(e.w)+'</h3>'+(inl?pos:'')+'</div>'+((pr||(!inl&&pos))?'<div class=gp>'+pr+(!inl?pos:'')+'</div>':'')}
 
@@ -44931,7 +44975,7 @@ function lcBox(e,o,lv){var c=e.lc;if(!c||!lcOn(o))return'';var r=[];
 function qBlock(e,o,u,n){var qs=wordQs(e,o,u,n);if(!qs.length)return'';return'<div class=qx>'+LB('Test yourself')+qs.map(function(q,i){return qHtml(q,i+1,o)}).join('')+'<p class=ans>Answers \u00b7 '+qs.map(function(q,i){return(i+1)+' ('+LET[q.a]+')'}).join('  ')+'</p></div>'}
 function XT(e){var n=0;try{n=wantQ(e).length}catch(x){}return n?'<div class=xtag>\u25aa Appeared '+n+' time'+(n>1?'s':'')+' in real exams</div>':''}
 function refQ(e,o,n){return XT(e)}
-function CQ(e,o,u,cs,nq,xm){var cv=cvBox(e,o,cs),q='';if(nq){var a=exAlts(e,Object.assign({},o,{nQ:nq}),u);q=a?a[a.length-1]:''}if(!q)q=EXR(e,o,xm||0);if(cv&&q)return'<div class=xvrow><div class=xvl>'+cv+'</div><div class=xvq>'+q+'</div></div>';return(cv||'')+(q||'')}
+function CQ(e,o,u,cs,nq,xm,c2){var cv=cvBox(e,o,cs),q='';if(cv&&c2)cv+=cvBox2(e,o,cs);if(nq){var a=exAlts(e,Object.assign({},o,{nQ:nq}),u);q=a?a[a.length-1]:''}if(!q)q=EXR(e,o,xm||0);if(cv&&q)return'<div class=xvrow><div class=xvl>'+cv+'</div><div class=xvq>'+q+'</div></div>';return(cv||'')+(q||'')}
 function exOther(e,o,u,types){var out=[];if(false&&types.indexOf('blank')>=0){var cz=e.ex.filter(function(x){return x.c})[0];out.push('<div class=xo>'+LB('Fill the blank')+'<p class=xl>'+(cz?cz.c:'Use \u201c'+esc(e.w)+'\u201d to complete the sentence: '+BL+BL)+'</p></div>')}
  if(types.indexOf('write')>=0)out.push('<div class=xo>'+LB('Write your own sentence')+'<div class=xln></div><div class=xln></div></div>');
  if(types.indexOf('recall')>=0)out.push('<div class=xo>'+LB('Recall the meaning')+'<p class=xl><b>'+esc(e.w)+'</b> = <u class=bl style="min-width:56mm"></u></p></div>');return out.join('')}
@@ -44947,23 +44991,24 @@ ST[1]={id:1,n:'Studio',tag:'One word per page \u00b7 everything + 2\u20134 pract
    var mkH=function(lv,ne,tail){ne=ne==null?o.nEx:ne;return '<div class=w1 data-w="'+esc(e.w)+'">'+PICF(e,o,'p1')+'<div class=wh><div><div class=wn>WORD '+pad(i+1)+' OF '+u.w.length+'</div><div class=wd>'+esc(e.w)+'</div><div class=wr>'+POSC(e)+PRN(e,o)+'</div></div></div>'+BNM(e,o)+'<p class=def>'+esc(e.d)+'</p>'+
     (e.ex.length&&ne?'<div>'+LB('In use')+exs(e,o,ne)+'</div>':'')+relBox(e,o,o.nRel)+formsBox(e,o)+rootBox(e,o)+(lv>=0?lcBox(e,o,lv):'')+(tail||'')+'</div>'},head=mkH(-1),
     cxp=null,qp=null;
-   qp=exAlts(e,o,u);var alts=[],seen={},addA=function(lv,ne,cn,cap,cs,rt,isq){var cvh=cvBox(e,o,cs),tail=(o.nCx&&e.cx.length&&cn)?ctxBox(e,o,cn,cap):'';
-    if(cvh&&rt&&(!isq||(o.wx||['mcq']).length===1))tail+='<div class=xvrow><div class=xvl>'+cvh+'</div><div class=xvq>'+rt+'</div></div>';else if(cvh)tail+='<div class=xvrow><div class=xvl>'+cvh+'</div></div>'+(rt||'');else tail+=(rt||'');
-    var h=mkH(lv,ne,tail+XT(e));if(!seen[h]){seen[h]=1;alts.push(h)}};
+   qp=exAlts(e,o,u);var alts=[],alts2=[],seen={},addA=function(lv,ne,cn,cap,cs,rt,isq){var cvh=cvBox(e,o,cs),tail0=(o.nCx&&e.cx.length&&cn)?ctxBox(e,o,cn,cap):'',
+    mkT=function(cvx){var tail=tail0;if(cvx&&rt&&(!isq||(o.wx||['mcq']).length===1))tail+='<div class=xvrow><div class=xvl>'+cvx+'</div><div class=xvq>'+rt+'</div></div>';else if(cvx)tail+='<div class=xvrow><div class=xvl>'+cvx+'</div></div>'+(rt||'');else tail+=(rt||'');return tail},
+    cv2=cvh?cvBox2(e,o,cs):'';
+    var h=mkH(lv,ne,mkT(cvh)+XT(e));if(!seen[h]){seen[h]=1;alts.push(h);alts2.push(cv2?mkH(lv,ne,mkT(cvh+cv2)+XT(e)):h)}};
    var qa=qp||[null],q0=qa[0],q1=qa[qa.length-1],L2=lcOn(o)&&e.lc?2:-1,NX=Math.max(o.nEx,Math.min(e.ex.length,8)),X3=EXR(e,o,3),X2=EXR(e,o,2),X1=EXR(e,o,1);
    [NX,o.nEx].forEach(function(ne){if(q0){addA(L2,ne,o.nCx,520,0,q0,1);addA(L2,ne,o.nCx,520,0,q1,1)}[X3,X2,X1].forEach(function(x){if(x)addA(L2,ne,o.nCx,520,0,x,0)});addA(L2,ne,o.nCx,520,0,'',0)});
    addA(lcOn(o)&&e.lc?0:-1,Math.min(o.nEx,3),Math.min(o.nCx,1),320,1,'',0);addA(-1,Math.min(o.nEx,2),Math.min(o.nCx,1),240,1,'',0);addA(-1,1,Math.min(o.nCx,1),160,1,'',0);
-   var fin=[];alts.forEach(function(h,k){fin.push(h);if(k<4){fin.push('<div class=z92>'+h+'</div>');fin.push('<div class=z85>'+h+'</div>')}});if(alts.length>3)fin.push('<div class=z85>'+alts[alts.length-1]+'</div>');return{w:e.w,p:[fin]}})}]}};
+   var fin=[];alts.forEach(function(h,k){var g=alts2[k];if(g!==h)fin.push(g);fin.push(h);if(k<4){if(g!==h)fin.push('<div class=z92>'+g+'</div>');fin.push('<div class=z92>'+h+'</div>');if(g!==h)fin.push('<div class=z85>'+g+'</div>');fin.push('<div class=z85>'+h+'</div>')}});if(alts.length>3)fin.push('<div class=z85>'+alts[alts.length-1]+'</div>');return{w:e.w,p:[fin]}})}]}};
 ST[2]={id:2,n:'Gazette',tag:'Two columns \u00b7 compact \u00b7 no contexts or questions',ed:'The Gazette Edition',ac:'#8a1c1c',go:'#b08a3a',bg0:'#3b0d0d',bg1:'#8a1c1c',
  learn:function(u,o){return[{c:'s2',bc:'c2',pre:'<div class=mh>THE VOCABULARY GAZETTE</div><div class=dl><span>'+esc(u.t)+'</span><span>'+u.w.length+' WORDS</span></div>',b:u.w.map(function(e,i){
    var art=function(ne){return'<article class=g2 data-w="'+esc(e.w)+'">'+PICF(e,o,'p2')+GH(e,o,i)+BNM(e,o)+'<p class=def>'+esc(e.d)+'</p>'+(ne?exs(e,o,ne):'')+
     (o.rw!==0?GRR(e,o):''+(e.syn.length||e.ant.length?'<p class=rr>'+(e.syn.length?'<span>\u2248 '+e.syn.slice(0,o.nRel).map(function(r){return'<b>'+esc(r.w)+'</b> <em>'+esc(fu(r.d))+(o.bn&&r.b?' \u00b7 <i class=bn>'+esc(fu(r.b))+'</i>':'')+'</em>'}).join('; ')+'</span>':'')+(e.ant.length?'<span>\u2260 '+e.ant.slice(0,Math.max(1,o.nRel-1)).map(function(r){return'<b>'+esc(r.w)+'</b> <em>'+esc(fu(r.d))+(o.bn&&r.b?' \u00b7 <i class=bn>'+esc(fu(r.b))+'</i>':'')+'</em>'}).join('; ')+'</span>':'')+'</p>':''))+
     (o.fm&&e.forms.length?'<p class=ff>'+e.forms.map(function(f){return esc(f.f)+(f.p?' <i>'+esc(f.p)+'</i>':'')}).join(' \u00b7 ')+'</p>':'')+lcBox(e,o,0)+(o.nCx&&e.cx.length?ctxBox(e,o,o.nCx,240):'')+(function(){var q=exAlts(e,o,u);return q?q[q.length-1]:''})()+XT(e)+'</article>'};return{w:e.w,p:[[art(Math.min(o.nEx,3)),art(Math.min(o.nEx,2)),art(1)]]}})}]}};
 ST[3]={id:3,n:'Reference',tag:'Full dossier \u00b7 every detail, real questions with answers',ed:'The Reference Edition',ac:'#17306b',go:'#c9a24a',bg0:'#0b1b42',bg1:'#17306b',
- learn:function(u,o){return[{c:'s3',fit:1,one:1,b:u.w.map(function(e,i){var D3=function(cp,nq,ne,cs,xm){
+ learn:function(u,o){return[{c:'s3',fit:1,one:1,b:u.w.map(function(e,i){var D3=function(cp,nq,ne,cs,xm,c2){
    return'<div class=d3 data-w="'+esc(e.w)+'"><div class=rail><div class=wn>'+pad(i+1)+'</div><div class=wd>'+esc(e.w)+'</div>'+PRN(e,o)+'<div>'+POSC(e)+'</div>'+(o.fm&&e.forms.length?'<div class=fl>'+e.forms.map(function(f){return'<span>'+esc(f.f)+(f.p?' <i>'+esc(f.p)+'</i>':'')+'</span>'}).join('')+'</div>':'')+PICF(e,o,'p3')+'</div><div class=main>'+BNM(e,o)+'<p class=def>'+esc(e.d)+'</p>'+
-    (ne&&e.ex.length?'<div>'+LB('Examples')+exs(e,o,ne)+'</div>':'')+relTable(e,o)+rootBox(e,o)+lcBox(e,o,cp>=400?2:cp>=200?1:0)+(o.nCx&&e.cx.length?ctxBox(e,o,o.nCx,cp):'')+(cs!=null?CQ(e,o,u,cs,nq,xm):'')+refQ(e,o,1)+exOther(e,o,u,(o.wx||['mcq']).filter(function(x){return x!=='mcq'}))+'</div></div>'};
-   var NX3=Math.max(o.nEx,Math.min(e.ex.length,6)),V3=[D3(420,o.nQ,NX3,0,3),D3(420,o.nQ,NX3,0,2),D3(420,o.nQ,NX3,0,1),D3(420,o.nQ,o.nEx,0,0),D3(320,Math.min(o.nQ,2),Math.min(o.nEx,3),0,0),D3(240,Math.min(o.nQ,1),Math.min(o.nEx,3),1),D3(180,0,Math.min(o.nEx,2),1),D3(140,0,1,1)],F3=[];V3.forEach(function(h,k){F3.push(h);if(k<6){F3.push('<div class=z92>'+h+'</div>');F3.push('<div class=z85>'+h+'</div>')}});F3.push('<div class=z85>'+V3[V3.length-1]+'</div>');return{w:e.w,p:[F3]}})}]}};
+    (ne&&e.ex.length?'<div>'+LB('Examples')+exs(e,o,ne)+'</div>':'')+relTable(e,o)+rootBox(e,o)+lcBox(e,o,cp>=400?2:cp>=200?1:0)+(o.nCx&&e.cx.length?ctxBox(e,o,o.nCx,cp):'')+(cs!=null?CQ(e,o,u,cs,nq,xm,c2):'')+refQ(e,o,1)+exOther(e,o,u,(o.wx||['mcq']).filter(function(x){return x!=='mcq'}))+'</div></div>'};
+   var NX3=Math.max(o.nEx,Math.min(e.ex.length,6)),V3=[D3(420,o.nQ,NX3,0,3),D3(420,o.nQ,NX3,0,2),D3(420,o.nQ,NX3,0,1),D3(420,o.nQ,o.nEx,0,0),D3(320,Math.min(o.nQ,2),Math.min(o.nEx,3),0,0),D3(240,Math.min(o.nQ,1),Math.min(o.nEx,3),1),D3(180,0,Math.min(o.nEx,2),1),D3(140,0,1,1)],F3=[],H2=cvBox2(e,o,0)?[D3(420,o.nQ,NX3,0,3,1),D3(420,o.nQ,NX3,0,2,1),D3(420,o.nQ,NX3,0,1,1),D3(420,o.nQ,o.nEx,0,0,1),D3(320,Math.min(o.nQ,2),Math.min(o.nEx,3),0,0,1),D3(240,Math.min(o.nQ,1),Math.min(o.nEx,3),1,0,1),D3(180,0,Math.min(o.nEx,2),1,0,1),D3(140,0,1,1,0,1)]:null;V3.forEach(function(h,k){var g=H2?H2[k]:h;if(g!==h)F3.push(g);F3.push(h);if(k<6){if(g!==h)F3.push('<div class=z92>'+g+'</div>');F3.push('<div class=z92>'+h+'</div>');if(g!==h)F3.push('<div class=z85>'+g+'</div>');F3.push('<div class=z85>'+h+'</div>')}});F3.push('<div class=z85>'+V3[V3.length-1]+'</div>');return{w:e.w,p:[F3]}})}]}};
 ST[4]={id:4,cls:'s3 s4',n:'Reference Compact',tag:'Style 3 look \u00b7 Style 1 facts \u00b7 many words per page, no contexts or questions',ed:'The Reference Compact Edition',ac:'#0e5a63',go:'#e2b659',bg0:'#08262d',bg1:'#0e5a63',
  learn:function(u,o){return[{c:'s3 s4',b:u.w.map(function(e,i){var D4=function(ne,nr){return'<div class=d3 data-w="'+esc(e.w)+'"><div class=rail><div class=wn>'+pad(i+1)+'</div><div class=wd>'+esc(e.w)+'</div>'+PRN(e,o)+'<div>'+POSC(e)+'</div>'+(o.fm&&e.forms.length?'<div class=fl>'+e.forms.map(function(f){return'<span>'+esc(f.f)+(f.p?' <i>'+esc(f.p)+'</i>':'')+'</span>'}).join('')+'</div>':'')+PICF(e,o,'p3')+'</div><div class=main>'+BNM(e,o)+'<p class=def>'+esc(e.d)+'</p>'+(ne&&e.ex.length?exs(e,Object.assign({},o,{gl:0}),ne):'')+relBox(e,o,nr)+lcBox(e,o,0)+(o.nCx&&e.cx.length?ctxBox(e,o,o.nCx,220):'')+(function(){var q=exAlts(e,o,u);return q?q[q.length-1]:''})()+XT(e)+'</div></div>'};
    return{w:e.w,p:[[D4(Math.min(o.nEx+1,e.ex.length,4),6),D4(Math.min(o.nEx,2),6),D4(1,6)]]}})}]}};
@@ -45858,7 +45903,7 @@ function fontOpts(g){var base={word:[['def','Style default'],['boo','Boovela'],[
  function buildFonts(){var box=h('div',{class:'vc-finebox',hidden:true}),tg=h('button',{class:'vc-chip vc-fine',type:'button','aria-expanded':'false',style:'width:100%;justify-content:center;margin-top:8px',onclick:function(){var o=box.hidden;box.hidden=!o;tg.setAttribute('aria-expanded',String(o))}},'Fine-tune every part \u2014 size and colour');
   PARTS.forEach(function(pt){box.append(partRow(pt))});box.append(h('button',{class:'qzmini',type:'button',style:'margin-top:8px',onclick:function(){PARTS.forEach(function(pt){OPT[sizeKey(pt[0])]=1;OPT['pc'+pt[0]]=''});OPT.fs=1;saveO();buildFonts();changed()}},'Reset all sizes and colours'));
   fontHost.replaceChildren(lab('Headword font'),seg(fontOpts('word'),function(){return OPT.hwf},function(v){OPT.hwf=v}),h('div',{style:'height:6px'}),lab('English text font'),seg(fontOpts('sent'),function(){return OPT.enf},function(v){OPT.enf=v}),h('div',{style:'height:6px'}),lab('Bangla font'),seg(fontOpts('bn'),function(){return OPT.bnf},function(v){OPT.bnf=v}),h('div',{style:'height:8px'}),range('Overall size','fs',.6,1.8,.05),tg,box)}
- function buildOpts(){var no=(OPT.st===2||OPT.st===4||OPT.st===5||OPT.st===6||OPT.st===8||OPT.st===9||OPT.st===10);RC(optsHost,OPT.st===5?lab('Look'):null,OPT.st===5?seg([['table','Table'],['table2','Two columns'],['cards','Cards'],['profile','Word profile']],function(){return OPT.ql},function(v){OPT.ql=v}):null,h('div',{style:'height:6px'}),sw('Bangla meaning','bn'),OPT.st===5?null:sw('Pronunciation','pr'),OPT.st===5?null:sw('Word pictures','pic'),OPT.st===5?null:sw('Closest / opposite: words only','rw'),(OPT.st===1||OPT.st===2)?sw('Practice questions','qon'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?sw('Conversation (with characters)','cvn'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?lab('Conversation'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?seg([[1,'Conversation 1'],[2,'Conversation 2']],function(){return OPT.cvv||1},function(v){OPT.cvv=v}):null,(OPT.st===1||OPT.st===3||OPT.st===7)?lab('Meaning in conversation'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?seg([['bn','Bangla'],['en','English'],['both','Both']],function(){return OPT.cvl||'bn'},function(v){OPT.cvl=v}):null,OPT.st===5?sw('Example column','qx'):null,OPT.st===5?null:sw('Word forms (noun, adverb\u2026)','fm'),OPT.st===5?null:sw('Root notes','rt'),OPT.st===5?null:sw('Bangla hints inside examples','gl'),
+ function buildOpts(){var no=(OPT.st===2||OPT.st===4||OPT.st===5||OPT.st===6||OPT.st===8||OPT.st===9||OPT.st===10);RC(optsHost,OPT.st===5?lab('Look'):null,OPT.st===5?seg([['table','Table'],['table2','Two columns'],['cards','Cards'],['profile','Word profile']],function(){return OPT.ql},function(v){OPT.ql=v}):null,h('div',{style:'height:6px'}),sw('Bangla meaning','bn'),OPT.st===5?null:sw('Pronunciation','pr'),OPT.st===5?null:sw('Word pictures','pic'),OPT.st===5?null:sw('Closest / opposite: words only','rw'),(OPT.st===1||OPT.st===2)?sw('Practice questions','qon'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?sw('Conversation (with characters)','cvn'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?lab('Conversation'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?seg([[1,'Conversation 1'],[2,'Conversation 2']],function(){return OPT.cvv||1},function(v){OPT.cvv=v}):null,(OPT.st===1||OPT.st===3)?sw('Second conversation below, when there is space','cv2'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?lab('Meaning in conversation'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?seg([['bn','Bangla'],['en','English'],['both','Both']],function(){return OPT.cvl||'bn'},function(v){OPT.cvl=v}):null,OPT.st===5?sw('Example column','qx'):null,OPT.st===5?null:sw('Word forms (noun, adverb\u2026)','fm'),OPT.st===5?null:sw('Root notes','rt'),OPT.st===5?null:sw('Bangla hints inside examples','gl'),
   OPT.st===5?null:step('Examples per word','nEx',0,6),OPT.st===5?null:step('Contexts per word','nCx',0,3),OPT.st===5?null:step('Close & opposite words','nRel',0,6),OPT.st===5?null:step('Exam questions per word','nQ',0,4),OPT.st===5||!AD('lesson')?null:lab('From the lesson card'),OPT.st===5||!AD('lesson')?null:sw('Meaning cue','lcCue'),OPT.st===5||!AD('lesson')?null:sw('Key sentence','lcKey'),OPT.st===5||!AD('lesson')?null:sw('Mnemonic','lcMn'),OPT.st===5||!AD('lesson')?null:sw('Collocations','lcCol'),OPT.st===5||!AD('lesson')?null:sw('Visual clue','lcVis'),
   OPT.st===5?h('p',{class:'mpx-note'},'Quick Revision Sheet: one line per word. Turn on the example column if you want a sentence beside each meaning.'):null)}
  function buildPrac(){pracBox.replaceChildren(sw('Practice after each set','prac'),h('div',{class:'mpx-note'},'Built from the set\u2019s own words each time you print. Choose the kinds of items:'));var w=h('div',{class:'vc-seg fmt pdf-seg',style:'flex-wrap:wrap'});
@@ -47386,6 +47431,22 @@ html.iqpic-desk .iqpic-abs-host .iqpic-word{font-size:62px!important;line-height
 .iqpic-tile{border:1.5px solid var(--line,#e3d8c6);background:var(--card,#fffbf3);border-radius:16px;padding:7px 7px 6px;display:grid;gap:6px;cursor:pointer;color:inherit;text-align:center;min-width:0}
 .iqpic-ti{display:block;aspect-ratio:1/1;border-radius:11px;overflow:hidden;background:#d9cdb8}
 .iqpic-ti img{display:block;width:100%;height:100%;object-fit:cover}
+.iqpic-gv{display:flex;gap:6px;padding:0 14px 10px;flex:none}
+.iqpic-gv button{flex:1;border:1px solid var(--line,#e3d8c6);background:var(--surface,#fff);color:inherit;border-radius:12px;padding:9px 10px;font:700 .85rem system-ui,sans-serif;cursor:pointer}
+.iqpic-gv button[aria-pressed="true"]{background:#7B1E3B;border-color:#7B1E3B;color:#fff}
+.iqpic-gg.iqpic-wide .iqpic-ti{aspect-ratio:5/2}
+.iqpic-gg.iqpic-contain .iqpic-ti img{object-fit:contain}
+.iqpic-gg.iqpic-nolab .iqpic-tile b{display:none}
+.iqpic-gbtn{flex:none;width:46px;border:1px solid var(--line,#e3d8c6);background:var(--surface,#fff);color:inherit;border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0}
+.iqpic-gbtn[aria-expanded="true"]{background:#7B1E3B;border-color:#7B1E3B;color:#fff}
+.iqpic-gp{margin:0 14px 10px;padding:10px 12px;border:1px solid var(--line,#e3d8c6);background:var(--surface,#fff);border-radius:14px;display:grid;gap:8px;flex:none}
+.iqpic-gp[hidden]{display:none}
+.iqpic-gp h4{margin:0;font:800 .78rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7B1E3B}
+.iqpic-gr{display:flex;align-items:center;gap:10px}
+.iqpic-gr>span{flex:none;width:86px;font:600 .82rem system-ui,sans-serif}
+.iqpic-seg{display:flex;gap:5px;flex:1;min-width:0}
+.iqpic-seg button,.iqpic-reset{flex:1;border:1px solid var(--line,#e3d8c6);background:var(--surface,#fff);color:inherit;border-radius:10px;padding:7px 4px;font:700 .8rem system-ui,sans-serif;cursor:pointer;min-width:0}
+.iqpic-seg button[aria-pressed="true"]{background:#7B1E3B;border-color:#7B1E3B;color:#fff}
 .iqpic-tile b{font:700 .66rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;overflow-wrap:anywhere}
 .iqpic-head [class*="gretags"]{justify-content:flex-start;text-align:left}
 .iqpic-fab{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:46px;height:46px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#7B1E3B;color:#fff;display:grid;place-items:center;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer}
@@ -47431,7 +47492,11 @@ html.iqpic-desk .iqpic-abs-host .iqpic-word{font-size:62px!important;line-height
   };
   IM.folder = function (slug) {
     var bases = (IM.idx && IM.idx.bases.site) || IM.sites;
-    return fetchJson(bases.map(function (b) { return b + "/manifest/" + slug + ".json"; }).concat(window.Capacitor ? ["pics/manifest/" + slug + ".json"] : []), "iqm_idx").then(function (j) { (j.items || []).forEach(function (i) { i._f = j.slug || slug; }); return j; });
+    return fetchJson(bases.map(function (b) { return b + "/manifest/" + slug + ".json"; }).concat(window.Capacitor ? ["pics/manifest/" + slug + ".json"] : []), "iqm_idx").then(function (j) { (j.items || []).forEach(function (i) { i._f = j.slug || slug; }); (j.alts || []).forEach(function (i) { i._f = (j.slug || slug) + "~v" + i.ver; }); return j; });
+  };
+  IM.versions = function (folderJson, n) {   /* একই শব্দের সব সংস্করণ: [মূল, ২য়, ৩য়] (যেগুলো আছে) */
+    var m = (folderJson.items || []).filter(function (i) { return i.n === n; }), x = (folderJson.alts || []).filter(function (i) { return i.n === n; }).sort(function (p, q) { return p.ver - q.ver; });
+    return m.concat(x);
   };
   /* tier: b = ঝাপসা (~৩ KB), t = মোবাইল থাম্বনেইল (২৫০px, ~১৫ KB), td = ডেস্কটপ থাম্বনেইল (৪০০px, ~৫০ KB), m = মাঝারি (৮০০px), f = পূর্ণ। b,t,td থাকে iqra-media-তে; m,f থাকে ছবি-রেপোতে। */
   IM.urls = function (it, tier) {
@@ -47568,7 +47633,7 @@ html.iqpic-desk .iqpic-abs-host .iqpic-word{font-size:62px!important;line-height
       })();
     });
   };
-  function fname(it) { var e = (it.f.match(/\.(\w+)$/) || [0, "webp"])[1]; return it.w + "." + e; }
+  function fname(it) { var e = (it.f.match(/\.(\w+)$/) || [0, "webp"])[1]; return it.w + (it.ver > 1 ? "_V" + it.ver : "") + "." + e; }
   IM.save = function (it) {
     return IM.blob(it).catch(function (e) { if (it.d) { window.open("https://drive.google.com/uc?export=download&id=" + it.d, "_blank"); } throw e; }).then(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname(it); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); });
   };
@@ -47912,7 +47977,14 @@ window.IQRA_PICS_CONFIG = {
     var d = el('div', { class: 'iqpic-gal', hidden: '', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Picture gallery' },
       '<div class="iqpic-gh"><button type="button" class="iqpic-gx" aria-label="Close gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="iqpic-gt"><b>Picture gallery</b><small></small></div></div>' +
       '<div class="iqpic-gc" role="tablist" aria-label="Folders"></div>' +
-      '<div class="iqpic-gs"><input type="search" placeholder="Search a word" aria-label="Search a word" autocomplete="off" autocapitalize="off" spellcheck="false"><select aria-label="Sort pictures"><option value="set">By set</option><option value="az">A to Z</option></select></div>' +
+      '<div class="iqpic-gv" role="group" aria-label="Picture version"><button type="button" data-v="1" aria-pressed="true">Version 1</button><button type="button" data-v="2" aria-pressed="false">Version 2</button></div>' +
+      '<div class="iqpic-gs"><input type="search" placeholder="Search a word" aria-label="Search a word" autocomplete="off" autocapitalize="off" spellcheck="false"><select aria-label="Sort pictures"><option value="set">By set</option><option value="az">A to Z</option></select><button type="button" class="iqpic-gbtn" aria-label="Layout options" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>' +
+      '<div class="iqpic-gp" hidden><h4 class="iqpic-gpt">Layout</h4>' +
+      '<div class="iqpic-gr"><span>Columns</span><div class="iqpic-seg" data-k="gc"><button type="button" data-val="auto">Auto</button><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button></div></div>' +
+      '<div class="iqpic-gr"><span>Shape</span><div class="iqpic-seg" data-k="gs"><button type="button" data-val="sq">Square</button><button type="button" data-val="wide">Wide</button></div></div>' +
+      '<div class="iqpic-gr"><span>Picture</span><div class="iqpic-seg" data-k="gf"><button type="button" data-val="cover">Fill tile</button><button type="button" data-val="contain">Whole</button></div></div>' +
+      '<div class="iqpic-gr"><span>Word name</span><div class="iqpic-seg" data-k="gl"><button type="button" data-val="1">Show</button><button type="button" data-val="0">Hide</button></div></div>' +
+      '<div class="iqpic-gr"><button type="button" class="iqpic-reset">Reset this version</button></div></div>' +
       '<div class="iqpic-gg" tabindex="-1"></div>');
     document.body.appendChild(d);
     $('.iqpic-gx', d).addEventListener('click', closeGal);
@@ -47920,8 +47992,38 @@ window.IQRA_PICS_CONFIG = {
     var sel = $('select', d); try { sel.value = cfg.gsort || 'set'; } catch (e) { }
     sel.addEventListener('change', function () { cfg.gsort = sel.value; save(); drawGrid(); });
     GAL = { el: d, slug: null, items: [] };
+    $$('.iqpic-gv button', d).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = parseInt(b.getAttribute('data-v'), 10) || 1; if (v === curVer()) return;
+        cfg.gver = v; save(); paintVer(); if (GAL.slug) pickFolder(GAL.slug);
+      });
+    });
+    $('.iqpic-gbtn', d).addEventListener('click', function () { var p = $('.iqpic-gp', d); p.hidden = !p.hidden; this.setAttribute('aria-expanded', String(!p.hidden)); });
+    $$('.iqpic-seg button', d).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.parentNode.getAttribute('data-k'), val = b.getAttribute('data-val'), v = curVer();
+        if (k === 'gl') cfg.glab = val === '1'; else if (val === 'auto') delete cfg[k + v]; else cfg[k + v] = val;
+        save(); styleGrid(); paintOpts();
+      });
+    });
+    $('.iqpic-reset', d).addEventListener('click', function () { var v = curVer(); ['gc', 'gs', 'gf'].forEach(function (k) { delete cfg[k + v]; }); delete cfg.glab; save(); styleGrid(); paintOpts(); });
+    paintVer();
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d.hidden) closeGal(); });
     return GAL;
+  }
+  function curVer() { return cfg.gver === 2 ? 2 : 1; }
+  function paintVer() { if (!GAL) return; $$('.iqpic-gv button', GAL.el).forEach(function (b) { b.setAttribute('aria-pressed', String((parseInt(b.getAttribute('data-v'), 10) || 1) === curVer())); }); styleGrid(); paintOpts(); }
+  /* সেটিংস: প্রতিটি ভার্সনের নিজস্ব মান (gc/gs/gf + ভার্সন-নম্বর)। ডিফল্ট: ভার্সন ১ = আগের মতো (স্বয়ংক্রিয় কলাম, বর্গ, ভরাট); ভার্সন ২ = ২ কলাম, চওড়া, পুরো ছবি */
+  function eff(k) { var v = curVer(), x = cfg[k + v]; if (x) return String(x); if (k === 'gc') return v > 1 ? '2' : 'auto'; if (k === 'gs') return v > 1 ? 'wide' : 'sq'; return v > 1 ? 'contain' : 'cover'; }
+  function styleGrid() {
+    if (!GAL) return; var box = $('.iqpic-gg', GAL.el), c = eff('gc');
+    box.style.gridTemplateColumns = c === 'auto' ? '' : 'repeat(' + c + ',minmax(0,1fr))';
+    [['iqpic-wide', eff('gs') === 'wide'], ['iqpic-contain', eff('gf') === 'contain'], ['iqpic-nolab', cfg.glab === false]].forEach(function (p) { if (p[1]) box.classList.add(p[0]); else box.classList.remove(p[0]); });
+  }
+  function paintOpts() {
+    if (!GAL) return; var v = curVer(), cur = { gc: eff('gc'), gs: eff('gs'), gf: eff('gf'), gl: cfg.glab === false ? '0' : '1' };
+    $$('.iqpic-seg', GAL.el).forEach(function (s) { var k = s.getAttribute('data-k'); $$('button', s).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-val') === cur[k])); }); });
+    $('.iqpic-gpt', GAL.el).textContent = 'Layout · Version ' + v;
   }
   function closeGal() { if (GAL) { GAL.el.hidden = true; document.documentElement.classList.remove('iqpic-noscroll'); } }
   function openGal() {
@@ -47941,7 +48043,8 @@ window.IQRA_PICS_CONFIG = {
     var g = gallery(); g.slug = slug; g.items = [];
     $$('.iqpic-gc button', g.el).forEach(function (b) { var on = b.dataset.slug === slug; b.setAttribute('aria-selected', String(on)); if (on) b.scrollIntoView({ inline: 'center', block: 'nearest' }); });
     $('.iqpic-gg', g.el).innerHTML = '<p class="iqpic-gm">Loading…</p>';
-    var hp = homeItems(slug) || IM.folder(slug);
+    var V = curVer();
+    var hp = homeItems(slug, V) || IM.folder(slug).then(function (f) { return V > 1 ? Object.assign({}, f, { items: (f.alts || []).filter(function (a) { return a.ver === V; }) }) : f; });
     hp.then(function (f) {
       if (g.slug !== slug) return;
       g.items = (f.items || []).slice(); g.total = f._home ? f.total : 0; if (!f._home) tagSets(slug, g.items);
@@ -47971,7 +48074,7 @@ window.IQRA_PICS_CONFIG = {
     return out;
   }
   function mirrorFolder(slug) { return HFD[slug] || (HFD[slug] = IM.folder(slug).then(function (f) { var m = {}; (f.items || []).forEach(function (i) { m[i.n] = i; }); return { f: f, m: m }; }, function (e) { delete HFD[slug]; throw e; })); }
-  function homeItems(key) {
+  function homeItems(key, ver) {
     var hf = homeFolders().filter(function (k) { return k.slug === key; })[0];
     if (!hf) return null;
     var pref = (C.folderMap || {})[key];
@@ -47987,7 +48090,7 @@ window.IQRA_PICS_CONFIG = {
         var seen = {}, items = [];
         picks.forEach(function (p) {
           var r = map[p.h[0]]; if (!r || seen[p.w]) return;
-          var it = r.m[p.h[1]]; if (!it) return; seen[p.w] = 1;
+          var it = (ver || 1) > 1 ? ((r.f.alts || []).filter(function (a) { return a.n === p.h[1] && a.ver === ver; })[0]) : r.m[p.h[1]]; if (!it) return; seen[p.w] = 1;
           var c = Object.assign({}, it); c._pos = p.i; c._set = Math.floor(p.i / SETN) + 1; items.push(c);
         });
         return { items: items, _home: true, total: hf.count };
@@ -48007,10 +48110,11 @@ window.IQRA_PICS_CONFIG = {
   function drawGrid() {
     var g = gallery(), box = $('.iqpic-gg', g.el), q = $('input', g.el).value.trim().toLowerCase();
     var bySet = ($('select', g.el).value || 'set') === 'set';
+    styleGrid();
     var list = g.items.filter(function (it) { return !q || String(it.w).toLowerCase().indexOf(q) >= 0; });
     list.sort(bySet ? function (a, b) { return (a._pos - b._pos) || String(a.w).localeCompare(String(b.w)); } : function (a, b) { return String(a.w).localeCompare(String(b.w)); });
     if (galObs) galObs.disconnect();
-    if (!list.length) { box.innerHTML = '<p class="iqpic-gm">' + (g.items.length ? 'No word matches.' : 'No pictures in this folder.') + '</p>'; return; }
+    if (!list.length) { box.innerHTML = '<p class="iqpic-gm">' + (g.items.length ? 'No word matches.' : (curVer() > 1 ? 'No version 2 pictures in this folder yet.' : 'No pictures in this folder.')) + '</p>'; return; }
     box.innerHTML = '';
     var frag = document.createDocumentFragment();
     galObs = new IntersectionObserver(function (es) {
