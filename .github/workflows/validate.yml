@@ -72,6 +72,10 @@ jobs:
               if need(name):
                   if os.path.getsize(name) > 25*1048576: errors.append(name+" is over 25 MiB")
                   if subprocess.run(["node","--check",name]).returncode: errors.append(name+" is broken")
+          if os.path.isfile("data/pack4.js"):   # late data pack: loaded by the page itself after start-up, so it has no <script src> tag
+              if os.path.getsize("data/pack4.js") > 25*1048576: errors.append("data/pack4.js is over 25 MiB")
+              if subprocess.run(["node","--check","data/pack4.js"]).returncode: errors.append("data/pack4.js is broken")
+              if "data/pack4.js" not in html: errors.append("index.html does not load data/pack4.js (iq-lazy script missing)")
           if html.count("<!--iqra:") < 20: errors.append("data markers missing from index.html")
 
           # 3. Every script: JSON must parse, JavaScript must have valid syntax
