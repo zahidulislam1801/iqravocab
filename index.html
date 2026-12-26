@@ -12621,7 +12621,7 @@ function wrap(c,t,mw){const o=[];let l='';for(const w of t.split(' ')){const n=l
 const T=(c,s,x,y,f,col,al)=>{c.font=f;c.fillStyle=col;c.textAlign=al||'center';c.fillText(s,x,y)};
 let SIGI=null;const sigP=new Promise(r=>{const i=new Image();i.onload=()=>{SIGI=i;r()};i.onerror=r;i.src='data:image/png;base64,'+SIG});
 function signature(c,x,y,w){if(SIGI)c.drawImage(SIGI,x-w/2,y-w*SIGI.height/SIGI.width,w,w*SIGI.height/SIGI.width);c.strokeStyle=NAVY;c.lineWidth=.8;c.beginPath();c.moveTo(x-w/2-8,y+3);c.lineTo(x+w/2+8,y+3);c.stroke();
- if(!A.dev.n||/Rakib|রাকিব/i.test(A.dev.n)){T(c,A.dev.r,x,y+19,'700 12px '+F.s,NAVY);T(c,A.dev.p,x,y+33,'500 10.5px '+F.s,'#4a5675');}else T(c,A.dev.n,x,y+19,'700 13px '+F.s,NAVY),T(c,A.dev.r,x,y+32,'500 10.5px '+F.s,'#4a5675');T(c,A.dev.p,x,y+44,'500 10.5px '+F.s,'#4a5675')}
+ {const nOk=A.dev.n&&!/Rakib|[\u0980-\u09FF]/i.test(A.dev.n),L=[nOk?A.dev.n:'',A.dev.r,A.dev.p].map(v=>String(v||'').trim()).filter(Boolean),U=[];L.forEach(v=>{const lv=v.toLowerCase();if(U.some(u=>u.toLowerCase().includes(lv)))return;for(let i=U.length-1;i>=0;i--){if(lv.includes(U[i].toLowerCase()))U.splice(i,1)}U.push(v)});U.forEach((v,i)=>T(c,v,x,y+19+i*13,(i===0?'700 12px ':'500 10.5px ')+F.s,i===0?NAVY:'#4a5675'))}}
 function gold(c,x0,y0,x1,y1){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#ecd089');g.addColorStop(.5,'#b08a3e');g.addColorStop(1,'#d9b45f');return g}
 function frame(c,W,H){c.strokeStyle=NAVY;c.lineWidth=3.2;c.strokeRect(16,16,W-32,H-32);c.strokeStyle=gold(c,0,0,W,H);c.lineWidth=1.5;c.strokeRect(23,23,W-46,H-46);c.strokeStyle=NAVY;c.lineWidth=.6;c.strokeRect(38,38,W-76,H-76);c.fillStyle=GOLD;
  for(let x=46;x<W-46;x+=7)[30.5,H-30.5].forEach(y=>{c.beginPath();c.arc(x,y,1,0,7);c.fill()});for(let y=46;y<H-46;y+=7)[30.5,W-30.5].forEach(x=>{c.beginPath();c.arc(x,y,1,0,7);c.fill()});
@@ -14074,7 +14074,7 @@ async function showBeat(s,b,bi){
   if(!R.box||!R.box.isConnected||!pim.getAttribute('src')){stg.remove();return;}}
  if(old&&old.isConnected){old.classList.remove('settled');old.classList.add('out');await sleep(RED()?100:360);old.remove();}
  if(!box.isConnected)return;
- setKicker(b.k||s.kicker);
+ setKicker(pim?'':(b.k||s.kicker));
  setMood(b.mood||s.mood);
  let line;
  if(pim){const pw=h('span',{class:'rxpw'});pw.append(pim);line=h('div',{class:'rxln rxpic'},pw);main.append(line);R.line=line;if(stg)stg.remove();}
@@ -14698,7 +14698,7 @@ function refBox(r){
 function refButtons(foot,refs){
   const all=[];
   refs.forEach(r=>{const box=refBox(r);
-    const b=h('button',{type:'button',class:'lb-refbtn','aria-expanded':'false',onclick:()=>{const s=!box.classList.contains('show');all.forEach(o=>{o.box.classList.remove('show');o.b.setAttribute('aria-expanded','false');});if(s){box.classList.add('show');b.setAttribute('aria-expanded','true');}}},
+    const b=h('button',{type:'button',class:'lb-refbtn','aria-expanded':'false',onclick:()=>{if(window.__IQFC&&window.__IQFC.open){const bx=refBox(r);bx.classList.add('show');window.__IQFC.open(r.name,'ref',bd=>bd.append(bx));return;}const s=!box.classList.contains('show');all.forEach(o=>{o.box.classList.remove('show');o.b.setAttribute('aria-expanded','false');});if(s){box.classList.add('show');b.setAttribute('aria-expanded','true');}}},
       h('span',{html:BOOK,style:'display:inline-flex'}),h('span',{class:'tx'},r.name),h('span',{class:'dt'},' details'));
     foot.append(b);all.push({b,box});});
   return h('div',{class:'lb-refboxes'},all.map(o=>o.box));
@@ -34042,7 +34042,100 @@ var raf=0;function soon(){if(raf)return;raf=requestAnimationFrame(function(){raf
 try{new MutationObserver(function(ms){if(!mq.matches)return;for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.matches&&n.matches('.sf-pk')||n.querySelector&&n.querySelector('.sf-pk'))){soon();return;}}}}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 addEventListener('resize',soon);addEventListener('load',function(){setTimeout(all,400);});
 })();
-</script><style id="iq-more-css">html body article.wcard .lm-mx.lm-keep .lm-ex{animation:none!important;opacity:1!important;transform:none!important}</style><style id="iq-wotd-css">/* Notifications: word card = share + star on top, one small lesson-card button below, example switch like Quick revision */
+</script><script id="iq-fitword">/* lesson card: the head word and its pronunciation shrink just enough to stay in their own space beside the picture (never under it, never over it) */
+(function(){'use strict';
+function fit(card){try{var h=card.querySelector('.head');if(!h)return;var slot=h.querySelector('.iqpic-slot'),w=h.querySelector('.word'),pr=h.querySelector('.pron,.ph,.pr');if(!w)return;
+ var hw=h.clientWidth,sw=0;if(slot&&getComputedStyle(slot).position!=='absolute'){sw=slot.getBoundingClientRect().width+12;}
+ var avail=Math.max(60,hw-sw);
+ [[w,22],[pr,10]].forEach(function(p){var e=p[0],min=p[1];if(!e)return;e.style.fontSize='';e.style.whiteSpace='nowrap';var base=parseFloat(getComputedStyle(e).fontSize),sc=e.scrollWidth;if(sc>avail&&sc>0){e.style.fontSize=Math.max(min,Math.floor(base*avail/sc*10)/10)+'px';}e.style.maxWidth=avail+'px';e.style.overflow='hidden';e.style.textOverflow='clip';});
+}catch(e){}}
+function hint(card){try{var t=card.querySelector('.bx-top');if(t&&card.querySelector('.bx-row.dd-has')&&!t.querySelector('.bx-tapnote')){var m=document.createElement('small');m.className='bx-tapnote';m.textContent='Tap each word';var b=t.querySelector('b');if(b)b.after(m);else t.appendChild(m);}}catch(e){}}
+var raf=0;function run(){raf=0;[].forEach.call(document.querySelectorAll('article.wcard'),function(c){fit(c);hint(c);});}
+function soon(){if(!raf)raf=requestAnimationFrame(run);}
+try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t&&t.nodeType===1&&(t.matches&&t.matches('article.wcard,.head,.iqpic-slot')||t.closest&&t.closest('.head'))){soon();return;}var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.matches&&n.matches('article.wcard,.iqpic-slot')||n.querySelector&&n.querySelector('article.wcard,.iqpic-slot'))){soon();return;}}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
+addEventListener('resize',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);setTimeout(soon,600);
+})();
+</script><style id="iq-lesson-look-css">/* lesson card: Bangla meaning in a clear serif, labels that stand out, a bigger picture */
+html body article.wcard .bnv{font-family:'VF Noto Serif Bengali','Noto Serif Bengali','Kalpurush','Hind Siliguri',serif!important;font-size:1.2rem!important;line-height:1.7!important;font-weight:600;color:color-mix(in srgb,#7a2237 78%,var(--ink,#1f1a14))!important}
+html body article.wcard .bnv,html body article.wcard .bnv *{text-align:left!important;text-justify:auto!important;word-spacing:normal!important}html body article.wcard .bnv *:not(.dot):not(i){font-family:inherit!important;color:inherit!important;font-weight:inherit!important}
+html body article.wcard .sf-ql{font-size:.8rem!important;font-weight:800!important;letter-spacing:.16em!important;display:inline-block;padding-bottom:3px;border-bottom:2.5px solid currentColor;margin-bottom:7px}
+html body article.wcard .head .word,html body article.wcard .head .pron{min-width:0;max-width:100%}
+.bx-tapnote{margin:0 auto 0 10px;font:500 .72rem system-ui,sans-serif;color:#7a6a4a;letter-spacing:0;text-transform:none}
+html body article.wcard.lw.lw{--iqf-bn:'VF Noto Serif Bengali','Noto Serif Bengali','Kalpurush','Hind Siliguri',serif!important}
+</style><style id="iq-setlayout-css">/* set screen: "Study the cards" holds its four buttons; the top block keeps Quiz, PDF, Worksheet and Smart practice */
+article.card.step.iqmv .sthd{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+article.card.step.iqmv .sthd .num{margin:0;flex:none}
+article.card.step.iqmv .sthd h3{margin:0}
+article.card.step.iqmv>p{display:none}
+article.card.step.iqmv .actions.iqmv4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+article.card.step.iqmv .actions.iqmv4>button{width:100%;min-height:48px;justify-content:center;white-space:nowrap;margin:0}
+article.card.step.iqmv .actions.iqmv4>.iqq-open,article.card.step.iqmv .actions.iqmv4>.vfl-btn{font-size:1rem}
+html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2{display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:auto!important;gap:10px!important}
+html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>h1{grid-column:1/-1!important;grid-row:auto!important;order:0!important;margin:0 0 2px}
+html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button{grid-column:auto!important;grid-row:auto!important;width:100%!important;min-height:46px;justify-content:center}
+html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.mttog{order:1!important}html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.pdfb:not(.wsb):not(.iqlay){order:2!important}html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.wsb{order:3!important}html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.iqsp-open{order:4!important}
+html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.mttog{grid-column:1!important;grid-row:2!important}html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.pdfb:not(.wsb):not(.iqlay){grid-column:2!important;grid-row:2!important}html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.wsb{grid-column:1!important;grid-row:3!important}html body .hub-head .stack .pdfh.iqsb.iqmv2.iqmv2.iqmv2.iqmv2>button.iqsp-open{grid-column:2!important;grid-row:3!important}
+main.wrap .pdfh.iqsb.iqmv2>button{width:100%;min-height:46px;margin:0;justify-content:center}
+html body main.wrap .pdfh.iqsb.iqmv2>button.iqq-open,html body main.wrap .pdfh.iqsb.iqmv2>button.vfl-btn.vfl-sbtn{display:none!important}
+article.card.step.iqmv .actions.iqmv4>.iqmv-px .vfl-ico{display:inline-grid!important;place-items:center;width:22px;height:22px}article.card.step.iqmv .actions.iqmv4>.iqmv-px svg{width:20px;height:20px}
+article.card.step.iqmv .actions.iqmv4>.iqmv-px{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:700}
+article.card.step.iqmv .actions.iqmv4>.iqmv-q{background:#e6efe3;border:1px solid #b9d3b4;color:#24503c}
+article.card.step.iqmv .actions.iqmv4>.iqmv-vf{background:#dcebee;border:1px solid #b6d3d8;color:#17565e}
+</style>
+<script id="iq-setlayout">/* "Study the cards" shows four buttons (Start studying, Flash Cards, Vocab Flow, Quick revision). The two extra ones are proxies that press the app's own Quick revision and Vocab Flow buttons,
+   which stay (hidden) in the top block, so every module that owns them keeps working. */
+(function(){'use strict';
+var busy=false;
+function proxy(act,key,sel,cls){var ex=act.querySelector('.iqmv-px[data-k="'+key+'"]');
+ var orig=act.closest('main.wrap').querySelector('.pdfh.iqsb '+sel);if(!orig)return;
+ if(ex){return;}
+ var b=document.createElement('button');b.type='button';b.className='btn soft iqmv-px '+cls;b.setAttribute('data-k',key);b.innerHTML=orig.innerHTML;
+ b.addEventListener('click',function(ev){ev.preventDefault();var o=document.querySelector('main.wrap .pdfh.iqsb '+sel);if(o)o.click();});
+ act.appendChild(b);}
+function fix(){if(busy)return;busy=true;try{
+ var w=document.querySelector('main.wrap');if(!w)return;
+ var steps=w.querySelector('section.steps');var bar=w.querySelector('.pdfh.iqsb');if(!steps||!bar)return;
+ var st=[].slice.call(steps.querySelectorAll('article.card.step')).filter(function(a){return /Study the cards/i.test((a.querySelector('h3')||{}).textContent||'');})[0];
+ if(!st)return;var act=st.querySelector('.actions');if(!act)return;
+ if(!st.classList.contains('iqmv')){
+  var num=st.querySelector('.num,.n,[class*=num]'),h=st.querySelector('h3');
+  if(num&&h&&num.parentNode===h.parentNode){var hd=document.createElement('div');hd.className='sthd';num.before(hd);hd.append(num,h);}
+  st.classList.add('iqmv');}
+ act.classList.add('iqmv4');
+ proxy(act,'vf','.vfl-btn.vfl-sbtn','iqmv-vf');
+ proxy(act,'q','.iqq-open','iqmv-q');
+ if(act.querySelector('.iqmv-px'))bar.classList.add('iqmv2');
+}catch(e){}finally{busy=false;}}
+var raf=0;function soon(){if(!raf)raf=requestAnimationFrame(function(){raf=0;fix();});}
+try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&n.className&&String(n.className).indexOf('iqmv-px')>-1)continue;if(n.nodeType===1&&(n.matches&&n.matches('main.wrap,section,.pdfh,.iqq-open,.vfl-btn')||n.querySelector&&n.querySelector('.pdfh.iqsb,.iqq-open,.vfl-btn'))){soon();return;}}}}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+setTimeout(soon,500);
+})();
+</script><script id="iq-galmenu">/* sidebar: "Picture gallery" is its own section (the Pictures section keeps only the picture settings); the gallery gets a Print button that opens the PDF engine for a pictures-only Visual Gallery book */
+(function(){'use strict';
+var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.2-5 3.6 3.4 2.4-2.2L20 18"/></svg>';
+var PRINT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2.4"/><path d="M7 14h10v6.5H7z"/><circle cx="17" cy="11.6" r=".6" fill="currentColor"/></svg>';
+function menu(){try{var body=document.querySelector('.mdrawer .mbody');if(!body||body.querySelector('.iqpg-cat'))return;
+ var anchor=body.querySelector('.iqmp-cat');if(!anchor)return;
+ var b=document.createElement('section');b.className='mcat iqpg-cat';b.setAttribute('data-cat','pgal');b.style.setProperty('--c','#0f766e');
+ b.innerHTML='<button class="mcat-h" type="button"><span class="mcat-ic">'+ICON+'</span><span class="mcat-t"><b>Picture gallery</b><small>Every word\\u2019s picture \\u00b7 print an album</small></span><span class="mcat-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>';
+ b.querySelector('button').addEventListener('click',function(){var go=document.querySelector('.iqpic-go');if(!go)return;var x=document.querySelector('.mdrawer .mclose, .mdrawer .mx, .mdrawer [aria-label="Close menu"], .mdrawer [aria-label="Close"]');try{if(x)x.click();}catch(e){}setTimeout(function(){go.click();},140);});
+ anchor.after(b);}catch(e){}}
+function bar(){try{var gh=document.querySelector('.iqpic-gh');if(!gh||gh.querySelector('.iqpic-print'))return;
+ var p=document.createElement('button');p.type='button';p.className='iqpic-print';p.setAttribute('aria-label','Print this gallery as an album');p.innerHTML=PRINT+'<span>Print</span>';
+ p.addEventListener('click',function(){var A=window.__IQAPP,P=window.IQMPDF;if(!A||!P)return;
+  var act=document.querySelector('.iqpic-gc button[aria-pressed="true"], .iqpic-gc button.on, .iqpic-gc button.sel');var nm=act?String(act.textContent).replace(/\s*\u00b7\s*\d+\s*$/,'').trim().toLowerCase():'';
+  var fi=-1;(A.FOLDERS||[]).forEach(function(f,i){if(fi<0&&nm&&String(f.name).toLowerCase().indexOf(nm.slice(0,12))===0)fi=i;});if(fi<0)fi=0;
+  var sq=!!document.querySelector('.iqpic-gv button[data-v="1"][aria-pressed="true"]');
+  try{P.opt.albv=sq?'s':'w';P.opt.alb=1;P.opt.albn=1;}catch(e){}
+  var x=document.querySelector('.iqpic-gx');try{if(x)x.click();}catch(e){}
+  setTimeout(function(){try{window.__IQ_ALBONLY=1;window.__IQ_ALBKEEP=1;P.pickFolder(fi,[0]);P.open();}catch(e){}},160);});
+ gh.appendChild(p);}catch(e){}}
+var raf=0;function soon(){if(!raf)raf=requestAnimationFrame(function(){raf=0;menu();bar();});}
+try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.matches&&n.matches('.mdrawer,.mbody,.iqpic-gal,.iqpic-gh,section.mcat,.msec')||n.querySelector&&n.querySelector('.mbody,.iqpic-gh'))){soon();return;}}}}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();
+</script>
+<style id="iq-galmenu-css">.mbody .mrow.iqpic-go{display:none!important}
+.iqpic-gh{display:flex;align-items:center;gap:10px}.iqpic-print{margin-left:auto;flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;border:1px solid #e0d0a4;background:linear-gradient(180deg,#fff8e6,#f6e8c3);color:#6b4a12;font:800 .82rem system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 0 rgba(176,138,40,.25)}.iqpic-print svg{width:18px;height:18px}</style><style id="iq-more-css">html body article.wcard .lm-mx.lm-keep .lm-ex{animation:none!important;opacity:1!important;transform:none!important}</style><style id="iq-wotd-css">/* Notifications: word card = share + star on top, one small lesson-card button below, example switch like Quick revision */
 .iqi-tl{display:inline-flex;align-items:center;gap:2px;flex:none;margin-left:2px}
 .iqi-tl .iqi-shr{margin:-5px -3px -5px -3px}.iqi-tl .iqi-shr:last-child{margin-right:-7px}
 .iqi-star{flex:none;width:32px;height:32px;margin:-5px -3px;padding:0;border:0;border-radius:10px;background:transparent;color:color-mix(in srgb,var(--c) 70%,var(--ink-2,#47537A));display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}.iqi-star:hover,.iqi-star:focus-visible{background:color-mix(in srgb,var(--c) 12%,transparent);outline:0}
@@ -34698,24 +34791,31 @@ window.IQPUSH={supported:supported,permission:perm,allow:allow,setPref:setPref,p
 })();
 </script>
 <script id="iq-native-back">
-/* Android app (Capacitor): the phone's Back button used to close the app straight away.
-   Now it behaves like the website: go back page by page, and on the home screen show the exit notice first.
-   (The website needs none of this: the browser's own Back already reaches the app's history logic.) */
+/* Android app (Capacitor): the phone's Back button goes back page by page like the website; on the home screen the exit notice shows first, and a second Back (or its "Exit app" button) really closes the app.
+   Hardened: the App plugin is looked up when needed (and retried), and every known way of closing the app is tried. The website needs none of this. */
 (function(){
 'use strict';
 var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
-var App=C.Plugins&&C.Plugins.App;if(!App||!App.addListener)return;
-function leave(){try{App.exitApp();}catch(e){}}
-var t=0;
-App.addListener('backButton',function(){
-  if(document.querySelector('.tm-exit')){leave();return;}            /* exit notice already showing: a second Back leaves */
+function plug(){try{return (C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin('App'))||null;}catch(e){return null;}}
+function leave(){var A=plug();
+  try{if(A&&A.exitApp){A.exitApp();return;}}catch(e){}
+  try{if(navigator.app&&navigator.app.exitApp){navigator.app.exitApp();return;}}catch(e){}
+  try{if(A&&A.minimizeApp){A.minimizeApp();}}catch(e){}
+  try{window.close();}catch(e){}}
+var t=0,seenAt=0;
+function onBack(){
+  var ex=document.querySelector('.tm-exit');
+  if(ex){leave();return;}                                    /* exit notice already showing: a second Back leaves */
   var got=0,f=function(){got=1;};
   window.addEventListener('popstate',f,{once:true});
   try{history.back();}catch(e){}
   clearTimeout(t);t=setTimeout(function(){window.removeEventListener('popstate',f);
     if(!got){try{window.dispatchEvent(new PopStateEvent('popstate',{state:null}));}catch(e){}}},280);   /* no history entry left: run the app's own back logic anyway */
-});
-document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.tm-exit .tm-act .btn:not(.primary)');if(b)setTimeout(leave,350);},true);   /* the "Exit app" button really closes the app */
+}
+var done=false;
+function reg(){if(done)return true;var A=plug();if(!A||!A.addListener)return false;try{A.addListener('backButton',onBack);done=true;window.__IQ_NATIVE_BACK=1;return true;}catch(e){return false;}}
+if(!reg()){var n=0,iv=setInterval(function(){if(reg()||++n>30)clearInterval(iv);},400);}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.tm-exit .tm-act .btn:not(.primary)');if(b)setTimeout(leave,300);},true);   /* the "Exit app" button really closes the app */
 })();
 </script>
 <script id="iq-boot-done">/* show the home page only when its own look (fonts + ghost letter decoration) is fully ready */(function(){var D=document,R=D.documentElement,B=D.getElementById("iq-boot"),fin=0,t0=Date.now(),AR="\u0625\u0642\u0631\u0623";function out(){if(fin)return;fin=1;requestAnimationFrame(function(){R.classList.remove("iq-boot");var s=R.style;s.removeProperty("--iqb-bg");s.removeProperty("--iqb-ink");s.removeProperty("--iqb-ac");if(!B)return;B.classList.add("out");setTimeout(function(){if(B.parentNode)B.remove();},520);});}function frames(n,f){if(n<=0)return f();requestAnimationFrame(function(){frames(n-1,f);});}var cT=0,DL=/^#.{2,}/.test(location.hash||'');function poll(){var T=Date.now()-t0,deco=R.hasAttribute("data-iq35")||T>(DL?1200:3200);if(D.readyState==="complete"&&!cT)cT=Date.now();var ready=cT?(Date.now()-cT>=(DL?60:Math.min(1600,Math.max(500,.12*(cT-t0))))):T>30000;if(deco&&T>=(DL?200:900)&&ready)setTimeout(function(){frames(DL?1:3,out);},DL?30:380);else setTimeout(poll,DL?30:60);}function deco(){var d=0,f=function(){if(d)return;d=1;poll();};try{Promise.all([D.fonts.load('700 120px "Noorehira"',AR),D.fonts.ready]).then(f,f);}catch(x){f();}setTimeout(f,1600);}function settle(){frames(2,function(){var g=0,f=function(){if(!g){g=1;deco();}};if(D.fonts&&D.fonts.ready)D.fonts.ready.then(f,f);setTimeout(f,500);});}function go(){var t1=Date.now();(function chk(){var L=D.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis.com"]'),ok=true,i;for(i=0;i<L.length;i++)if(!L[i].dataset.d)ok=false;if(ok||Date.now()-t1>1400)settle();else setTimeout(chk,50);})();}if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();setTimeout(out,40000);})();</script>
@@ -34795,19 +34895,21 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 .iqss-scr.idle,.iqss-scr.idle *{animation-play-state:paused!important}
 /* picture beat: right after a word appears, its picture shows once */
 .iqss-scr .rxln.rxpic{display:flex;align-items:center;gap:12px;height:100%;line-height:1}
-.iqss-scr .rxpic .rxpw{flex:none;width:auto;max-width:100%;height:78px;border-radius:14px;overflow:hidden;background:hsl(var(--rvh) 40% 50%/.12);box-shadow:0 0 0 1px hsl(var(--rvh) 80% 62%/.35),0 8px 20px -10px hsl(var(--rvh) 90% 40%/.6);animation:iqssPic .7s cubic-bezier(.2,.8,.2,1) both}
-.iqss-scr .rxpic .rxpw img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.iqss-scr .rxpic .rxpw{flex:none;width:auto;max-width:100%;height:100px;border-radius:5px;overflow:visible;background:hsl(var(--rvh) 40% 50%/.12);box-shadow:0 0 0 1px hsl(var(--rvh) 80% 62%/.35),0 8px 20px -10px hsl(var(--rvh) 90% 40%/.6);animation:iqssPic .7s cubic-bezier(.2,.8,.2,1) both}
+.iqss-scr .rxpic .rxpw img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:5px}
 .iqss-scr .rxln.rxpic{justify-content:center}
 .iqss-scr .rxpic .rxpc{min-width:0;font:800 1.2rem/1.15 var(--f-display);overflow-wrap:anywhere;animation:iqssPicT .6s .15s ease both}
 .rvtk .rxln.rxpic{display:flex;align-items:center;justify-content:center;height:100%;line-height:1}
-.rvtk .rxpic .rxpw{flex:none;width:auto;max-width:100%;height:44px;margin-top:8px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px hsl(var(--rvh,200) 80% 62%/.35),0 8px 20px -10px hsl(var(--rvh,200) 90% 40%/.6);animation:iqssPic .7s cubic-bezier(.2,.8,.2,1) both}
-.rvtk .rxpic .rxpw img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.rvtk .rxpic .rxpw{flex:none;width:auto;max-width:100%;height:52px;margin-top:0;border-radius:5px;overflow:visible;box-shadow:0 0 0 1px hsl(var(--rvh,200) 80% 62%/.35),0 8px 20px -10px hsl(var(--rvh,200) 90% 40%/.6);animation:iqssPic .7s cubic-bezier(.2,.8,.2,1) both}
+.rvtk .rxpic .rxpw img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:5px}
+.rvtk .rxcol:has(.rxln.ex) .rxk,.iqss-scr .rxcol:has(.rxln.ex) .rxk,.iqss-scr .rxcol:has(.rxpic) .rxk{display:none}.rvtk .rxcol:has(.rxln.ex){justify-content:center}.rvtk .rxcol:has(.rxln.ex) .rxm{height:58px;min-height:58px;max-height:none}
+.rvtk .rxcol:has(.rxpic) .rxk{display:none}.rvtk .rxcol:has(.rxpic) .rxm{height:56px;min-height:56px;max-height:none}.rvtk .rxcol:has(.rxpic){justify-content:center}
 .rvtk .rxpst{position:absolute;left:0;top:0;width:78px;height:78px;opacity:0;pointer-events:none;overflow:hidden}
 .iqss-scr .rxpst{position:absolute;left:0;top:0;width:78px;height:78px;opacity:0;pointer-events:none;overflow:hidden}
 .iqss-scr .rxpst img{display:block;width:100%;height:100%}
 @keyframes iqssPic{from{opacity:0;transform:scale(.72) rotate(-5deg)}}
 @keyframes iqssPicT{from{opacity:0;transform:translateX(-8px)}}
-@media (min-width:760px){.iqss-scr .rxpic .rxpw{width:auto;height:96px}.iqss-scr .rxpic .rxpc{font-size:1.45rem}}
+@media (min-width:760px){.iqss-scr .rxpic .rxpw{width:auto;height:118px}.iqss-scr .rxpic .rxpc{font-size:1.45rem}}
 @media (prefers-reduced-motion:reduce){.iqss-scr .rxpic .rxpw,.iqss-scr .rxpic .rxpc{animation:none}}
 </style>
 <script id="iq-setscreen">
@@ -39209,6 +39311,23 @@ if(document.readyState==='complete')start();else window.addEventListener('load',
 #iqsp .res{text-align:center;display:grid;gap:10px}
 #iqsp .res .n{font:800 3rem/1 Georgia,serif}
 #iqsp .miss{text-align:left;display:grid;gap:6px;font-size:.95rem}
+
+.qrc{margin-top:14px;padding:14px 16px 16px;border-radius:18px;background:#fbf4e6;border:1px solid #e0d0a4;border-left-width:5px;text-align:left;animation:iqspCard .28s cubic-bezier(.22,.8,.24,1) both}
+.qrc.ok{border-left-color:#3f8a62}.qrc.no{border-left-color:#c4574a;background:#fbeeea}
+.qrbadge{font:800 .72rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b5a3a;margin:0 0 10px}.qrc.ok .qrbadge{color:#2b6a49}.qrc.no .qrbadge{color:#a8412f}
+.qrp{margin:0 0 12px;display:flex;justify-content:center}.qrp img{display:block;width:100%;max-width:420px;height:auto;border-radius:6px;box-shadow:0 8px 20px -12px rgba(60,40,20,.6)}
+.qrh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.qrw{font:800 1.6rem/1.1 Georgia,'Times New Roman',serif;color:#2a2118}.qrt{font:700 .72rem system-ui,sans-serif;color:#7a6a4a;letter-spacing:.08em;text-transform:uppercase}
+.qrpn{font:italic .9rem Georgia,serif;color:#7a6a4a;margin:2px 0 8px}.qre{font:600 1.02rem/1.45 Georgia,serif;color:#2a2118;margin:4px 0}
+.qrb{font:600 1.12rem/1.65 'VF Noto Serif Bengali','Noto Serif Bengali','Kalpurush',serif;color:#7a2237;margin:4px 0 8px}
+.qrx{font:italic 1rem/1.55 Georgia,serif;color:#3a2f22;border-top:1px dashed rgba(120,90,40,.35);padding-top:8px;margin-top:6px}.qrx b{font-style:normal;background:linear-gradient(transparent 58%,#f0d48a 58%)}
+#iqsp .q,#iqsp .kind{animation:iqspIn .34s cubic-bezier(.22,.8,.24,1) both}#iqsp .op{animation:iqspIn .34s cubic-bezier(.22,.8,.24,1) both}
+#iqsp .op.ok{animation:iqspPop .35s ease both}#iqsp .op.no{animation:iqspShake .32s ease both}
+@keyframes iqspIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes iqspCard{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes iqspPop{0%{transform:scale(1)}50%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes iqspShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.qrc,}
+#iqsp .sb{flex-wrap:nowrap!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}#iqsp .sb>*{flex:none;min-width:0;max-width:100%}
 </style>
 <script id="iq-smartprac">
 (function(){'use strict';
@@ -39246,10 +39365,14 @@ function mk(o){
  return q}
 function mk2(o){var w=o.w,q={o:o,t:'def',k:'Meaning',q:'What does <span class="big">'+low(w)+'</span> mean?'};q.opts=sh([w.d].concat(pick(w,3,function(x){return x.d}))).map(function(v){return{v:v,ok:v===w.d}});return q}
 function feedback(q,good){
- var w=q.o.w,f=el('div','fb'),x=exs(w)[0];
- f.appendChild(el('div','w',low(w)));if(w.p)f.appendChild(el('div','',w.p+(w.t?' \u00B7 '+w.t:'')));
- f.appendChild(el('div','',w.d||''));if(w.b)f.appendChild(el('div','',w.b));
- if(x){var d=el('div','x');x.s.forEach(function(g){if(g[0]==='h')d.appendChild(el('b',null,g[1]));else d.appendChild(document.createTextNode(g[1]))});f.appendChild(d)}
+ var w=q.o.w,x=exs(w)[0],f=el('div','fb qrc '+(good?'ok':'no'));
+ f.appendChild(el('div','qrbadge',good?'\u2713 Correct':'Not quite \u2014 look at it once more'));
+ var pic=el('div','qrp');pic.hidden=true;var im=document.createElement('img');im.alt='';im.decoding='async';pic.appendChild(im);f.appendChild(pic);
+ try{var P=window.IqraPics,M=window.IqraMedia;if(P&&P.lookup&&M){P.lookup(low(w),'').then(function(it){if(!it||String(it.w||'').toLowerCase()!==low(w))return null;return window.IqraV2?window.IqraV2(it):it}).then(function(it){if(!it)return;im.onload=function(){pic.hidden=false};M.show(im,it).then(function(){if(M.open)M.open(im,it).catch(function(){});}).catch(function(){})}).catch(function(){})}}catch(e){}
+ var h=el('div','qrh');h.appendChild(el('span','qrw',low(w)));if(w.t)h.appendChild(el('span','qrt',w.t));f.appendChild(h);
+ if(w.p)f.appendChild(el('div','qrpn',w.p));
+ f.appendChild(el('div','qre',w.d||''));if(w.b)f.appendChild(el('div','qrb',w.b));
+ if(x){var d=el('div','qrx');x.s.forEach(function(g){if(g[0]==='h')d.appendChild(el('b',null,g[1]));else d.appendChild(document.createTextNode(g[1]))});f.appendChild(d)}
  return f}
 function head(){bar.firstChild.style.width=Math.round(done/(done+queue.length||1)*100)+'%';sc.textContent=right+' correct \u00B7 '+queue.length+' left'}
 function next(){
@@ -39257,7 +39380,7 @@ function next(){
  if(!queue.length){finish();return}
  var o=queue[0];cur=mk(o);head();
  body.appendChild(el('div','kind',cur.k));var q=el('div','q');q.innerHTML=cur.q;body.appendChild(q);
- if(cur.opts){cur.opts.forEach(function(p,i){var b=el('button','op',(i+1)+'. '+p.v);b.type='button';b.onclick=function(){ans(b,p.ok)};body.appendChild(b)})}
+ if(cur.opts){cur.opts.forEach(function(p,i){var b=el('button','op',(i+1)+'. '+p.v);b.type='button';b.style.animationDelay=(i*70)+'ms';b.onclick=function(){ans(b,p.ok)};body.appendChild(b)})}
  else{var inp=el('input','ty');inp.type='text';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;inp.placeholder='Type here';
   var go=el('button','go','Check');go.type='button';function chk(){if(locked)return;locked=true;var ok=inp.value.trim().toLowerCase()===cur.type;inp.disabled=true;inp.style.borderColor=ok?'#16a34a':'#dc2626';settle(ok)}
   go.onclick=chk;inp.onkeydown=function(e){if(e.key==='Enter')chk()};body.append(inp,go);setTimeout(function(){inp.focus()},50)}
@@ -45154,7 +45277,7 @@ function coverArt(st,o,meta,back){var d=cdOf(st,o),bd=d.coverBorder,foil=d.title
  lines.forEach(function(x,i){s+='<text x="312" y="'+(ty+i*fs*1.13).toFixed(1)+'" text-anchor="middle" style="font:700 '+fs+'px '+tf+';letter-spacing:'+(fs*.07).toFixed(1)+'px" fill="'+(foil?'url(#foil)':(bw?'#fff':d.titleColor))+'">'+esc(x)+'</text>'});
  var ry=ty+(lines.length-1)*fs*1.13+24;s+='<rect x="288" y="'+ry.toFixed(1)+'" width="48" height="1.4" fill="'+bd+'" opacity=".75"/>';
  sub.forEach(function(x,i){s+='<text x="312" y="'+(ry+30+i*19).toFixed(1)+'" text-anchor="middle" style="font:600 12.5px \'VF Literata\',serif;letter-spacing:2.4px" fill="'+d.subtitleColor+'">'+esc(x)+'</text>'});
- var m1=meta.words+' WORDS \u00b7 '+meta.units+' '+(meta.sp?(meta.sp==='sc'||meta.sp==='ms'?(meta.units===1?'SET':'SETS'):meta.sp==='ga'?(meta.units===1?'TEST':'TESTS'):(meta.units===1?'WEEK':'WEEKS')):(meta.units===1?'CHAPTER':'CHAPTERS')),m2=meta.sp?(meta.sp==='ga'?'ANALOGIES \u00b7 ANSWER KEYS \u00b7 REVIEWS \u00b7 WORD BANKS':meta.sp==='ms'?'LESSONS \u00b7 QUESTIONS \u00b7 ANSWER KEYS \u00b7 SOLUTIONS':meta.sp==='sc'?'QUESTIONS \u00b7 ANSWER KEYS \u00b7 REVIEWS \u00b7 WORD BANKS':'LESSONS \u00b7 TASKS \u00b7 REVIEWS \u00b7 ANSWER KEYS'):'MEANINGS \u00b7 CONTEXTS \u00b7 PRACTICE \u00b7 MASTERY EXAMS';
+ var m1=meta.words+' WORDS \u00b7 '+meta.units+' '+(meta.sp?(meta.sp==='sc'||meta.sp==='ms'?(meta.units===1?'SET':'SETS'):meta.sp==='ga'?(meta.units===1?'TEST':'TESTS'):(meta.units===1?'WEEK':'WEEKS')):(meta.units===1?'CHAPTER':'CHAPTERS')),m2=meta.sp?(meta.sp==='ga'?'ANALOGIES \u00b7 ANSWER KEYS \u00b7 REVIEWS \u00b7 WORD BANKS':meta.sp==='ms'?'LESSONS \u00b7 QUESTIONS \u00b7 ANSWER KEYS \u00b7 SOLUTIONS':meta.sp==='sc'?'QUESTIONS \u00b7 ANSWER KEYS \u00b7 REVIEWS \u00b7 WORD BANKS':'LESSONS \u00b7 TASKS \u00b7 REVIEWS \u00b7 ANSWER KEYS'):(window.__IQ_ALBONLY?'PICTURES \u00b7 WORD ALBUM \u00b7 VISUAL GALLERY':'MEANINGS \u00b7 CONTEXTS \u00b7 PRACTICE \u00b7 MASTERY EXAMS');
  s+='<text x="312" y="652" text-anchor="middle" style="font:500 11.5px \'VF Literata\',serif;letter-spacing:2.2px" fill="'+d.subtitleColor+'" opacity=".92">'+esc(m1)+'</text><text x="312" y="674" text-anchor="middle" style="font:500 11.5px \'VF Literata\',serif;letter-spacing:2.2px" fill="'+d.subtitleColor+'" opacity=".92">'+esc(m2)+'</text>';
  return s+'</svg>'}
 function coverSheet(st,o,meta){var L=LP(o,true);return{c:(st.cls||'s'+st.id),cov:1,fx:1,nopn:1,b:['<div class="cvr cvh">'+coverArt(st,o,meta,false)+'<div class=cbl>'+lockup(L,12,true)+'</div></div>']}}
@@ -45241,9 +45364,25 @@ var KICK={1:'',2:'',3:'',4:'',5:'',6:'',7:'',8:'',9:'',10:''};
 for(var _k in KICK)ST[_k].kick=KICK[_k];
 
 /* ---------------- 7 · front matter, chapter openers, practice, exams, keys ---------------- */
+
+/* ---- "About this edition": each design explains itself, then a warm closing and the developer's signature ---- */
+var ABOUT={
+1:['The Studio Edition gives every word a page of its own.',['<b>Meaning</b> comes first, with its Bangla gloss just below.','<b>In use</b> shows real sentences; <b>Context</b> reads the word inside a short passage.','The <b>picture</b>, the word forms and the short <b>conversation</b> help the word stay in memory.','<b>Test yourself</b> and <b>Practice</b> reuse the same words; the <b>Mastery exams</b> add real exam questions.']],
+2:['The Gazette Edition is made for calm, quick reading: six entries share every page in equal parts.',['Each entry gives the word, its pronunciation, the Bangla and English meanings, examples and a close and opposite line.','<b>\u2248</b> marks words close in meaning and <b>\u2260</b> marks opposites.','A small <b>picture</b> sits beside most entries; the line at the foot tells how often the word appeared in real exams.','Practice and the Mastery exams follow the entries.']],
+3:['The Reference Edition is a full dossier on every word.',['Meaning, Bangla gloss, pronunciation, word forms and every example are gathered in one entry.','<b>Context</b> and the <b>conversation</b> show the word at work; <b>origin</b> tells where it comes from.','Close and opposite words are listed with short glosses.','Real exam questions come with their answers at the end of each exam.']],
+4:['The Reference Compact Edition keeps the facts of the Reference style, with many words on a page.',['The left rail carries the word, its pronunciation, part of speech and word forms.','The right side carries the meanings, as many examples as the page can hold and, where there is room, a context passage.','Close <b>\u2248</b> and opposite <b>\u2260</b> words close every entry.']],
+5:['The Quick Revision Sheet is built for the last look before an exam.',['Words are set in a table or in cards, left aligned, with meanings in English and Bangla.','Cover a column, test yourself, then tick the words you know.','An optional example column gives each word a sentence to remember it by.']],
+6:['The Atlas Edition shows a whole set at a glance: six equal cards on every page.',['Each card holds the word, its meanings, examples and the picture beside it.','Every card has the same size, so the eye always knows where to look.','Close <b>\u2248</b> and opposite <b>\u2260</b> words sit at the foot of each card.']],
+7:['The Folio Edition gives each word a full page with room to breathe.',['A large head word, meanings in English and Bangla, and illustrative sentences.','<b>Context</b>, <b>origin</b> and two short <b>conversations</b> (one shows the Bangla meaning, the other the English meaning) show how the word is used.','Word forms, close and opposite words sit in the side column.']],
+8:['The Ledger Edition lists the words as classic rows, with the picture on the left.',['One row per word: picture, word, pronunciation, meanings and examples.','Rows fill the page evenly, so you can scan quickly.','Close <b>\u2248</b> and opposite <b>\u2260</b> words end each row.']],
+9:['The Parchment Edition reads like an editorial page: cream rows with a larger picture on the right.',['Each row begins with the word and its meanings, followed by examples.','The picture on the right gives the word a visual hook.','Close <b>\u2248</b> and opposite <b>\u2260</b> words close each entry.']],
+10:['The Pocket Edition packs eight compact cards on a page, made to carry and revise on the go.',['Each card shows the word, its meanings and one or two examples.','Use it for short, frequent revisions.','Close <b>\u2248</b> and opposite <b>\u2260</b> words are marked on the card.']]};
+function aboutHow(st,o){if(window.__IQ_ALBONLY)return'<h3>How to use this album</h3><p>The Visual Gallery gathers the picture of every word in this book, set by set.</p><ul><li>Look at a picture first and try to recall the word and its meaning.</li><li>Each tile is numbered in the order of the set, so you can check yourself against the lessons.</li><li>Words that have no picture yet keep a tile with their name.</li></ul>';var A=ABOUT[st.id]||ABOUT[1];
+ return'<h3>How to read this edition</h3><p>'+A[0]+'</p><ul>'+A[1].map(function(x){return'<li>'+x+'</li>'}).join('')+'<li>Answers are printed '+(o.keyAt==='end'?'at the back of the book':'at the end of each exam or section')+'.</li></ul>'}
+function aboutWish(){return'<div class=wsh><p class=wt>With every good wish</p><p>May each word you learn here open a new door for you. Read a little every day, revise with patience, and use what you learn in sentences of your own \u2014 that is how a word becomes truly yours. We wish you steady progress, calm and confidence in every exam, and joy along the way. May your effort be rewarded and your goals be reached.</p><div class=sgx><div class=sgn>Developer</div><div class=sgl></div><small>Iqra Vocab</small></div></div>'}
 function titleSheets(st,o,meta){var d=new Date().getFullYear(),cl=(st.cls||'s'+st.id);return[
  {c:cl,fm:1,nopn:1,hl:'',hr:'',nohd:1,b:['<div class=tpg><div class=orn>\u2766</div><div class=ttl2>'+esc(meta.title)+'</div><div class=sub2>'+esc(meta.sub)+'</div><div class=rule></div><div class=pb>IQRA VOCAB \u00b7 PRESS</div><div class=yr>'+d+'</div></div>']},
- {c:cl,fm:1,hl:'About this edition',hr:'',b:['<div class=colo><div><h2>About this edition</h2>'+(o.tAbout?String(o.tAbout).split(/\n+/).map(function(p){return'<p>'+esc(p)+'</p>'}).join(''):(meta.sp?'<p>This book was composed on demand from the IQRA VOCAB library: '+(meta.sp==='ms'?'the lessons, questions, solutions and Bangla all come from the app\u2019s own Miscellaneous collections.':meta.sp==='ga'?'the analogies, choices, explanations and Bangla all come from the app\u2019s own GRE analogy tests.':meta.sp==='sc'?'the questions, choices, meanings and Bangla all come from the app\u2019s own sentence-completion sets.':'the words, meanings, Bangla glosses, passages, idioms and tasks all come from the app\u2019s own weekly lessons.')+'</p>':'<p>This book was composed on demand from the IQRA VOCAB library: every meaning, Bangla gloss, example, context, word form and relationship comes from the app\u2019s own data, and the exam questions are drawn from its Q Bank of past papers.</p>'))+(meta.sp==='ga'?'<h3>How to use this book</h3><ul><li>Each test has '+(o.gaMode==='study'?'study cards: the analogy, its answer and the bridge explained.':'analogies. First say the bridge in one sentence, then test every choice with it.')+'</li><li>'+(o.gaMode==='study'?'Read a card, cover the answer and try to say the bridge yourself.':'Check the answer key, then read the review: the bridge and the meaning of each word.')+'</li><li>'+(o.gaVoc?'The word bank lists every word with its Bangla meaning. ':'')+(o.gaMode==='study'?'':'Answers are printed '+(o.keyAt==='end'?'at the back of the book':'after the questions')+'.')+'</li></ul>':meta.sp==='ms'?'<h3>How to use this book</h3><ul><li>Learn each lesson first, or work through a practice set without looking at the answers.</li><li>Then check the answers and read the solutions or the recall test.</li><li>Answers are printed '+(o.keyAt==='end'?'at the back of the book':'after each set')+'.</li></ul>':meta.sp==='sc'&&o.scMode==='study'?'<h3>How to use this book</h3><ul><li>Each set has study cards: the sentence with its answer filled in, the meaning and the other choices.</li><li>Read a card, cover it, then try to recall the word and its meaning.</li><li>'+(o.scVoc?'The word bank lists every choice with its meaning.':'')+'</li></ul>':meta.sp==='sc'?'<h3>How to use this book</h3><ul><li>Each set has 25 questions. Work through them first, without looking at the answers.</li><li>Then check the answer key and read the review: the right word, its meaning and the full sentence.</li><li>'+(o.scVoc?'The word bank lists every choice with its meaning. ':'')+'Answers are printed '+(o.keyAt==='end'?'at the back of the book':'after the questions')+'.</li></ul>':meta.sp?'<h3>How to use this book</h3><ul><li>Each week has four days: five words with their meanings, a short passage, an idiom and (if printed) two small tasks.</li><li>The week ends with a review, then sensible sentences, a story task and a fill-up table (whichever were printed).</li><li>Answers are printed '+(o.keyAt==='end'?'at the back of the book':'at the end of each week')+'.</li></ul>':'<h3>How to read an entry</h3><ul><li><b>\u2248</b> close in meaning &nbsp; <b>\u2260</b> opposite, each with a short English and Bangla gloss.</li><li><b>Context</b> shows the word at work in a short passage, with its meanings.</li><li><b>Test yourself</b> and <b>Practice</b> use the same words; the <b>Mastery exams</b> mix real exam questions with new ones.</li><li>Answers are printed at the end of each exam or section'+(o.keyAt==='end'?'s at the back of the book':'')+'.</li></ul>')+'<p class=sm>'+meta.words+' words \u00b7 '+meta.units+(meta.sp==='sc'?(meta.units===1?' set':' sets'):meta.sp==='ga'?(meta.units===1?' test':' tests'):meta.sp?(meta.units===1?' week':' weeks'):' chapters')+' \u00b7 printed '+new Date().toLocaleDateString()+'</p></div>'+(o.dev&&isAdm()?'<div class=dvn><h3>Developer\u2019s note</h3><p>'+esc(o.devT||'Learn the word. Own the meaning.')+'</p><div class="sig bn">\u2014 '+esc(o.devS||'')+'</div></div>':'')+'</div>']}]}
+ {c:cl,fm:1,hl:'About this edition',hr:'',b:['<div class=colo><div><h2>About this edition</h2>'+(o.tAbout?String(o.tAbout).split(/\n+/).map(function(p){return'<p>'+esc(p)+'</p>'}).join(''):(meta.sp?(window.__IQ_ALBONLY?'This album was composed on demand from the IQRA VOCAB library: it holds the picture of every word of the chosen sets, numbered in the order of the lessons.':'<p>This book was composed on demand from the IQRA VOCAB library: ')+(meta.sp==='ms'?'the lessons, questions, solutions and Bangla all come from the app\u2019s own Miscellaneous collections.':meta.sp==='ga'?'the analogies, choices, explanations and Bangla all come from the app\u2019s own GRE analogy tests.':meta.sp==='sc'?'the questions, choices, meanings and Bangla all come from the app\u2019s own sentence-completion sets.':'the words, meanings, Bangla glosses, passages, idioms and tasks all come from the app\u2019s own weekly lessons.')+'</p>':'<p>This book was composed on demand from the IQRA VOCAB library: every meaning, Bangla gloss, example, context, word form and relationship comes from the app\u2019s own data, and the exam questions are drawn from its Q Bank of past papers.</p>'))+(meta.sp==='ga'?'<h3>How to use this book</h3><ul><li>Each test has '+(o.gaMode==='study'?'study cards: the analogy, its answer and the bridge explained.':'analogies. First say the bridge in one sentence, then test every choice with it.')+'</li><li>'+(o.gaMode==='study'?'Read a card, cover the answer and try to say the bridge yourself.':'Check the answer key, then read the review: the bridge and the meaning of each word.')+'</li><li>'+(o.gaVoc?'The word bank lists every word with its Bangla meaning. ':'')+(o.gaMode==='study'?'':'Answers are printed '+(o.keyAt==='end'?'at the back of the book':'after the questions')+'.')+'</li></ul>':meta.sp==='ms'?'<h3>How to use this book</h3><ul><li>Learn each lesson first, or work through a practice set without looking at the answers.</li><li>Then check the answers and read the solutions or the recall test.</li><li>Answers are printed '+(o.keyAt==='end'?'at the back of the book':'after each set')+'.</li></ul>':meta.sp==='sc'&&o.scMode==='study'?'<h3>How to use this book</h3><ul><li>Each set has study cards: the sentence with its answer filled in, the meaning and the other choices.</li><li>Read a card, cover it, then try to recall the word and its meaning.</li><li>'+(o.scVoc?'The word bank lists every choice with its meaning.':'')+'</li></ul>':meta.sp==='sc'?'<h3>How to use this book</h3><ul><li>Each set has 25 questions. Work through them first, without looking at the answers.</li><li>Then check the answer key and read the review: the right word, its meaning and the full sentence.</li><li>'+(o.scVoc?'The word bank lists every choice with its meaning. ':'')+'Answers are printed '+(o.keyAt==='end'?'at the back of the book':'after the questions')+'.</li></ul>':meta.sp?'<h3>How to use this book</h3><ul><li>Each week has four days: five words with their meanings, a short passage, an idiom and (if printed) two small tasks.</li><li>The week ends with a review, then sensible sentences, a story task and a fill-up table (whichever were printed).</li><li>Answers are printed '+(o.keyAt==='end'?'at the back of the book':'at the end of each week')+'.</li></ul>':aboutHow(st,o))+'<p class=sm>'+meta.words+' words \u00b7 '+meta.units+(meta.sp==='sc'?(meta.units===1?' set':' sets'):meta.sp==='ga'?(meta.units===1?' test':' tests'):meta.sp?(meta.units===1?' week':' weeks'):' chapters')+' \u00b7 printed '+new Date().toLocaleDateString()+'</p>'+aboutWish()+'</div>'+(o.dev&&isAdm()?'<div class=dvn><h3>Developer\u2019s note</h3><p>'+esc(o.devT||'Learn the word. Own the meaning.')+'</p><div class="sig bn">\u2014 '+esc(o.devS||'')+'</div></div>':'')+'</div>']}]}
 function isAdm(){try{return!!AD('isAdmin')()}catch(e){return false}}
 window.__iqMA=isAdm;
 function rootIntro(st,u,o){var r=u.root,cl=(st.cls||'s'+st.id),lst=function(a){return a.map(function(e){return'<div><b>'+esc(e.w)+'</b>'+(e.t?'<i>'+esc(e.t)+'</i>':'')+'<span>'+esc(sm(e.d,70))+(o.bn&&e.b?' \u00b7 <span class=bn>'+esc(sm(e.b,28))+'</span>':'')+'</span></div>'}).join('')};
@@ -45288,7 +45427,7 @@ function albumSheets(st,u,o){
   if(p===0)sh.sec={t:'Word Album \u00b7 '+u.t,l:2};
   out.push(sh)}
  return out}
-function unitSheets(st,u,o,KEYS){if(u.sp&&SP[u.sp.k])return SP[u.sp.k](st,u,o,KEYS);var S=[],hlt=u.book,rt=u.t,cl=(st.cls||'s'+st.id),first=true,tag=function(s){if(first&&!s.sec){s.sec={t:u.t,l:1}}first=false;return s};
+function unitSheets(st,u,o,KEYS){if(o.albOnly&&!u.sp)return albumSheets(st,u,o);if(u.sp&&SP[u.sp.k])return SP[u.sp.k](st,u,o,KEYS);var S=[],hlt=u.book,rt=u.t,cl=(st.cls||'s'+st.id),first=true,tag=function(s){if(first&&!s.sec){s.sec={t:u.t,l:1}}first=false;return s};
  if(u.root){S.push(rootIntro(st,u,o));first=false}else if(o.op&&st.id!==2&&st.id!==5){S.push(opener(st,u,o));first=false}
  st.learn(u,o).forEach(function(s){s.hl=hlt;s.hr=rt;S.push(tag(s))});
  if(o.prac&&(o.ptypes||[]).length){var p=practice(u,o);if(p.count){var b=p.b;if(o.keyAt==='each')b=b.concat(keyHtml('Answers',p.key,o));else KEYS.push({t:'Practice \u00b7 '+u.t,key:p.key});S.push({c:cl,bc:'c2 xq',hl:hlt,hr:rt+' \u00b7 Practice',b:b,sec:{t:'Practice \u00b7 '+u.t,l:2}})}}
@@ -45614,7 +45753,8 @@ var CSSRAW=[
 ].join('\n').replace(/(-?\d*\.?\d+)(pt|mm)\b/g,'calc($1$2*var(--u))');
 function themeCss(o){var o2='';if(o.bw)o2='.pg{--ac:#000!important;--go:#555!important;--mu:#555!important;--ink:#000!important;--ln:#bdbdbd!important;--tint:#f1f1f1!important;--bg:#fff!important}.pg .gl{color:#444!important}';
  else if(TH[o.theme]){var t=TH[o.theme];o2='.pg{--ac:'+t.ac+'!important;--go:'+t.go+'!important}'}return o2}
-var CSSX='.alb .albbd{display:block}.alb .ahd{display:flex;align-items:baseline;justify-content:space-between;gap:4mm;margin:0 0 3.2mm;padding:0 0 1.6mm;border-bottom:.35mm solid var(--go,#b58b2a)}.alb .ahd h2{margin:0;font:700 17pt/1.1 var(--gar,\'EB Garamond\',Georgia,serif);color:var(--ac,#7b1e3b)}.alb .ahd .ar{font:600 7.4pt/1.2 var(--ui,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#6b6455);text-align:right}'+
+var CSSX='.wsh{margin:6mm 0 0;padding:4mm 0 0;border-top:.3mm solid var(--ln,#c8bfa8);font-size:9.4pt;line-height:1.6}.wsh p{margin:0 0 2mm}.wsh .wt{font:italic 700 11pt var(--gar,Georgia,serif);color:var(--ac,#7b1e3b)}.sgx{margin:7mm 0 0 auto;width:54mm;text-align:center}.sgx .sgn{font:italic 700 21pt/1.1 var(--gar,Georgia,serif);color:var(--ac,#7b1e3b);letter-spacing:.01em}.sgx .sgl{border-top:.35mm solid var(--ac,#7b1e3b);margin:1.6mm 0 1.2mm}.sgx small{display:block;font:700 7.2pt/1.2 var(--ui,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:var(--mu,#6b6455)}'+
+ '.alb .albbd{display:block}.alb .ahd{display:flex;align-items:baseline;justify-content:space-between;gap:4mm;margin:0 0 3.2mm;padding:0 0 1.6mm;border-bottom:.35mm solid var(--go,#b58b2a)}.alb .ahd h2{margin:0;font:700 17pt/1.1 var(--gar,\'EB Garamond\',Georgia,serif);color:var(--ac,#7b1e3b)}.alb .ahd .ar{font:600 7.4pt/1.2 var(--ui,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#6b6455);text-align:right}'+
  '.alb .alg{display:grid;grid-template-columns:repeat(var(--acn,3),minmax(0,1fr));gap:3.2mm;align-content:start}.alb .alg.w2{width:min(100%,158mm);margin:0 auto}.alb .alt{position:relative;aspect-ratio:var(--aar,2.55);border-radius:2mm;overflow:hidden;background:#efe7d3;border:.25mm solid rgba(0,0,0,.13)}.alb .alt img{display:block;width:100%;height:100%;object-fit:cover}.alb .alt.ne{display:flex;align-items:center;justify-content:center;padding:1mm;text-align:center}.alb .aw{font:700 9pt var(--gar,Georgia,serif);color:var(--ink,#222)}.alb .an{position:absolute;right:1.2mm;bottom:1.2mm;z-index:2;min-width:4mm;height:4mm;padding:0 1mm;border-radius:2mm;background:rgba(255,255,255,.82);color:#333;box-shadow:0 0 0 .2mm rgba(0,0,0,.15);font:700 5.8pt/4mm system-ui,sans-serif;text-align:center}'+
  '.alb .anote{margin-top:4mm;min-height:20mm;border:.3mm dashed var(--ln,#c8bfa8);border-radius:2mm;display:flex;align-items:center;justify-content:center;color:var(--mu,#6b6455);font:600 8pt system-ui,sans-serif;letter-spacing:.04em}'+
  '.xvrow.xv2{gap:3mm}.xvrow.xv2 .xvl{flex:1 1 0;min-width:0;max-width:none}.xvrow.xv2 .xvl>div{margin-top:0!important}.f7c .exl li,.f7c .ctp,.f7c .rl li,.f7c .fl span{font-size:calc(8.6pt*var(--ke,1))}.f7c .exl li{line-height:1.38}.pg.s7 .f7s .xvc+div{margin-top:3mm!important}'+
@@ -45674,7 +45814,7 @@ function finish(doc,pages,st,o,units){var cls=(st.cls||'s'+st.id),lastFm=-1;
  ixp.forEach(function(p){p._n=++n});var bi=-1;pages.forEach(function(p,i){if(p._s&&p._s.back)bi=i});pages=bi>=0?pages.slice(0,bi).concat(ixp,pages.slice(bi)):pages.concat(ixp);
  pages.forEach(function(p){var e=p.querySelector('.pn');if(e)e.textContent=p._r?p._r:(p._n?p._n:'')});
  pages.forEach(function(p){doc.body.append(p)});return pages}
-async function build(doc,st,o,units,meta,prog,abort,live){o=Object.assign({},o);if(o.qon===0)o.nQ=0;try{if(window.IQLZ)await window.IQLZ.ready()}catch(x){}try{await attachPics(units,o)}catch(x){}try{await attachAlbum(units,o)}catch(x){}if(!isAdm()){o.wm=1;o.gh=1;o.dev=0}meta=Object.assign({},meta);if(o.tTitle)meta.title=o.tTitle;if(o.tSub)meta.sub=o.tSub;var S=[],KEYS=[],sz=SIZES[o.size]||SIZES.a4,Wp=Math.round(sz[0]*PX),Hp=Math.round(sz[1]*PX),P=palOf(st,o);
+async function build(doc,st,o,units,meta,prog,abort,live){o=Object.assign({},o);if(window.__IQ_ALBONLY){o.albOnly=1;o.alb=1}if(o.qon===0)o.nQ=0;try{if(window.IQLZ)await window.IQLZ.ready()}catch(x){}try{await attachPics(units,o)}catch(x){}try{await attachAlbum(units,o)}catch(x){}if(!isAdm()){o.wm=1;o.gh=1;o.dev=0}meta=Object.assign({},meta);if(o.tTitle)meta.title=o.tTitle;if(o.tSub)meta.sub=o.tSub;var S=[],KEYS=[],sz=SIZES[o.size]||SIZES.a4,Wp=Math.round(sz[0]*PX),Hp=Math.round(sz[1]*PX),P=palOf(st,o);
  CTX.lock=lockup(LP(o,false),7,true);CTX.br=brandSvg(o,Wp,Hp,P.ac);
  if(o.cv){S.push(coverSheet(st,o,meta));titleSheets(st,o,meta).forEach(function(s){S.push(s)})}
  units.forEach(function(u){unitSheets(st,u,o,KEYS).forEach(function(s){S.push(s)})});
@@ -45830,7 +45970,7 @@ async function makePdf(pages,o,title,prog,abort){var sz=SIZES[o.size]||SIZES.a4,
 var OPT=Object.assign({},OD,(function(){try{return JSON.parse(localStorage.getItem('iq.mpdf.v4')||'{}')}catch(e){return{}}})());
 var SEL={bk:{},sets:{b:-1,s:{}},rt:{},col:{k:'themes',s:{}}},ROOT=null,PUSHED=false,BS=[],OVS='',JOB=null,PV=null,hid=null,xf=null,toastT=0,VF=null;
 function saveO(){try{localStorage.setItem('iq.mpdf.v4',JSON.stringify(OPT))}catch(e){}}
-var CSSUI='.mpx-sg{font:700 10px var(--f-ui,system-ui);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin:10px 2px 6px}.mpx-sgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mpx-sgrid .mpx-sc{margin:0;flex-direction:column;align-items:stretch;gap:6px;padding:8px 9px}.mpx-sgrid .mpx-sc i{flex:none;width:100%;height:20px;border-radius:5px}.mpx-sgrid .mpx-sc b{font-size:13px}.mpx-sgrid .mpx-sc small{font-size:10.5px}.mpx-new{font:800 8px var(--f-ui,system-ui);letter-spacing:.1em;background:#2338C9;color:#fff;border-radius:99px;padding:1px 6px;margin-left:4px;font-style:normal;vertical-align:middle}.mpx-sc{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1.5px solid var(--line,rgba(128,128,150,.35));background:transparent;color:inherit;border-radius:14px;padding:9px 11px;font:inherit;margin-bottom:7px;cursor:pointer}.mpx-sc[aria-pressed=true]{border-color:#2338C9;box-shadow:0 0 0 2px rgba(35,56,201,.22)}.mpx-sc i{flex:0 0 34px;height:44px;border-radius:6px;display:block}.mpx-sc b{display:block;font-size:14px}.mpx-sc small{opacity:.7;font-size:11.5px;line-height:1.3}.mpx-st{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}.mpx-st span{font-size:13px}.mpx-st div{display:flex;align-items:center;gap:4px}.mpx-st button{width:30px;height:30px;border-radius:9px;border:1px solid rgba(128,128,150,.4);background:transparent;color:inherit;font-size:16px}.mpx-st output{min-width:30px;text-align:center;font-weight:700}.mpx-pv{position:relative;width:100%;background:#80848f;border-radius:10px;overflow:hidden}.mpx-pv iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}.mpx-bar{height:4px;border-radius:3px;background:rgba(128,128,150,.25);overflow:hidden;margin:6px 0}.mpx-bar i{display:block;height:100%;width:0;background:#2338C9;transition:width .2s}.mpx-lst{max-height:200px;overflow:auto;display:grid;gap:3px;margin-top:8px}.mpx-lst label{display:flex;gap:8px;align-items:center;padding:4px;font-size:13px}.mpx-note{font-size:11.5px;opacity:.7;margin:4px 0 8px}.mpx-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#141a33;color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;z-index:9999}.mpx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;max-height:172px;overflow:auto;padding:3px;margin-top:6px;scrollbar-width:thin;border-radius:10px}.mpx-grid.w{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.mpx-grid.more{box-shadow:inset 0 -18px 14px -14px rgba(35,56,201,.45)}.mpx-tile{border:1.5px solid rgba(128,128,150,.4);background:transparent;color:inherit;border-radius:10px;padding:9px 4px;font:600 13px var(--f-ui,system-ui);text-align:center;cursor:pointer}.mpx-tile[aria-pressed=true]{background:#2338C9;border-color:#2338C9;color:#fff}.mpx-hint{font-size:11.5px;color:#2338C9;text-align:center;margin-top:3px;font-weight:600}.mpx-cnt{font-size:12px;opacity:.7;text-align:center;margin-top:2px}.mpx-pr{margin:6px 0}.mpx-prl{font-size:12px;font-weight:600;opacity:.8}.mpx-rg input[type=color]{flex:0 0 34px}.mpx-ov.lt .vc-panel{background:#faf6ee;color:#12363f;position:relative;overflow:hidden}.mpx-ov.lt .vc-panel::after{content:"\\0625\\0642\\0631\\0623";font:700 210px/1 Noorehira,serif;color:rgba(35,160,110,.07);position:absolute;right:-26px;bottom:70px;pointer-events:none}.mpx-ov.lt .vc-top h3{color:#0f3d46;font-weight:800}.mpx-ov.lt .vc-top small{color:#7a8590}.mpx-ov.lt .vc-body,.mpx-ov.lt .vc-stage,.mpx-ov.lt .vc-ctl{background:transparent}.mpx-tabs{display:flex;gap:4px;padding:5px;background:#fff;border:1px solid #ece4d6;border-radius:16px;margin:0 0 10px;position:sticky;top:0;z-index:3}.mpx-tab{flex:1;border:0;background:transparent;border-radius:12px;padding:9px 2px;font:700 13px var(--f-ui,system-ui);color:#6b6a7a;cursor:pointer}.mpx-tab[aria-selected=true]{background:#eceafb;color:#3b3aa6}.mpx-card{background:#fff;border:1px solid #ece4d6;border-radius:18px;padding:12px 12px 10px;margin-bottom:10px}.mpx-card>h5{margin:0 0 8px;font:800 11.5px var(--f-ui,system-ui);letter-spacing:.1em;text-transform:uppercase;color:#0f3d46}.mpx-ctl[data-tab=sel] .mpx-card:not([data-t=sel]),.mpx-ctl[data-tab=des] .mpx-card:not([data-t=des]),.mpx-ctl[data-tab=con] .mpx-card:not([data-t=con]),.mpx-ctl[data-tab=bok] .mpx-card:not([data-t=bok]){display:none}.mpx-ov.lt .vc-chip{border:1px solid #e1dcf6;background:#f1effc;color:#3b3aa6;border-radius:999px;font-weight:600}.mpx-ov.lt .vc-chip[aria-pressed=true]{background:linear-gradient(135deg,#4f5be8,#5b21b6);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(79,70,229,.26)}.mpx-ov.lt .qzmini{border:1px solid #e1dcf6;background:#f1effc;color:#3b3aa6;border-radius:999px;font-weight:700}.mpx-ov.lt .mpx-tile{background:#f7f5fd;border-color:#e6e1f7;color:#2c2a63}.mpx-ov.lt .mpx-tile[aria-pressed=true]{background:linear-gradient(135deg,#4f5be8,#5b21b6);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(79,70,229,.26)}.mpx-ov.lt .mpx-sc{background:#fffdf8;border-color:#ece4d6}.mpx-ov.lt .mpx-sc[aria-pressed=true]{border-color:#4f5be8;box-shadow:0 0 0 2px rgba(79,91,232,.2)}.mpx-ov.lt .pdf3-in{background:#fffdf8;border:1px solid #e3dccd;border-radius:12px;color:#12363f}.mpx-det{border:1px solid #ece4d6;border-radius:14px;margin:6px 0;background:#fffdf8}.mpx-det summary{list-style:none;cursor:pointer;padding:10px 12px;font:700 13px var(--f-ui,system-ui);color:#3b3aa6}.mpx-det summary::-webkit-details-marker{display:none}.mpx-det summary::after{content:"\\25BE";float:right;opacity:.6}.mpx-det[open] summary::after{content:"\\25B4"}.mpx-det>div{padding:0 12px 12px}.mpx-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #ece4d6;background:#faf6ee;position:relative;z-index:2}.mpx-foot .vc-fname{font-size:12px;opacity:.8;margin-bottom:4px;text-align:center}.mpx-btns{display:flex;gap:8px;margin-top:8px}.mpx-save{flex:1.6;border:0;border-radius:16px;padding:14px 12px;font:800 15px var(--f-ui,system-ui);color:#fff;background:linear-gradient(135deg,#4f5be8,#5b21b6);box-shadow:0 10px 22px rgba(79,70,229,.28);cursor:pointer}.mpx-save:disabled{opacity:.5;box-shadow:none}.mpx-ghost{flex:1;border:1px solid #e1dcf6;border-radius:16px;padding:14px 8px;font:700 14px var(--f-ui,system-ui);color:#3b3aa6;background:#eceafb;cursor:pointer}.mpx-ph{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#eceef5;font-size:13px;line-height:1.5}.mpx-ov{position:fixed;inset:0;z-index:400}.mpx-ov .vc-panel{max-height:100%}.mpx-rg{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}.mpx-rg input{flex:1}.mpx-rg output{min-width:38px;text-align:right;font-weight:700}.mpx-pg{width:64px!important;text-align:center}.mpx-sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.25)}';
+var CSSUI='.mpx-sg{font:700 10px var(--f-ui,system-ui);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin:10px 2px 6px}.mpx-sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mpx-sgrid .mpx-sc{margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:6px 7px;border-radius:11px}.mpx-sgrid .mpx-sc i{flex:none;width:100%;height:13px;border-radius:4px}.mpx-sgrid .mpx-sc b{font-size:11.5px;line-height:1.2}.mpx-sgrid .mpx-sc small{font-size:9px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mpx-sgrid .mpx-new{font-size:7px;padding:0 4px;margin-left:2px}.mpx-new{font:800 8px var(--f-ui,system-ui);letter-spacing:.1em;background:#2338C9;color:#fff;border-radius:99px;padding:1px 6px;margin-left:4px;font-style:normal;vertical-align:middle}.mpx-sc{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1.5px solid var(--line,rgba(128,128,150,.35));background:transparent;color:inherit;border-radius:14px;padding:9px 11px;font:inherit;margin-bottom:7px;cursor:pointer}.mpx-sc[aria-pressed=true]{border-color:#2338C9;box-shadow:0 0 0 2px rgba(35,56,201,.22)}.mpx-sc i{flex:0 0 34px;height:44px;border-radius:6px;display:block}.mpx-sc b{display:block;font-size:14px}.mpx-sc small{opacity:.7;font-size:11.5px;line-height:1.3}.mpx-st{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}.mpx-st span{font-size:13px}.mpx-st div{display:flex;align-items:center;gap:4px}.mpx-st button{width:30px;height:30px;border-radius:9px;border:1px solid rgba(128,128,150,.4);background:transparent;color:inherit;font-size:16px}.mpx-st output{min-width:30px;text-align:center;font-weight:700}.mpx-pv{position:relative;width:100%;background:#80848f;border-radius:10px;overflow:hidden}.mpx-pv iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}.mpx-bar{height:4px;border-radius:3px;background:rgba(128,128,150,.25);overflow:hidden;margin:6px 0}.mpx-bar i{display:block;height:100%;width:0;background:#2338C9;transition:width .2s}.mpx-lst{max-height:200px;overflow:auto;display:grid;gap:3px;margin-top:8px}.mpx-lst label{display:flex;gap:8px;align-items:center;padding:4px;font-size:13px}.mpx-note{font-size:11.5px;opacity:.7;margin:4px 0 8px}.mpx-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#141a33;color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;z-index:9999}.mpx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;max-height:172px;overflow:auto;padding:3px;margin-top:6px;scrollbar-width:thin;border-radius:10px}.mpx-grid.w{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.mpx-grid.more{box-shadow:inset 0 -18px 14px -14px rgba(35,56,201,.45)}.mpx-tile{border:1.5px solid rgba(128,128,150,.4);background:transparent;color:inherit;border-radius:10px;padding:9px 4px;font:600 13px var(--f-ui,system-ui);text-align:center;cursor:pointer}.mpx-tile[aria-pressed=true]{background:#2338C9;border-color:#2338C9;color:#fff}.mpx-hint{font-size:11.5px;color:#2338C9;text-align:center;margin-top:3px;font-weight:600}.mpx-cnt{font-size:12px;opacity:.7;text-align:center;margin-top:2px}.mpx-pr{margin:6px 0}.mpx-prl{font-size:12px;font-weight:600;opacity:.8}.mpx-rg input[type=color]{flex:0 0 34px}.mpx-ov.lt .vc-panel{background:#faf6ee;color:#12363f;position:relative;overflow:hidden}.mpx-ov.lt .vc-panel::after{content:"\\0625\\0642\\0631\\0623";font:700 210px/1 Noorehira,serif;color:rgba(35,160,110,.07);position:absolute;right:-26px;bottom:70px;pointer-events:none}.mpx-ov.lt .vc-top h3{color:#0f3d46;font-weight:800}.mpx-ov.lt .vc-top small{color:#7a8590}.mpx-ov.lt .vc-body,.mpx-ov.lt .vc-stage,.mpx-ov.lt .vc-ctl{background:transparent}.mpx-tabs{display:flex;gap:4px;padding:5px;background:#fff;border:1px solid #ece4d6;border-radius:16px;margin:0 0 10px;position:sticky;top:0;z-index:3}.mpx-tab{flex:1;border:0;background:transparent;border-radius:12px;padding:9px 2px;font:700 13px var(--f-ui,system-ui);color:#6b6a7a;cursor:pointer}.mpx-tab[aria-selected=true]{background:#eceafb;color:#3b3aa6}.mpx-card{background:#fff;border:1px solid #ece4d6;border-radius:18px;padding:12px 12px 10px;margin-bottom:10px}.mpx-card>h5{margin:0 0 8px;font:800 11.5px var(--f-ui,system-ui);letter-spacing:.1em;text-transform:uppercase;color:#0f3d46}.mpx-ctl[data-tab=sel] .mpx-card:not([data-t=sel]),.mpx-ctl[data-tab=des] .mpx-card:not([data-t=des]),.mpx-ctl[data-tab=con] .mpx-card:not([data-t=con]),.mpx-ctl[data-tab=bok] .mpx-card:not([data-t=bok]){display:none}.mpx-ov.lt .vc-chip{border:1px solid #e1dcf6;background:#f1effc;color:#3b3aa6;border-radius:999px;font-weight:600}.mpx-ov.lt .vc-chip[aria-pressed=true]{background:linear-gradient(135deg,#4f5be8,#5b21b6);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(79,70,229,.26)}.mpx-ov.lt .qzmini{border:1px solid #e1dcf6;background:#f1effc;color:#3b3aa6;border-radius:999px;font-weight:700}.mpx-ov.lt .mpx-tile{background:#f7f5fd;border-color:#e6e1f7;color:#2c2a63}.mpx-ov.lt .mpx-tile[aria-pressed=true]{background:linear-gradient(135deg,#4f5be8,#5b21b6);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(79,70,229,.26)}.mpx-ov.lt .mpx-sc{background:#fffdf8;border-color:#ece4d6}.mpx-ov.lt .mpx-sc[aria-pressed=true]{border-color:#4f5be8;box-shadow:0 0 0 2px rgba(79,91,232,.2)}.mpx-ov.lt .pdf3-in{background:#fffdf8;border:1px solid #e3dccd;border-radius:12px;color:#12363f}.mpx-det{border:1px solid #ece4d6;border-radius:14px;margin:6px 0;background:#fffdf8}.mpx-det summary{list-style:none;cursor:pointer;padding:10px 12px;font:700 13px var(--f-ui,system-ui);color:#3b3aa6}.mpx-det summary::-webkit-details-marker{display:none}.mpx-det summary::after{content:"\\25BE";float:right;opacity:.6}.mpx-det[open] summary::after{content:"\\25B4"}.mpx-det>div{padding:0 12px 12px}.mpx-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #ece4d6;background:#faf6ee;position:relative;z-index:2}.mpx-foot .vc-fname{font-size:12px;opacity:.8;margin-bottom:4px;text-align:center}.mpx-btns{display:flex;gap:8px;margin-top:8px}.mpx-save{flex:1.6;border:0;border-radius:16px;padding:14px 12px;font:800 15px var(--f-ui,system-ui);color:#fff;background:linear-gradient(135deg,#4f5be8,#5b21b6);box-shadow:0 10px 22px rgba(79,70,229,.28);cursor:pointer}.mpx-save:disabled{opacity:.5;box-shadow:none}.mpx-ghost{flex:1;border:1px solid #e1dcf6;border-radius:16px;padding:14px 8px;font:700 14px var(--f-ui,system-ui);color:#3b3aa6;background:#eceafb;cursor:pointer}.mpx-ph{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#eceef5;font-size:13px;line-height:1.5}.mpx-ov{position:fixed;inset:0;z-index:400}.mpx-ov .vc-panel{max-height:100%}.mpx-rg{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}.mpx-rg input{flex:1}.mpx-rg output{min-width:38px;text-align:right;font-weight:700}.mpx-pg{width:64px!important;text-align:center}.mpx-sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.25)}';
 function RC(host){host.replaceChildren.apply(host,[].slice.call(arguments,1).filter(function(x){return x}))}
 var CSS2=`/* ===== self-contained base: the engine no longer depends on the host app's stylesheet ===== */
 .mpx-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans Bengali",sans-serif;font-size:14px;line-height:1.35;color:#12363f;-webkit-text-size-adjust:100%;text-align:left}
@@ -45967,10 +46107,10 @@ function words(u){return u.reduce(function(a,x){return a+x.w.length},0)}
 function ranges(a){var s=[],i=0;while(i<a.length){var j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;s.push(i===j?String(a[i]+1):(a[i]+1)+'\u2013'+(a[j]+1));i=j+1}return s.join(', ')}
 function currentUnits(){init();BS=books();var o=OPT;
  if(o.scope==='roots'){var s={},n=0;for(var k in SEL.rt)if(SEL.rt[k]){s[k]=1;n++}return{u:n?rootUnits(s):[],title:'Words Built on Roots',sub:'Merriam-Webster root families'}}
- if(o.scope==='cols'){var cd=COLS[SEL.col.k],cs={},cn=0;for(var ck in SEL.col.s)if(SEL.col.s[ck]){cs[ck]=1;cn++}return{u:cn?cd[2](cs):[],title:cd[0],sub:cn+(cn===1?' item':' items')+' \u00b7 A Bangla\u2013English vocabulary edition'}}
- if(o.scope==='sets'){var b=BS[SEL.sets.b],ss=[];if(b)for(var k2 in SEL.sets.s)if(SEL.sets.s[k2])ss.push(+k2);ss.sort(function(a,c){return a-c});return{u:b?unitsOf([[SEL.sets.b,ss]],BS):[],title:b?b.name:'',sub:(ss.length===1?(b.sets[ss[0]].n):(b&&b.sets[0].kind==='Week'?'Weeks ':'Sets ')+ranges(ss))+' \u00b7 A Bangla\u2013English vocabulary edition'}}
+ if(o.scope==='cols'){var cd=COLS[SEL.col.k],cs={},cn=0;for(var ck in SEL.col.s)if(SEL.col.s[ck]){cs[ck]=1;cn++}return{u:cn?cd[2](cs):[],title:cd[0],sub:cn+(cn===1?' item':' items')+' \u00b7 '+(window.__IQ_ALBONLY?'A visual gallery of word pictures':'A Bangla\u2013English vocabulary edition')}}
+ if(o.scope==='sets'){var b=BS[SEL.sets.b],ss=[];if(b)for(var k2 in SEL.sets.s)if(SEL.sets.s[k2])ss.push(+k2);ss.sort(function(a,c){return a-c});return{u:b?unitsOf([[SEL.sets.b,ss]],BS):[],title:b?b.name:'',sub:(ss.length===1?(b.sets[ss[0]].n):(b&&b.sets[0].kind==='Week'?'Weeks ':'Sets ')+ranges(ss))+' \u00b7 '+(window.__IQ_ALBONLY?'A visual gallery of word pictures':'A Bangla\u2013English vocabulary edition')}}
  var P=[];BS.forEach(function(b,i){if(SEL.bk[i])P.push([i,b.sets.map(function(_,j){return j})])});var all=P.length===BS.length;
- return{u:unitsOf(P,BS),title:all?'The IQRA VOCAB Library':P.length===1?BS[P[0][0]].name:'Selected Vocabulary Books',sub:all?'The complete vocabulary collection':'A Bangla\u2013English vocabulary edition'}}
+ return{u:unitsOf(P,BS),title:all?'The IQRA VOCAB Library':P.length===1?BS[P[0][0]].name:'Selected Vocabulary Books',sub:all?'The complete vocabulary collection':(window.__IQ_ALBONLY?'A visual gallery of word pictures':'A Bangla\u2013English vocabulary edition')}}
 function metaOf(r,u){return{title:r.title,sub:r.sub,words:words(u),units:u.length,sp:(u.filter(function(x){return x.sp})[0]||{sp:{}}).sp.k||''}}
 function fname(r){return('IQRA_'+r.title+'_'+ST[OPT.st].n+(OPT.bw?'_BW':'')).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.pdf'}
 function close(){if(!ROOT)return;if(PRE){Object.assign(OPT,PRE);PRE=null;saveO()}SHEET=null;D.removeEventListener('keydown',onk,true);if(JOB)JOB.abort=true;if(PV)PV.abort=true;ROOT.remove();ROOT=null;if(hid){hid.remove();hid=null}if(xf){xf.remove();xf=null}D.body.style.overflow=OVS}
@@ -45994,7 +46134,7 @@ function openSheet(o){closeSheet();if(!ROOT)return;var vs=String(o.value==null?'
  ROOT.append(sh);SHEET=sh;setTimeout(function(){var a=list.querySelector('[aria-selected=true]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})},30)}
 function picker(o){var vs=String(o.value==null?'':o.value),cur=null;o.items.forEach(function(it){if(String(it[0])===vs)cur=it});
  return h('button',{class:'mpx-pk'+(cur?'':' ph'),type:'button','aria-haspopup':'dialog','aria-label':o.label,onclick:function(){openSheet(o)}},h('span',{class:'ic',html:BOOKSVG}),h('span',{class:'tx'},h('b',null,cur?cur[1]:o.ph),cur&&cur[2]?h('small',null,cur[2]):null),h('span',{class:'cv'},'▾'))}
-function open(scope){init();mkui();if(ROOT)close();BS=books();if(!BS.length)return;if(scope)OPT.scope=scope;var A=window.__IQAPP;
+function open(scope){if(window.__IQ_ALBKEEP){window.__IQ_ALBKEEP=0}else{window.__IQ_ALBONLY=0}init();mkui();if(ROOT)close();BS=books();if(!BS.length)return;if(scope)OPT.scope=scope;var A=window.__IQAPP;
  OVS=D.body.style.overflow;
  var PVC=null,stat=h('div',{class:'vc-fname'}),bar=h('i'),barw=h('div',{class:'mpx-bar'},bar),pvw=h('div',{class:'mpx-pv'}),ifr=h('iframe',{title:'Preview'}),pgIn=h('input',{class:'pdf3-in mpx-pg',type:'number',min:1,value:1,'aria-label':'Go to page'}),pn=h('span',{class:'pdf-pn'}),info=h('small',{class:'mpx-info'},'Books \u00b7 sets \u00b7 roots \u00b7 collections'),cur=0;var ph=h('div',{class:'mpx-ph'},'Choose a book and a set \u2014 the live preview appears here.'),pvSel=h('select',{class:'pdf3-in',style:'width:100%;margin-top:6px',hidden:true,'aria-label':'Preview chapter'}),pvIdx=0;pvSel.onchange=function(){pvIdx=+pvSel.value;cur=0;startPreview()};loadCustom().then(function(){if(ROOT)buildFonts()});var zp=h('div',{class:'mpx-zp'},ifr);pvw.append(zp,ph);pvw.style.touchAction='pan-y';var nav,stage,Z=1,sx=null,sy=0;pvw.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY});pvw.addEventListener('pointerup',function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Z===1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)show(cur+(dx<0?1:-1))});pvw.addEventListener('pointercancel',function(){sx=null});
  var albBox=h('div',{class:'vc-finebox',hidden:true}),chooser=h('div'),styles=h('div'),optsHost=h('div'),pageHost=h('div'),fontHost=h('div'),pracBox=h('div',{class:'vc-finebox',hidden:true}),exBox=h('div',{class:'vc-finebox',hidden:true}),
@@ -46032,7 +46172,7 @@ function open(scope){init();mkui();if(ROOT)close();BS=books();if(!BS.length)retu
  var btn=function(i){var s=ST[i],c=CDS[DEF_CD[i]-1];return h('button',{type:'button',class:'mpx-sc','aria-pressed':String(OPT.st===i),onclick:function(){OPT.st=i;if(i===5){OPT.prac=0;OPT.xn=0;OPT.op=0}else if(i===2||i===4||i===6||i===8||i===9||i===10){OPT.nCx=0;OPT.nQ=0}else{if(!OPT.nCx)OPT.nCx=1;if(i!==7&&!OPT.nQ)OPT.nQ=3;if(i===7)OPT.nQ=0}saveO();buildStyles();buildOpts();buildPrac();buildAlb();buildEx();changed()}},
   h('i',{style:'background:linear-gradient(160deg,'+c.coverBg+','+c.coverBg2+');box-shadow:inset 0 0 0 1.5px '+c.coverBorder}),h('span',null,h('b',null,(i===5?'':i+' \u00b7 ')+s.n+(i>5?' ':''),i>5?h('em',{class:'mpx-new'},'NEW'):null),h('small',null,s.tag)))};
  var grp=function(t,ids){styles.append(h('div',{class:'mpx-sg'},t));var g=h('div',{class:'mpx-sgrid'});ids.forEach(function(i){g.append(btn(i))});styles.append(g)};
- grp('Classic books',[1,2,3,4,5]);grp('New layouts',[6,10,7,8,9])}
+ grp('Designs',[1,2,3,4,5,6,7,8,9,10])}
  function buildPage(){RC(pageHost,lab('Page size'),seg([['a4','A4'],['letter','Letter'],['b5','B5'],['a5','A5'],['a6','A6 pocket']],function(){return OPT.size},function(v){OPT.size=v;saveO();buildPage()}),
   (OPT.size==='a4'||OPT.size==='letter')?null:sw('Folded booklet: two pages per sheet, ready to fold','fold'),
   h('div',{style:'height:8px'}),lab('Cover design'),seg([['auto','Auto'],[1,'Navy'],[2,'Burgundy'],[3,'Forest'],[4,'Emerald'],[5,'Cobalt'],[6,'Mahogany'],[7,'Plum']],function(){return OPT.cd},function(v){OPT.cd=v}),h('div',{style:'height:8px'}),lab('Page accent colour'),seg([['classic','Match cover']].concat(Object.keys(TH).filter(function(k){return TH[k]}).map(function(k){return[k,TH[k].n]})),function(){return OPT.theme},function(v){OPT.theme=v}),
@@ -46048,7 +46188,7 @@ function fontOpts(g){var base={word:[['def','Style default'],['boo','Boovela'],[
  function buildOpts(){var no=(OPT.st===2||OPT.st===4||OPT.st===5||OPT.st===6||OPT.st===8||OPT.st===9||OPT.st===10);RC(optsHost,OPT.st===5?lab('Look'):null,OPT.st===5?seg([['table','Table'],['table2','Two columns'],['cards','Cards'],['profile','Word profile']],function(){return OPT.ql},function(v){OPT.ql=v}):null,h('div',{style:'height:6px'}),sw('Bangla meaning','bn'),OPT.st===5?null:sw('Pronunciation','pr'),OPT.st===5?null:sw('Word pictures','pic'),OPT.st===5?null:sw('Closest / opposite: words only','rw'),(OPT.st===1||OPT.st===2)?sw('Practice questions','qon'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?sw('Conversation (with characters)','cvn'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?lab('Conversation'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?seg([[1,'Conversation 1'],[2,'Conversation 2']],function(){return OPT.cvv||1},function(v){OPT.cvv=v}):null,(OPT.st===1||OPT.st===3)?sw('Second conversation below, when there is space','cv2'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?lab('Meaning in conversation'):null,(OPT.st===1||OPT.st===3||OPT.st===7)?seg([['bn','Bangla'],['en','English'],['both','Both']],function(){return OPT.cvl||'bn'},function(v){OPT.cvl=v}):null,OPT.st===5?sw('Example column','qx'):null,OPT.st===5?null:sw('Word forms (noun, adverb\u2026)','fm'),OPT.st===5?null:sw('Root notes','rt'),OPT.st===5?null:sw('Bangla hints inside examples','gl'),
   OPT.st===5?null:step('Examples per word','nEx',0,6),OPT.st===5?null:step('Contexts per word','nCx',0,3),OPT.st===5?null:step('Close & opposite words','nRel',0,6),OPT.st===5?null:step('Exam questions per word','nQ',0,4),OPT.st===5||!AD('lesson')?null:lab('From the lesson card'),OPT.st===5||!AD('lesson')?null:sw('Meaning cue','lcCue'),OPT.st===5||!AD('lesson')?null:sw('Key sentence','lcKey'),OPT.st===5||!AD('lesson')?null:sw('Mnemonic','lcMn'),OPT.st===5||!AD('lesson')?null:sw('Collocations','lcCol'),OPT.st===5||!AD('lesson')?null:sw('Visual clue','lcVis'),
   OPT.st===5?h('p',{class:'mpx-note'},'Quick Revision Sheet: one line per word. Turn on the example column if you want a sentence beside each meaning.'):null)}
- function buildAlb(){albBox.replaceChildren(sw('Word Album at a Glance','alb'),h('div',{class:'mpx-note'},'The last page of every set: a picture for every word, side by side.'),lab('Pictures'),seg([['w','Wide pictures'],['s','Square pictures']],function(){return OPT.albv||'w'},function(v){OPT.albv=v}),lab('Page size'),seg([[1,'Compact \u00b7 fits one page'],[2,'Larger \u00b7 more pages']],function(){return OPT.albn||1},function(v){OPT.albn=v}))}
+ function buildAlb(){albBox.replaceChildren(sw('Word Album at a Glance','alb'),h('button',{type:'button',class:'vc-sw',style:'margin:6px 0','aria-pressed':String(!!window.__IQ_ALBONLY),onclick:function(){window.__IQ_ALBONLY=window.__IQ_ALBONLY?0:1;OPT.alb=1;buildAlb();changed()}},'Visual Gallery book \u00b7 pictures only'),h('div',{class:'mpx-note'},'The last page of every set: a picture for every word, side by side.'),lab('Pictures'),seg([['w','Wide pictures'],['s','Square pictures']],function(){return OPT.albv||'w'},function(v){OPT.albv=v}),lab('Page size'),seg([[1,'Compact \u00b7 fits one page'],[2,'Larger \u00b7 more pages']],function(){return OPT.albn||1},function(v){OPT.albn=v}))}
  function buildPrac(){pracBox.replaceChildren(sw('Practice after each set','prac'),h('div',{class:'mpx-note'},'Built from the set\u2019s own words each time you print. Choose the kinds of items:'));var w=h('div',{class:'vc-seg fmt pdf-seg',style:'flex-wrap:wrap'});
   PTYPES.forEach(function(p){w.append(h('button',{class:'vc-chip',type:'button','aria-pressed':String((OPT.ptypes||[]).indexOf(p[0])>=0),onclick:function(){var a=OPT.ptypes||[],i=a.indexOf(p[0]);if(i>=0)a.splice(i,1);else a.push(p[0]);OPT.ptypes=a;this.setAttribute('aria-pressed',String(i<0));changed()}},p[1]))});pracBox.append(w,h('div',{style:'height:8px'}),lab('Questions per kind'),seg([[3,'3'],[5,'5'],[8,'8'],[12,'12']],function(){return OPT.pq},function(v){OPT.pq=v}))}
  function buildEx(){exBox.replaceChildren(lab('Mastery exams per set'),seg([[0,'None'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],function(){return OPT.xn},function(v){OPT.xn=v}),h('p',{class:'mpx-note'},'Every exam is different: it mixes real past-exam questions with new ones made from the set\u2019s words.'),lab('Length'),seg([[20,'Short \u00b7 20'],[36,'Standard \u00b7 36'],[50,'Long \u00b7 50']],function(){return OPT.xsize},function(v){OPT.xsize=v}),h('div',{style:'height:8px'}),lab('Answer keys'),seg([['each','After each exam'],['end','At the back of the book']],function(){return OPT.keyAt},function(v){OPT.keyAt=v}),sw('Bangla explanations in keys','why'))}
@@ -47611,10 +47751,14 @@ html.iqpic-desk .iqpic-abs-host .iqpic-word{font-size:62px!important;line-height
 .iqpic-tile{border:1.5px solid var(--line,#e3d8c6);background:var(--card,#fffbf3);border-radius:16px;padding:7px 7px 6px;display:grid;gap:6px;cursor:pointer;color:inherit;text-align:center;min-width:0}
 .iqpic-ti{display:block;aspect-ratio:1/1;border-radius:11px;overflow:hidden;background:#d9cdb8}
 .iqpic-ti img{display:block;width:100%;height:100%;object-fit:cover}
-.iqpic-gv{display:flex;gap:6px;padding:0 14px 10px;flex:none}
-.iqpic-gv button{flex:1;border:1px solid var(--line,#e3d8c6);background:var(--surface,#fff);color:inherit;border-radius:12px;padding:9px 10px;font:700 .85rem system-ui,sans-serif;cursor:pointer}
-.iqpic-gv button[aria-pressed="true"]{background:#7B1E3B;border-color:#7B1E3B;color:#fff}
-.iqpic-gg.iqpic-wide .iqpic-ti{aspect-ratio:5/2}\n.iqpic-none{opacity:.62;cursor:default}\n.iqpic-none .iqpic-ti img{display:none}\n.iqpic-none .iqpic-ti{display:flex;align-items:center;justify-content:center;background:#efe6d4}\n.iqpic-none .iqpic-ti:after{content:\"No picture yet\";font:600 .78rem system-ui,sans-serif;color:#8a7a60}
+.iqpic-gv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 14px 10px;flex:none}
+.iqpic-gv button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:1px solid var(--line,#e3d8c6);background:var(--surface,#fff);color:inherit;border-radius:12px;min-height:42px;padding:8px 2px;font:800 .86rem system-ui,sans-serif;line-height:1.2;cursor:pointer;box-shadow:0 2px 0 rgba(123,30,59,.1)}.iqpic-gv button b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iqpic-gv button b{font-weight:800}.iqpic-gg.iqpic-noexp .iqpic-tile{cursor:default}
+.iqpic-gv button[aria-pressed="true"]{background:#7B1E3B;border-color:#7B1E3B;color:#fff;box-shadow:0 2px 0 rgba(123,30,59,.35)}
+.iqpic-gg.iqpic-wide .iqpic-ti{aspect-ratio:5/2}
+.iqpic-none{opacity:.62;cursor:default}
+.iqpic-none .iqpic-ti img{display:none}
+.iqpic-none .iqpic-ti{display:flex;align-items:center;justify-content:center;background:#efe6d4}
+.iqpic-none .iqpic-ti:after{content:"No picture yet";font:600 .78rem system-ui,sans-serif;color:#8a7a60}
 .iqpic-gg.iqpic-contain .iqpic-ti img{object-fit:contain}
 .iqpic-gg.iqpic-nolab .iqpic-tile b{display:none}
 .iqpic-gbtn{flex:none;width:46px;border:1px solid var(--line,#e3d8c6);background:var(--surface,#fff);color:inherit;border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -48157,7 +48301,7 @@ window.IQRA_PICS_CONFIG = {
     var d = el('div', { class: 'iqpic-gal', hidden: '', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Picture gallery' },
       '<div class="iqpic-gh"><button type="button" class="iqpic-gx" aria-label="Close gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="iqpic-gt"><b>Picture gallery</b><small></small></div></div>' +
       '<div class="iqpic-gc" role="tablist" aria-label="Folders"></div>' +
-      '<div class="iqpic-gv" role="group" aria-label="Picture version"><button type="button" data-v="2" aria-pressed="true">Wide pictures</button><button type="button" data-v="1" aria-pressed="false">Square pictures</button></div>' +
+      '<div class="iqpic-gv" role="group" aria-label="Picture version">' + verButtons() + '</div>' +
       '<div class="iqpic-gs"><input type="search" placeholder="Search a word" aria-label="Search a word" autocomplete="off" autocapitalize="off" spellcheck="false"><select aria-label="Sort pictures"><option value="set">By set</option><option value="az">A to Z</option></select><button type="button" class="iqpic-gbtn" aria-label="Layout options" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>' +
       '<div class="iqpic-gp" hidden><h4 class="iqpic-gpt">Layout</h4>' +
       '<div class="iqpic-gr"><span>Columns</span><div class="iqpic-seg" data-k="gc"><button type="button" data-val="auto">Auto</button><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button></div></div>' +
@@ -48191,14 +48335,42 @@ window.IQRA_PICS_CONFIG = {
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d.hidden) closeGal(); });
     return GAL;
   }
-  function curVer() { return cfg.gver === 1 ? 1 : 2; } /* wide pictures (version 2) by default, or the square ones; a word without a wide picture falls back to its square picture */
+  /* ===== PICTURE VERSIONS: one list for the whole app =====
+     All six versions come from the mirror manifest and can be loaded. Note for later work (for example the PDF settings):
+     when the owner says "put Version 3 here" or "Version 5 here", it means the entry with that number below.
+       1 = square picture, full quality (the only one that opens big and can be saved)
+       2 = wide picture
+       3 = black & white, word label erased      (hidden in the gallery)
+       4 = black & white, with the word label
+       5 = colour, word label erased             (hidden in the gallery)
+       6 = colour, with the word label
+     To get a word's picture in any version: IqraPics.version(item, 3).then(function (it) { if (it) IqraMedia.show(img, it); });
+     where item is what IqraPics.lookup(word) returns; the result is null when that word has no picture in that version.
+     Versions 2 to 6 are small files: show them in place, do not open them in the big view.
+     To show a hidden version in the gallery, set its show to true. */
+  var VERSIONS = [
+    { v: 1, name: 'Square', show: true, expand: true },
+    { v: 2, name: 'Wide', show: true, expand: false },
+    { v: 3, name: 'B & W plain', show: false, expand: false },
+    { v: 4, name: 'B & W', show: true, expand: false },
+    { v: 5, name: 'Colour plain', show: false, expand: false },
+    { v: 6, name: 'Colour', show: true, expand: false }
+  ];
+  function verSpec(v) { return VERSIONS.filter(function (x) { return x.v === v; })[0] || null; }
+  function verButtons() { return VERSIONS.filter(function (x) { return x.show; }).map(function (x) { return '<button type="button" data-v="' + x.v + '" aria-pressed="false" aria-label="' + x.name + ' pictures"><b>' + x.name + '</b></button>'; }).join(''); }
+  function versionItem(it, v) {
+    var slug = String((it && it._f) || '').split('~')[0];
+    if (!slug || !verSpec(v)) return Promise.resolve(null);
+    return mirrorFolder(slug).then(function (r) { return (v === 1 ? r.m[it.n] : (r.f.alts || []).filter(function (a) { return a.n === it.n && a.ver === v; })[0]) || null; }, function () { return null; });
+  }
+  function curVer() { var s = verSpec(cfg.gver); return s && s.show ? s.v : 2; } /* wide pictures (version 2) by default; in version 2 a word without a wide picture falls back to its square picture, versions 3 to 6 show only their own pictures */
   function paintVer() { if (!GAL) return; $$('.iqpic-gv button', GAL.el).forEach(function (b) { b.setAttribute('aria-pressed', String((parseInt(b.getAttribute('data-v'), 10) || 1) === curVer())); }); styleGrid(); paintOpts(); }
   /* সেটিংস: প্রতিটি ভার্সনের নিজস্ব মান (gc/gs/gf + ভার্সন-নম্বর)। ডিফল্ট: ভার্সন ১ = আগের মতো (স্বয়ংক্রিয় কলাম, বর্গ, ভরাট); ভার্সন ২ = ২ কলাম, চওড়া, পুরো ছবি */
-  function eff(k) { var v = curVer(), x = cfg[k + v]; if (x) return String(x); if (k === 'gc') return v > 1 ? '2' : 'auto'; if (k === 'gs') return v > 1 ? 'wide' : 'sq'; return v > 1 ? 'contain' : 'cover'; }
+  function eff(k) { var v = curVer(), x = cfg[k + v]; if (x) return String(x); if (k === 'gc') return v > 1 ? '2' : 'auto'; if (k === 'gs') return v === 2 ? 'wide' : 'sq'; return v > 1 ? 'contain' : 'cover'; }
   function styleGrid() {
     if (!GAL) return; var box = $('.iqpic-gg', GAL.el), c = eff('gc');
     box.style.gridTemplateColumns = c === 'auto' ? '' : 'repeat(' + c + ',minmax(0,1fr))';
-    [['iqpic-wide', eff('gs') === 'wide'], ['iqpic-contain', eff('gf') === 'contain'], ['iqpic-nolab', cfg.glab === false]].forEach(function (p) { if (p[1]) box.classList.add(p[0]); else box.classList.remove(p[0]); });
+    [['iqpic-wide', eff('gs') === 'wide'], ['iqpic-contain', eff('gf') === 'contain'], ['iqpic-nolab', cfg.glab === false], ['iqpic-noexp', !verSpec(curVer()).expand]].forEach(function (p) { if (p[1]) box.classList.add(p[0]); else box.classList.remove(p[0]); });
   }
   function paintOpts() {
     if (!GAL) return; var v = curVer(), cur = { gc: eff('gc'), gs: eff('gs'), gf: eff('gf'), gl: cfg.glab === false ? '0' : '1' };
@@ -48224,7 +48396,7 @@ window.IQRA_PICS_CONFIG = {
     $$('.iqpic-gc button', g.el).forEach(function (b) { var on = b.dataset.slug === slug; b.setAttribute('aria-selected', String(on)); if (on) b.scrollIntoView({ inline: 'center', block: 'nearest' }); });
     $('.iqpic-gg', g.el).innerHTML = '<p class="iqpic-gm">Loading…</p>';
     var V = curVer();
-    var hp = homeItems(slug, V) || IM.folder(slug).then(function (f) { if (V < 2) return f; var w2 = (f.alts || []).filter(function (a) { return a.ver === V; }), have = {}; w2.forEach(function (a) { have[a.n] = 1; }); return Object.assign({}, f, { items: w2.concat((f.items || []).filter(function (i) { return !have[i.n]; })) }); });
+    var hp = homeItems(slug, V) || IM.folder(slug).then(function (f) { if (V < 2) return f; var w2 = (f.alts || []).filter(function (a) { return a.ver === V; }), have = {}; w2.forEach(function (a) { have[a.n] = 1; }); return Object.assign({}, f, { items: V > 2 ? w2 : w2.concat((f.items || []).filter(function (i) { return !have[i.n]; })) }); });
     hp.then(function (f) {
       if (g.slug !== slug) return;
       g.items = (f.items || []).slice(); g.total = f._home ? f.total : 0; if (!f._home) tagSets(slug, g.items);
@@ -48270,7 +48442,7 @@ window.IQRA_PICS_CONFIG = {
         var seen = {}, items = [];
         picks.forEach(function (p) {
           var r = map[p.h[0]]; if (!r || seen[p.w]) return;
-          var it = (ver || 1) > 1 ? (((r.f.alts || []).filter(function (a) { return a.n === p.h[1] && a.ver === ver; })[0]) || r.m[p.h[1]]) : r.m[p.h[1]]; if (!it) return; seen[p.w] = 1;
+          var it = (ver || 1) > 1 ? (((r.f.alts || []).filter(function (a) { return a.n === p.h[1] && a.ver === ver; })[0]) || (ver > 2 ? null : r.m[p.h[1]])) : r.m[p.h[1]]; if (!it) return; seen[p.w] = 1;
           var c = Object.assign({}, it); c._pos = p.i; c._set = Math.floor(p.i / SETN) + 1; items.push(c);
         });
         hf.words.forEach(function (w, i) { var k = String(w).trim().toLowerCase(); if (!k || seen[k]) return; seen[k] = 1; items.push({ w: k, _pos: i, _set: Math.floor(i / SETN) + 1, _none: 1 }); }); /* words that have no picture yet still get a tile, so every word of the folder is listed */
@@ -48295,7 +48467,7 @@ window.IQRA_PICS_CONFIG = {
     var list = g.items.filter(function (it) { return !q || String(it.w).toLowerCase().indexOf(q) >= 0; });
     list.sort(bySet ? function (a, b) { return (a._pos - b._pos) || String(a.w).localeCompare(String(b.w)); } : function (a, b) { return String(a.w).localeCompare(String(b.w)); });
     if (galObs) galObs.disconnect();
-    if (!list.length) { box.innerHTML = '<p class="iqpic-gm">' + (g.items.length ? 'No word matches.' : (curVer() > 1 ? 'No version 2 pictures in this folder yet.' : 'No pictures in this folder.')) + '</p>'; return; }
+    if (!list.length) { box.innerHTML = '<p class="iqpic-gm">' + (g.items.length ? 'No word matches.' : (curVer() > 1 ? 'No ' + verSpec(curVer()).name + ' pictures in this folder yet.' : 'No pictures in this folder.')) + '</p>'; return; }
     box.innerHTML = '';
     var frag = document.createDocumentFragment();
     galObs = new IntersectionObserver(function (es) {
@@ -48310,7 +48482,7 @@ window.IQRA_PICS_CONFIG = {
       var t = el('button', { type: 'button', class: 'iqpic-tile', 'aria-label': it.w }, '<span class="iqpic-ti"><img alt=""></span><b></b>');
       $('b', t).textContent = it.w;
       if (it._none) { t.classList.add('iqpic-none'); t.setAttribute('aria-disabled', 'true'); frag.appendChild(t); return; }
-      t._it = it; t.addEventListener('click', function () { openBig(it, true); });
+      t._it = it; if (verSpec(curVer()).expand) t.addEventListener('click', function () { openBig(it, true); });
       frag.appendChild(t); galObs.observe(t);
     });
     box.appendChild(frag); box.scrollTop = 0;
@@ -48420,7 +48592,7 @@ window.IQRA_PICS_CONFIG = {
   if (C.mockBadge) { var bd = el('div', { class: 'iqpic-badge' }); bd.textContent = 'MOCK'; document.body.appendChild(bd); }
   IM.init(C.sites).then(function () {
     var s = IM.idx && IM.idx.bases && IM.idx.bases.site;
-    if (s) IM.idx.bases.site = s.filter(function (x) { return /^https?:\/\//.test(x); });   // ম্যানিফেস্টে https:// ছাড়া ঠিকানা থাকলে বাদ
+    if (s) { s = s.filter(function (x) { return /^https?:\/\//.test(x) && !/\.pages\.dev(\/|$)/i.test(x); }); IM.idx.bases.site = s.length ? s : C.sites.slice(); }   // ম্যানিফেস্টে https:// ছাড়া বা Cloudflare (pages.dev) ঠিকানা থাকলে বাদ: ছবি শুধু GitHub-নির্ভর পথ থেকে
     var tot = 0; (IM.idx.folders || []).forEach(function (f) { tot += f.count || 0; });
     st.total = tot; st.state = 'ready'; paintStatus(); tick();
   }, function () { st.state = 'error'; paintStatus(); });
@@ -48444,7 +48616,7 @@ window.IQRA_PICS_CONFIG = {
       mismatches: audit(), noPicture: st.none
     };
   }
-  window.IqraPics = { selfTest: selfTest, cfg: cfg, status: st, rescan: tick, audit: audit, lookup: lookup, openGallery: openGal };
+  window.IqraPics = { selfTest: selfTest, cfg: cfg, status: st, rescan: tick, audit: audit, lookup: lookup, openGallery: openGal, VERSIONS: VERSIONS, version: versionItem };
 })();
 
 </script>
@@ -48788,7 +48960,7 @@ html body article.wcard.lw .stack>.gretags.gsep{transform:translateX(var(--iq-st
 .xq-q{text-align:justify;text-justify:inter-word}
 .xq-q .dd-ul{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
 .wp-as .wp-cap.dd-click{cursor:pointer}.wp-as .wp-cap.on{outline:2px solid var(--brand);outline-offset:1px}
-html body article.wcard.lw:not(.iqpic-abs-host) .head .iqpic-slot{--iqpic-px:82px!important;border-width:2px;border-radius:14px}
+html body article.wcard.lw:not(.iqpic-abs-host) .head .iqpic-slot{--iqpic-px:120px!important;border-width:2px;border-radius:14px}
 @media(max-width:600px){html body main.wrap.lb-has{margin-left:-10px!important;margin-right:-10px!important;max-width:none!important;width:auto!important}}
 </style>
 <script id="iq-dict-js">IQLZ.later(function(){
@@ -48845,6 +49017,7 @@ function formRows(card,e){var rows=card.querySelectorAll('.bx-list>li.bx-row');
   li.__dd=1;if(!src||!(src.m&&src.m.length||src.x&&src.x.length))return;
   li.classList.add('dd-has');li.setAttribute('role','button');li.tabIndex=0;var box=null;
   function tog(ev){if(ev&&ev.target.closest&&ev.target.closest('.dd-det,.bx-del'))return;
+   var FCx=window.__IQFC;if(FCx&&FCx.open){var dd=detailBox(src.m,src.x,w);dd.classList.add('show');FCx.open(w+' \u00b7 '+tag,'form',function(bd){bd.append(dd);});return;}
    if(!box){box=detailBox(src.m,src.x,w);li.append(box);}
    var o=!box.classList.contains('show');box.classList.toggle('show',o);li.classList.toggle('dd-on',o);}
   li.addEventListener('click',tog);li.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog(ev);}});});}
@@ -48964,7 +49137,7 @@ window.__IQDICT_DBG={patchRel:patchRel};
 <style id="iq-flags-css">
 :root,:root[data-pal]{--f-bn:"Noto Serif Bengali",serif!important;--bnf:"Noto Serif Bengali",serif!important;--iqf-bn:"Noto Serif Bengali",serif!important}
 html:root:root:root .iq-bnf:not(.mean):not(.mean *){font-family:"Noto Serif Bengali",serif!important}
-.wcard .mean{--f-bn:"VF Hasan Uttaradhikar","Hind Siliguri","Noto Serif Bengali",serif!important}
+.wcard .mean{--f-bn:"VF Noto Serif Bengali","Noto Serif Bengali","Kalpurush","Hind Siliguri",serif!important}
 html.iq-no-themes .mtheme,html.iq-no-dark header button[aria-label*="ark"],html.iq-no-dark header button[aria-label*="ight mode"],html.iq-no-dark [data-iq-dark],html.iq-no-talk .sf-dgw,html.iq-no-pics [class^="iqpic-card"],html.iq-no-pics .wcard .iqpic,html.iq-no-pics .qrc-pic{display:none!important}
 </style>
 <script id="iq-flags-js">
@@ -49233,9 +49406,14 @@ html body .v70-nd{display:inline-block;margin:4px 0 0 6px;font:italic .72rem/1.2
 
 /* floating capsule card: Market look, close cross top right, nothing moves underneath */
 html body article.wcard .reldet .dbox,html body article.wcard .rit>.dbox{display:none!important}
-.v70-fc{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));max-height:46vh;overflow:auto;z-index:2147483000;box-sizing:border-box;padding:12px 44px 14px 16px;border-radius:18px;background:#fbf4e6;border:1px solid #e0d0a4;box-shadow:0 14px 34px -12px rgba(60,40,20,.55);color:#2a2118;contain:layout paint;animation:v70fc .14s ease-out;-webkit-overflow-scrolling:touch}
+.v70-fc{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);width:min(560px,calc(100vw - 24px));max-height:min(58vh,520px);overflow:auto;z-index:2147483000;box-sizing:border-box;padding:12px 44px 14px 16px;border-radius:18px;background:#fbf4e6;border:1px solid #e0d0a4;box-shadow:0 14px 34px -12px rgba(60,40,20,.55);color:#2a2118;contain:layout paint;animation:v70fc .14s ease-out;-webkit-overflow-scrolling:touch}
 .v70-fc.ant{background:#fbeeea;border-color:#e3b9b0}
-@keyframes v70fc{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.v70-fc.form{background:#f4effa;border-color:#cdbfe3}.v70-fc.form .v70-fck{color:#6a4aa0}
+.v70-fc{border-left-width:5px}.v70-fc.syn{border-left-color:#3f8a62}.v70-fc.ant{border-left-color:#c4574a}.v70-fc.form{border-left-color:#7b57b8}
+.v70-fcb .dd-det{display:block!important;margin:0;padding:0;border:0;background:none;max-height:none}.v70-fcb .dd-det .dnum{display:flex;gap:8px;margin:0 0 8px}.v70-fcb .dd-det .dnum>i{flex:none;font-style:normal;font-weight:800;color:#6a4aa0}
+.v70-fcb .lb-refbox{display:block!important;margin:0;padding:0;border:0;background:none;max-height:none}.v70-fcb .lb-refbox .lab{display:block;margin:0 0 4px;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#7a6a4a}.v70-fcb .lb-refbox .dm{font-weight:700;margin:2px 0}.v70-fcb .lb-refbox .ex{font-style:italic;margin:8px 0 0;font-size:.96rem;line-height:1.5}.v70-fcb .lb-refbox .lb-rex{display:block;line-height:1.5}.v70-fcb .lb-refbox .dbn{font-size:1.02rem;line-height:1.6}
+.v70-fcb .dbn{font-family:'VF Noto Serif Bengali','Noto Serif Bengali','Kalpurush',serif;color:#7a2237}
+@keyframes v70fc{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 .v70-fcx{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(120,90,40,.3);background:rgba(255,255,255,.75);font:400 20px/1 system-ui,sans-serif;color:#5a4630;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
 .v70-fch{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}
 .v70-fcw{font:700 1.25rem/1.15 var(--f-serif,Georgia,serif)}
@@ -49323,9 +49501,9 @@ function off(c){c.classList.remove('on');c.setAttribute('aria-expanded','false')
 var FC=null,FCW='';
 function fcClose(){if(FC){FC.remove();FC=null;FCW='';}}
 function fcOpen(word,kind,fill){
-  fcClose();var d=mk('div','v70-fc '+(kind==='ant'?'ant':'syn'));d.setAttribute('role','dialog');d.setAttribute('aria-label',word);
+  fcClose();var d=mk('div','v70-fc '+(kind==='ant'?'ant':(kind==='form'||kind==='ref')?'form':'syn'));d.setAttribute('role','dialog');d.setAttribute('aria-label',word);
   var x=mk('button','v70-fcx','\u00d7');x.type='button';x.setAttribute('aria-label','Close');x.addEventListener('click',function(ev){ev.stopPropagation();fcClose();});
-  var hd=mk('div','v70-fch');hd.append(mk('b','v70-fcw',word),mk('span','v70-fck',kind==='ant'?'Opposite':'Closest'));
+  var hd=mk('div','v70-fch');hd.append(mk('b','v70-fcw',word),mk('span','v70-fck',kind==='ant'?'Opposite':kind==='form'?'Other form':kind==='ref'?'Reference':'Closest'));
   var bd=mk('div','v70-fcb');fill(bd);d.append(x,hd,bd);d.addEventListener('click',function(ev){ev.stopPropagation();});
   document.body.append(d);FC=d;FCW=word.toLowerCase();}
 document.addEventListener('click',function(e){
@@ -49355,6 +49533,7 @@ document.addEventListener('click',function(e){
 },true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')fcClose();});
 window.addEventListener('popstate',fcClose);
+window.__IQFC={open:fcOpen,close:fcClose};
 /* ---------- picture in Read in context ---------- */
 var raf=0;
 function put(rc){var tabs=rc.querySelector('.wp-tabs'),pic=rc.querySelector('.wp-rcpic');if(!tabs||!pic)return;
