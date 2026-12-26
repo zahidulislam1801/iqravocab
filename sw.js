@@ -1,22 +1,24 @@
-/* IQRA VOCAB service worker: auto-updating, offline-capable.
-   Place next to index.html. You no longer need to bump anything by hand:
-   - The page (index.html / navigations) is NETWORK-FIRST: every open fetches the newest copy from the server
-     (revalidated with the server, so an unchanged file costs almost nothing) and refreshes the offline copy.
-     If the network is offline or slower than NET_WAIT ms, the saved copy is shown instead.
-   - Other own files (icons, manifest...) are NETWORK-FIRST too, so a changed file is never served stale.
-   - Fonts: cache first (they never change).
-   - This file itself is never cached by the worker, and the browser re-checks it on every visit,
-     so a new deploy is picked up, activated at once (skipWaiting + clients.claim) and old caches are removed.
+/* IQRA VOCAB service worker: fast, offline-capable.
+   Place next to index.html.
+   - The app page: the saved copy opens at once; a newer copy is fetched in the background for next time.
+   - Other own files (icons, pictures, manifest): saved copy first, refreshed in the background.
+   - Word data and fonts: saved copy first.
    Bump VERSION only if you ever want to force-delete every saved file. */
 var VERSION='iq-v6';
 var DATA='iqdata';   /* word data: saved once per version */
-var CORE=['./','index.html','manifest.webmanifest','icon-192.png'];
+var CORE=['manifest.webmanifest','icon-192.png'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 var NET_WAIT=6000;   /* ms to wait for the network before falling back to the saved copy */
 
+/* The page is downloaded once (from './', which is never a redirect) and saved as index.html.
+   If a copy is already saved, nothing big is downloaded again. */
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
-    return Promise.all(CORE.map(function(u){return c.add(new Request(u,{cache:'reload'})).catch(function(){});}));
+    var page=c.match('index.html').then(function(h){
+      if(h)return;
+      return fetch('./',{cache:'no-cache'}).then(function(n){if(n.ok&&!n.redirected)return c.put('index.html',n);});
+    }).catch(function(){});
+    return Promise.all([page].concat(CORE.map(function(u){return c.add(u).catch(function(){});})));
   }).then(function(){return self.skipWaiting();}));
 });
 
@@ -75,5 +77,12 @@ self.addEventListener('fetch',function(e){
     e.respondWith(caches.open(VERSION).then(function(c){return c.match('index.html');}).then(function(h){return h||fresh;}));
     return;
   }
-  e.respondWith(networkFirst(r,r,0));                        /* every other own file */
+  if(r.cache==='no-store'||r.cache==='reload'||r.cache==='no-cache'){   /* the page asked for a fresh copy */
+    e.respondWith(networkFirst(r,r,0));
+    return;
+  }
+  var saved=caches.open(VERSION).then(function(c){return c.match(r);});   /* every other own file */
+  var update=networkFirst(r,r,0);
+  e.waitUntil(update.catch(function(){}));
+  e.respondWith(saved.then(function(h){return h||update;}));
 });
