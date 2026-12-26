@@ -13136,7 +13136,10 @@ function sync(opt){
     try{_set.call(LS,LAST_K,String(Date.now()));}catch(e){}
     busy=false;
     if(mergedP){try{H.render();}catch(e){}}
-    if(opt.manual&&nonP>0){
+    /* at most one automatic reload per 10 minutes in a tab: a key that keeps differing from the cloud must not loop the page */
+    var mayReload=false;
+    if(opt.manual&&nonP>0){try{var last=+sessionStorage.getItem('gsync.reloaded')||0;if(Date.now()-last>6e5){sessionStorage.setItem('gsync.reloaded',String(Date.now()));mayReload=sessionStorage.getItem('gsync.reloaded')!=null;}}catch(e){}}
+    if(mayReload){
       uiMsg='Your saved progress was loaded. Reloading\u2026';uiCls='okk';
       setState('saved','');setTimeout(function(){location.reload();},1000);return;
     }
