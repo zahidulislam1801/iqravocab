@@ -4,7 +4,7 @@
    - Other own files (icons, pictures, manifest): saved copy first, refreshed in the background.
    - Word data and fonts: saved copy first.
    Bump VERSION only if you ever want to force-delete every saved file. */
-var VERSION='iq-v6';
+var VERSION='iq-v7';
 var DATA='iqdata';   /* word data: saved once per version */
 var CORE=['manifest.webmanifest','icon-192.png'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
@@ -71,12 +71,13 @@ self.addEventListener('fetch',function(e){
     }));
     return;
   }
-  if(r.mode==='navigate'){                                   /* the app page: newest copy first, saved copy if offline/slow */
+  if(r.mode==='navigate'&&/\/(index\.html)?$/.test(u.pathname)){   /* the app page only: saved copy opens at once, refreshed for next time */
     var fresh=networkFirst(r,'index.html',0);       /* open the saved page at once, refresh it for next time */
     e.waitUntil(fresh.catch(function(){}));
     e.respondWith(caches.open(VERSION).then(function(c){return c.match('index.html');}).then(function(h){return h||fresh;}));
     return;
   }
+  if(r.mode==='navigate'){e.respondWith(networkFirst(r,r,NET_WAIT));return;}   /* privacy, terms etc. keep their own copy */
   if(r.cache==='no-store'||r.cache==='reload'||r.cache==='no-cache'){   /* the page asked for a fresh copy */
     e.respondWith(networkFirst(r,r,0));
     return;
