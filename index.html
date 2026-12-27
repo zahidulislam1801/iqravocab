@@ -34178,8 +34178,8 @@ function bar(){try{var gh=document.querySelector('.iqpic-gh');if(!gh||gh.querySe
  p.addEventListener('click',function(){var A=window.__IQAPP,P=window.IQMPDF;if(!A||!P)return;
   var act=document.querySelector('.iqpic-gc button[aria-pressed="true"], .iqpic-gc button.on, .iqpic-gc button.sel');var nm=act?String(act.textContent).replace(/\s*\u00b7\s*\d+\s*$/,'').trim().toLowerCase():'';
   var fi=-1;(A.FOLDERS||[]).forEach(function(f,i){if(fi<0&&nm&&String(f.name).toLowerCase().indexOf(nm.slice(0,12))===0)fi=i;});if(fi<0)fi=0;
-  var sq=!!document.querySelector('.iqpic-gv button[data-v="1"][aria-pressed="true"]');
-  try{P.opt.albv=sq?'s':'w';P.opt.alb=1;P.opt.albn=1;}catch(e){}
+  var vb=document.querySelector('.iqpic-gv button[aria-pressed="true"]'),ver=(vb&&+vb.getAttribute('data-v'))||2;window.__IQ_ALBVER=ver;
+  try{P.opt.albv=ver===2?'w':'s';P.opt.alb=1;P.opt.albn=1;}catch(e){}
   var x=document.querySelector('.iqpic-gx');try{if(x)x.click();}catch(e){}
   setTimeout(function(){try{window.__IQ_ALBONLY=1;window.__IQ_ALBKEEP=1;P.pickFolder(fi,[0]);P.open();}catch(e){}},160);});
  gh.appendChild(p);}catch(e){}}
@@ -45483,6 +45483,8 @@ async function picWide(w){
  if(out||final)PICWC[w]=out;return out}
 async function attachAlbum(units,o){
  if(!on(o.alb))return;var wide=(o.albv||'w')!=='s',L=[];
+ if(o.albpv>2){var V=[];units.forEach(function(u){if(!u.sp)(u.w||[]).forEach(function(e){if(e&&e.w)V.push(e)})});var n=0,one=async function(){while(n<V.length){var e=V[n++];e.picV=await picData(e.w,o.albpv)}};
+  await Promise.race([Promise.all([one(),one(),one(),one()]),new Promise(function(r){setTimeout(r,25000)})]);return}
  units.forEach(function(u){if(u.sp)return;(u.w||[]).forEach(function(e){if(e&&e.w&&(wide?!e.picW:!e.pic))L.push(e)})});
  var i=0,worker=async function(){while(i<L.length){var e=L[i++];if(wide){var d=await picWide(e.w);if(d)e.picW=d}else{var q=await picData(e.w);if(q)e.pic=q}}};
  await Promise.race([Promise.all([worker(),worker(),worker(),worker()]),new Promise(function(r){setTimeout(r,25000)})])}
@@ -45491,7 +45493,7 @@ function albumSheets(st,u,o){
  if(!on(o.alb)||u.sp||!(u.w||[]).length)return[];
  var wide=(o.albv||'w')!=='s',key=(wide?'w':'s')+(o.albn==2?'2':o.albn==3?'3':''),M=ALBM[key],per=M.c*M.r,cl=(st.cls||'s'+st.id),W=u.w,pages=Math.ceil(W.length/per),out=[];
  for(var p=0;p<pages;p++){
-  var tiles=W.slice(p*per,(p+1)*per).map(function(e,k){var n=p*per+k+1,src=wide?(e.picW||e.pic):(e.pic||e.picW);
+  var tiles=W.slice(p*per,(p+1)*per).map(function(e,k){var n=p*per+k+1,src=o.albpv>2?e.picV:wide?(e.picW||e.pic):(e.pic||e.picW);
    return'<div class="alt'+(src?'':' ne')+'"><span class=an>'+n+'</span>'+(src?'<img src="'+src+'" alt="">'+(o.albc?'<span class=acp>'+esc(e.w)+'</span>':''):'<b class=aw>'+esc(e.w)+'</b>')+'</div>'}).join('');
   var note=(!wide&&(o.albn||1)===1&&!o.albm&&pages===1)?'<div class=anote>Notes \u00b7 revision tick</div>':'';
   var head='<div class=ahd><h2>Word Album at a Glance</h2><div class=ar>'+esc(u.t)+' \u00b7 '+W.length+' words'+(pages>1?' \u00b7 page '+(p+1)+' of '+pages:'')+'</div></div>';
@@ -45915,11 +45917,12 @@ function qrHub(doc,pages,cls,o,units){
   pages.splice(++at,0,pg)}
  return pages}
 function lockedU(u){try{var A=window.__IQAPP,F=A.FOLDERS||[],m=/^([a-z0-9-]+):(\d+)$/i.exec(u.id||''),fi,si;if(u.sp&&u.sp.k==='bw'){fi=F.findIndex(function(f){return f&&f.id==='barrons-1100'});if(fi<0)fi=2;si=u.sp.i}else if(m){fi=F.findIndex(function(f){return f&&f.id===m[1]});si=+m[2]}else return false;return fi>=0&&!!A.IQC.lockedSet(fi,si)}catch(x){return false}}
-async function build(doc,st,o,units,meta,prog,abort,live){o=Object.assign({},o);var had=units.length;units=units.filter(function(u){return!lockedU(u)});if(had&&!units.length)throw new Error('These sets are locked. Unlock them to make their PDF.');if(window.__IQ_ALBONLY){o.albOnly=1;o.alb=1}if(o.qon===0)o.nQ=0;try{if(window.IQLZ)await window.IQLZ.ready()}catch(x){}try{await attachPics(units,o)}catch(x){}try{await attachAlbum(units,o)}catch(x){}if(!isAdm()){o.wm=1;o.gh=1;o.dev=0}meta=Object.assign({},meta);if(o.tTitle)meta.title=o.tTitle;if(o.tSub)meta.sub=o.tSub;var S=[],KEYS=[],sz=SIZES[o.size]||SIZES.a4,Wp=Math.round(sz[0]*PX),Hp=Math.round(sz[1]*PX),P=palOf(st,o);
+async function build(doc,st,o,units,meta,prog,abort,live){o=Object.assign({},o);var had=units.length;units=units.filter(function(u){return!lockedU(u)});if(had&&!units.length)throw new Error('These sets are locked. Unlock them to make their PDF.');if(window.__IQ_ALBONLY){o.albOnly=1;o.alb=1;o.albn=1;if(window.__IQ_ALBVER){o.albpv=window.__IQ_ALBVER;o.albv=o.albpv===2?'w':'s'}}if(o.qon===0)o.nQ=0;try{if(window.IQLZ)await window.IQLZ.ready()}catch(x){}try{await attachPics(units,o)}catch(x){}try{await attachAlbum(units,o)}catch(x){}if(!isAdm()){o.wm=1;o.gh=1;o.dev=0}meta=Object.assign({},meta);if(o.tTitle)meta.title=o.tTitle;if(o.tSub)meta.sub=o.tSub;var S=[],KEYS=[],sz=SIZES[o.size]||SIZES.a4,Wp=Math.round(sz[0]*PX),Hp=Math.round(sz[1]*PX),P=palOf(st,o);
  CTX.lock=lockup(LP(o,false),7,true);CTX.br=brandSvg(o,Wp,Hp,P.ac);
  if(o.cv){S.push(coverSheet(st,o,meta));titleSheets(st,o,meta).forEach(function(s){S.push(s)})}
  units.forEach(function(u){unitSheets(st,u,o,KEYS).forEach(function(s){S.push(s)})});
  endKeys(st,KEYS,o).forEach(function(s){S.push(s)});if(o.cv)S.push(backSheet(st,o,meta));
+ if(o.albOnly){var only=[];units.forEach(function(u){albumSheets(st,u,o).forEach(function(x){only.push(x)})});if(only.length)S=only}
  doc.open();doc.write('<!doctype html><meta charset=utf-8><title>'+esc(meta.title)+'</title><style>'+fontCss(o)+css(o)+'</style><body class="'+(o.pf?'pf':'')+'">');doc.close();
  try{await Promise.all(['500 20px "VF EB Garamond"','700 20px "VF Ragnar Gothic"','700 20px Noorehira','700 20px "VF Times New Roman"','400 20px "IQ Inter"','600 20px "IQ Inter"','400 20px "'+(FAM[o.enf||'lit']||'VF Literata')+'"','600 20px "'+(FAM[o.enf||'lit']||'VF Literata')+'"','400 20px "'+(FAM[o.bnf||'nsb']||'VF Noto Serif Bengali')+'"','600 20px "'+(FAM[o.bnf||'nsb']||'VF Noto Serif Bengali')+'"','500 20px "'+(FAM[o.hwf]||'VF EB Garamond')+'"'].map(function(f){return doc.fonts.load(f,'abc \u0985\u0986\u0995 \u0625\u0642\u0631\u0623').catch(function(){})}));await doc.fonts.ready}catch(e){}
  var pages=await paginate(doc,S,o,prog,abort,live);return finish(doc,pages,st,o,units)}
@@ -48405,7 +48408,7 @@ window.IQRA_PICS_CONFIG = {
       '<div class="iqpic-gv" role="group" aria-label="Picture version">' + verButtons() + '</div>' +
       '<div class="iqpic-gs"><input type="search" placeholder="Search a word" aria-label="Search a word" autocomplete="off" autocapitalize="off" spellcheck="false"><select aria-label="Sort pictures"><option value="set">By set</option><option value="az">A to Z</option></select><button type="button" class="iqpic-gbtn" aria-label="Layout options" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>' +
       '<div class="iqpic-gp" hidden><h4 class="iqpic-gpt">Layout</h4>' +
-      '<div class="iqpic-gr"><span>Columns</span><div class="iqpic-seg" data-k="gc"><button type="button" data-val="auto">Auto</button><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button></div></div>' +
+      '<div class="iqpic-gr"><span>Columns</span><div class="iqpic-seg" data-k="gc"><button type="button" data-val="auto">Auto</button><button type="button" data-val="1">1</button><button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="4">4</button><button type="button" data-val="5">5</button></div></div>' +
       '<div class="iqpic-gr"><span>Shape</span><div class="iqpic-seg" data-k="gs"><button type="button" data-val="sq">Square</button><button type="button" data-val="wide">Wide</button></div></div>' +
       '<div class="iqpic-gr"><span>Picture</span><div class="iqpic-seg" data-k="gf"><button type="button" data-val="cover">Fill tile</button><button type="button" data-val="contain">Whole</button></div></div>' +
       '<div class="iqpic-gr"><span>Word name</span><div class="iqpic-seg" data-k="gl"><button type="button" data-val="1">Show</button><button type="button" data-val="0">Hide</button></div></div>' +
@@ -48433,6 +48436,7 @@ window.IQRA_PICS_CONFIG = {
     });
     $('.iqpic-reset', d).addEventListener('click', function () { var v = curVer(); ['gc', 'gs', 'gf'].forEach(function (k) { delete cfg[k + v]; }); delete cfg.glab; save(); styleGrid(); paintOpts(); });
     paintVer();
+    addEventListener('resize', function () { if (!d.hidden) { styleGrid(); paintOpts(); } });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d.hidden) closeGal(); });
     return GAL;
   }
@@ -48467,7 +48471,7 @@ window.IQRA_PICS_CONFIG = {
   function curVer() { var s = verSpec(cfg.gver); return s && s.show ? s.v : 2; } /* wide pictures (version 2) by default; in version 2 a word without a wide picture falls back to its square picture, versions 3 to 6 show only their own pictures */
   function paintVer() { if (!GAL) return; $$('.iqpic-gv button', GAL.el).forEach(function (b) { b.setAttribute('aria-pressed', String((parseInt(b.getAttribute('data-v'), 10) || 1) === curVer())); }); styleGrid(); paintOpts(); }
   /* সেটিংস: প্রতিটি ভার্সনের নিজস্ব মান (gc/gs/gf + ভার্সন-নম্বর)। ডিফল্ট: ভার্সন ১ = আগের মতো (স্বয়ংক্রিয় কলাম, বর্গ, ভরাট); ভার্সন ২ = ২ কলাম, চওড়া, পুরো ছবি */
-  function eff(k) { var v = curVer(), x = cfg[k + v]; if (x) return String(x); if (k === 'gc') return v > 1 ? '2' : 'auto'; if (k === 'gs') return v === 2 ? 'wide' : 'sq'; return v > 1 ? 'contain' : 'cover'; }
+  function eff(k) { var v = curVer(), x = cfg[k + v]; if (x) return String(x); if (k === 'gc') { var pc = window.matchMedia && matchMedia('(min-width:900px)').matches; return v === 2 ? (pc ? '4' : '2') : (pc ? '5' : '3'); } if (k === 'gs') return v === 2 ? 'wide' : 'sq'; return v > 1 ? 'contain' : 'cover'; }
   function styleGrid() {
     if (!GAL) return; var box = $('.iqpic-gg', GAL.el), c = eff('gc');
     box.style.gridTemplateColumns = c === 'auto' ? '' : 'repeat(' + c + ',minmax(0,1fr))';
