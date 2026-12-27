@@ -4,7 +4,7 @@
    - Other own files (icons, pictures, manifest): saved copy first, refreshed in the background.
    - Word data and fonts: saved copy first.
    Bump VERSION only if you ever want to force-delete every saved file. */
-var VERSION='iq-v7';
+var VERSION='iq-v8';
 var DATA='iqdata';   /* word data: saved once per version */
 var CORE=['manifest.webmanifest','icon-192.png'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
@@ -59,7 +59,7 @@ self.addEventListener('fetch',function(e){
   var font=FONT_HOSTS.indexOf(u.hostname)>-1;
   if(!same&&!font)return;                                   /* Firebase, APIs, auth: never touched */
   if(same&&/(^|\/)(firebase-messaging-sw|sw)\.js$/.test(u.pathname))return;   /* worker scripts: always straight from the network */
-  if(same&&/\/data\/pack\d\.js$/.test(u.pathname)){          /* data: saved copy first; a new ?v= replaces it */
+  if(same&&/\/data\/(pack\d\.js|d\/[\w-]+\.json)$/.test(u.pathname)){          /* data: saved copy first; a new ?v= replaces it */
     e.respondWith(caches.open(DATA).then(function(c){return c.match(r).then(function(h){
       return h||fetch(r).then(function(n){if(n.ok){var copy=n.clone();c.keys().then(function(ks){ks.forEach(function(k){if(new URL(k.url).pathname===u.pathname)c.delete(k);});c.put(r,copy);});}return n;});
     });}));
