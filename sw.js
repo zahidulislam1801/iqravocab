@@ -6,7 +6,7 @@
    Bump VERSION only if you ever want to force-delete every saved file. */
 var VERSION='iq-v8';
 var DATA='iqdata';   /* word data: saved once per version */
-var CORE=['manifest.webmanifest','icon-192.png'];
+var CORE=['manifest.webmanifest','icon-192.png','data/owls.webp?v=1'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 var NET_WAIT=6000;   /* ms to wait for the network before falling back to the saved copy */
 
@@ -18,7 +18,22 @@ self.addEventListener('install',function(e){
       if(h)return;
       return fetch('./',{cache:'no-cache'}).then(function(n){if(n.ok&&!n.redirected)return c.put('index.html',n);});
     }).catch(function(){});
-    return Promise.all([page].concat(CORE.map(function(u){return c.add(u).catch(function(){});})));
+    /* the word-data files named in the saved page are saved too, so the very first visit can open offline */
+    var packs=page.then(function(){return c.match('index.html');}).then(function(h){return h?h.text():'';}).then(function(t){
+      var list=(t.match(/data\/(?:pack\d\.js|d\/[\w-]+\.json)\?v=\w+/g)||[]).filter(function(u,i,a){return a.indexOf(u)===i;});
+      return caches.open(DATA).then(function(d){
+        function save(u){return d.match(u).then(function(x){return x||d.add(u);}).catch(function(){});}
+        return Promise.all(list.map(save)).then(function(){
+          /* some data/d/ files are named only inside the packs */
+          return list.filter(function(u){return /pack\d/.test(u);}).reduce(function(chain,u){
+            return chain.then(function(){return d.match(u);}).then(function(r){return r?r.text():'';}).then(function(p){
+              return Promise.all((p.match(/data\/d\/[\w-]+\.json\?v=\w+/g)||[]).map(save));
+            }).catch(function(){});
+          },Promise.resolve());
+        });
+      });
+    }).catch(function(){});
+    return Promise.all([page,packs].concat(CORE.map(function(u){return c.add(u).catch(function(){});})));
   }).then(function(){return self.skipWaiting();}));
 });
 
