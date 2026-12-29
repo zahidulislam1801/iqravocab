@@ -43,6 +43,7 @@ D_('Monochrome Noir','0B0B0B FFFFFF A8A8A8 1C1C1C D0D0D0','bleedR',5,'Zoom',IN,{
 D_('Pastel Blush','FDF1F2 4A1B28 B0506B F8DDE2 55343C','R',5,'Combo: Storybook',PF,{r:36,edge:'FFFFFF'}),
 D_('Wide Banner','FFFDF7 1F1A17 B8892B F3E9D2 3A3328','wide',1,'Combo: Storybook',SERIF),
  D_('Bento Grid','EEF0F3 0F172A 4338CA FFFFFF 475569','bento',5,'Combo: Lively',IN,{r:22})];
+if(window.IQVCADD)window.IQVCADD(DS);
 function pill(x,y,text,bg,fg,st){var w=Math.round(text.length*13+44);return[B(x,y,w,38,bg,{r:8,st:st}),T(x,y+6,w,28,text,20,fg,{al:'c',b:1,st:st})]}
 
 /* slide model: one source for both the HTML show and the .pptx file */
