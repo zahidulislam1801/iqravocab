@@ -299,7 +299,7 @@ function pptDecor(c,BW,BH,L,C,a,W){
   else if(L==='center'){box(30,140,BW-60,BH-275,6,'#FFFFFF','#D9D5CB');}
   else if(L==='bleedL'||L==='bleedR')fill(px,py,pw,ph,soft);
   else if(L==='parch'){box(30,30,BW-60,BH-60,4,null,'#B59A72');box(42,42,BW-84,BH-84,4,null,'#B59A72');}
-  else if(L==='bauhaus'){fill(px,py,pw,ph,head);c.fillStyle=acc;c.beginPath();c.arc(a.left||!W?64:BW-64,py+62,44,0,7);c.fill();fill(a.x,py+ph-14,a.w,14,'#FFB703');}
+  else if(L==='bauhaus'){if(a.pic)fill(px,py,pw,ph,head);c.fillStyle=acc;c.beginPath();c.arc(a.left||!W?64:BW-64,py+62,44,0,7);c.fill();fill(a.x,py+ph-14,a.w,14,'#FFB703');}
   else if(L==='ribbon'){box(BW-190,26,120,92,10,acc);box(26,26,BW-52,BH-52,24,null,soft);}
   else if(L==='swiss'){fill(64,140,BW-128,6,head);fill(64,BH-128,BW-128,2,'#CCCCCC');}
   else if(L==='nordic')box(36,142,BW-72,BH-272,28,soft);
@@ -320,7 +320,7 @@ function drawArch(c,BW,BH,d,o,img){
   const aw=PI?(wide?BW*.36:Math.min(BW*.56,BH*.34)):0,ah=PI?(wide?Math.min(bot-top,aw*1.42):aw*1.12):0;
   const left=['arch','L','polaroid','bleedL','bauhaus','wide'].includes(LY),x=PI&&wide&&left?pad+aw+44:pad,w=PI&&wide?BW-2*pad-aw-44:BW-2*pad,cen=!(PI&&wide);
   const ax=wide?(left?pad:BW-pad-aw):(BW-aw)/2,ay=wide?top+(bot-top-ah)/2:top;
-  if(S&&!T0)pptDecor(c,BW,BH,LY,C,{x:PI?ax:pad,y:PI?ay:top,w:PI?aw:BW-2*pad,h:PI?ah:bot-top,left},!!PI&&wide);
+  if(S&&!T0)pptDecor(c,BW,BH,LY,C,{x:PI?ax:pad,y:PI?ay:top,w:PI?aw:BW-2*pad,h:PI?ah:bot-top,left,pic:!!PI},!!PI&&wide);
   if(PI&&S){const dk=!!S.dark,r=S.sq?4:(S.r||18),pol=LY==='polaroid';c.save();if(pol){c.translate(ax+aw/2,ay+ah/2);c.rotate(-.045);c.translate(-ax-aw/2,-ay-ah/2);}c.fillStyle=dk?'#F7F3EA':pol||LY==='bauhaus'||LY==='center'?'#FFFFFF':S.lay==='parch'||S.lay==='swiss'?C[0]:'#FFFFFF';rr(c,ax,ay,aw,ah,pol?6:r);c.fill();if(LY==='parch'){c.strokeStyle=C[2];c.lineWidth=2;c.stroke();}
     const v5=PI.iqV===5,k=Math.min((aw-32)/PI.width,(ah-(pol?86:32))/PI.height),iw=PI.width*k,ih=PI.height*k;c.filter=v5?'none':'grayscale(1) contrast(1.4) brightness(1.08)';c.globalCompositeOperation='multiply';c.drawImage(PI,ax+(aw-iw)/2,ay+(ah-(pol?54:0)-ih)/2,iw,ih);c.filter='none';c.globalCompositeOperation='source-over';if(pol)one(W.w,ax+aw/2,ay+ah-30,`italic 400 30px ${DF.pf}`,'#55504A','center');c.restore();}
   else if(PI){const arch=(i)=>{const r=aw/2-i;c.beginPath();c.moveTo(ax+i,ay+ah-i);c.lineTo(ax+i,ay+aw/2);c.arc(ax+aw/2,ay+aw/2,r,Math.PI,0);c.lineTo(ax+aw-i,ay+ah-i);c.closePath();};
@@ -508,11 +508,13 @@ function loadAppFonts(af){
   return Promise.all(p).then(()=>document.fonts&&document.fonts.ready).catch(()=>{});
 }
 let OPEN=null;
+/* V-card background strip: the old blue/violet/emerald artworks, the plain gradient washes and every dark one are left out (other engines still have them) */
+const vcBg=t=>!/^(classic|emerald|violet|ocean|sand|night)$|^[pkn]-/.test(t.id);
 function open(word,meta){
   if(OPEN)return;
   const prev=document.activeElement;
   const st={
-    theme:THEMES.find(t=>t.id===store.get('v3bg','own'))||null,
+    theme:THEMES.find(t=>t.id===store.get('v3bg','own')&&vcBg(t))||null,
     fmt:(FMT.find(f=>f[0]===store.get('fmt','png'))||FMT[0])[0],
     res:+store.get('res',1080)||1080,
     rt:RATIOS.find(r=>r.id===store.get('ratio','1:1'))||RATIOS[0],
@@ -560,7 +562,7 @@ function open(word,meta){
   function syncNames(){fname.textContent=fileName()+' · '+dims()[0]+' × '+dims()[1]+' px';}
 
   /* controls */
-  const BGS=[null,...THEMES.filter(t=>!['ocean','sand','night'].includes(t.id))];
+  const BGS=[null,...THEMES.filter(vcBg)];
   const OWN='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#f5efe1"/></svg>');
   const thWrap=el('div',{class:'vc-themes',role:'group','aria-label':'Card background'});
   st.ver=store.get('v3ver','3')==='5'?5:3;
