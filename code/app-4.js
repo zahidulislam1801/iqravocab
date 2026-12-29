@@ -1529,7 +1529,7 @@ function exDistract(stem,ans,n,trap){
 window.iqForm=(function(){
 var IRR={},PL={criterion:'criteria',phenomenon:'phenomena',analysis:'analyses',thesis:'theses',crisis:'crises',hypothesis:'hypotheses',simulacrum:'simulacra',stimulus:'stimuli',minutia:'minutiae',soliloquy:'soliloquies'};
 'run ran run,begin began begun,sing sang sung,ring rang rung,drink drank drunk,swim swam swum,give gave given,take took taken,forsake forsook forsaken,write wrote written,drive drove driven,ride rode ridden,rise rose risen,speak spoke spoken,break broke broken,choose chose chosen,freeze froze frozen,steal stole stolen,wear wore worn,tear tore torn,bear bore borne,swear swore sworn,know knew known,grow grew grown,throw threw thrown,blow blew blown,fly flew flown,draw drew drawn,see saw seen,go went gone,eat ate eaten,fall fell fallen,hide hid hidden,bite bit bitten,get got got,forget forgot forgotten,keep kept kept,sleep slept slept,weep wept wept,creep crept crept,sweep swept swept,leave left left,feel felt felt,deal dealt dealt,mean meant meant,lose lost lost,hold held held,find found found,bind bound bound,grind ground ground,wind wound wound,stand stood stood,understand understood understood,withstand withstood withstood,bring brought brought,buy bought bought,think thought thought,seek sought sought,fight fought fought,catch caught caught,teach taught taught,sell sold sold,tell told told,say said said,pay paid paid,lay laid laid,make made made,build built built,send sent sent,spend spent spent,bend bent bent,lend lent lent,lead led led,feed fed fed,flee fled fled,bleed bled bled,breed bred bred,meet met met,sit sat sat,win won won,dig dug dug,cling clung clung,fling flung flung,sting stung stung,swing swung swung,strike struck struck,stick stuck stuck,hang hung hung,shine shone shone,cut cut cut,put put put,set set set,shut shut shut,hit hit hit,let let let,cast cast cast,cost cost cost,hurt hurt hurt,spread spread spread,shed shed shed,split split split,forgo forwent forgone,forego forewent foregone,gainsay gainsaid gainsaid,hew hewed hewn,strew strewed strewn,browbeat browbeat browbeaten,undertake undertook undertaken,overthrow overthrew overthrown'.split(',').forEach(function(r){var a=r.split(' ');IRR[a[0]]=[a[1],a[2]];});
-var STRESS=/^(abet|abhor|acquit|admit|allot|annul|aver|befit|begin|commit|compel|concur|confer|control|defer|demur|deter|emit|equip|excel|expel|impel|incur|infer|inter|occur|omit|outwit|patrol|permit|prefer|propel|rebel|rebut|recur|refer|regret|remit|repel|submit|transfer|transmit|upset)$/;
+var STRESS=/^(embed|abet|abhor|acquit|admit|allot|annul|aver|befit|begin|commit|compel|concur|confer|control|defer|demur|deter|emit|equip|excel|expel|impel|incur|infer|inter|occur|omit|outwit|patrol|permit|prefer|propel|rebel|rebut|recur|refer|regret|remit|repel|submit|transfer|transmit|upset)$/;
 function dbl(b){return STRESS.test(b)||/^([^aeiou]*|[^aeiou]*qu)[aeiou][bdgklmnprtz]$/.test(b);}
 function add(b,s){
  if(/\s/.test(b))return b;
@@ -1546,11 +1546,20 @@ function add(b,s){
  if(/ic$/.test(b))return b+'k'+s;
  return dbl(b)?b+b.slice(-1)+s:b+s;
 }
-return function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w),w=lo(o.w);
+function fits(x,w){var h=(x&&x.s||[]).filter(function(g){return g[0]==='h'})[0];if(!h)return false;var f=String(h[1]||'').toLowerCase(),head=String(w.w||'').toLowerCase();return f===head||['ing','ed','en','s','ly'].some(function(s){return add(head,s)===f||((s==='ing'||s==='ed')&&(f===head+s||f===head+head.slice(-1)+s));});}
+/* a headword that is already inflected (reprimanded, enduring) is never inflected a second time */
+function done(w,s){var v=s==='ed'||s==='en'||s==='ing';
+ if(/^(embed|shred|bring|sting|cling|fling|spring|string|swing|sling|wring)$/.test(w))return false;
+ return /^(ed|en|ing|s|ly)$/.test(s)&&(/[^e]ed$/.test(w)&&w.length>=5||/ing$/.test(w)&&w.length>=6&&s!=='ly'||v&&/([^siua]s|less|ness|ous|ive|ful|ress)$/.test(w)&&!/(press|dress)$/.test(w));}
+var form=function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w),w=lo(o.w);
 if(!f||o.i===ans.i)return f||w;
 if(o.t&&ans.t&&o.t!==ans.t)return w;
 if(f===head)return w;
-var S=['ing','ed','en','s','ly'];for(var i=0;i<S.length;i++){var s=S[i];if(add(head,s)===f||((s==='ing'||s==='ed')&&(f===head+s||f===head+head.slice(-1)+s)))return add(w,s);}return w;};})();
+var S=['ing','ed','en','s','ly'];for(var i=0;i<S.length;i++){var s=S[i];if(add(head,s)===f||((s==='ing'||s==='ed')&&(f===head+s||f===head+head.slice(-1)+s)))return done(w,s)?w:add(w,s);}return w;};
+form.fits=fits;
+/* a sentence whose word can be rebuilt for every option is preferred, so the right answer does not stand out */
+form.use=function(x,w){return fits(x,w)||!(w.x||[]).some(function(y){return y.n>0&&!y.l&&y.s.filter(function(g){return g[0]==='h'}).length===1&&fits(y,w);});};
+return form;})();
 function exQ(w,type,pc){
   const lim=type==='gap'?pc.g:pc.w;
   const q={wid:w.i,type,limit:lim,hintAt:hintAtOf(lim),sel:null,spent:0,hint:false,timedOut:false};
@@ -1565,7 +1574,7 @@ function exQ(w,type,pc){
     q2.ans=w.i;q2.opts=shuffle([w].concat(ds)).map(x=>x.i);return q2;
   }
   if(type==='gap'){
-    const cand=w.x.map((x,i)=>[x,i]).filter(([x])=>x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1);
+    const cand=w.x.map((x,i)=>[x,i]).filter(([x])=>x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1&&iqForm.use(x,w));
     q.ex=cand[Math.floor(Math.random()*cand.length)][1];
     q.ans=w.i;q.opts=shuffle([w].concat(distractors(w,4,true))).map(x=>x.i);
   }else if(type==='mean'){
@@ -2483,7 +2492,7 @@ function buildQ(wid,kind){
   const w=W[wid];
   const type=kind==='closest'?'closest':kind==='review'?(Math.random()<.5?'closest':'gap'):'gap';
   if(type==='closest') return {wid,type,opts:shuffle([w].concat(distractors(w,4,true))).map(x=>x.i)};
-  const cand=w.x.map((x,i)=>[x,i]).filter(([x])=>x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1);
+  const cand=w.x.map((x,i)=>[x,i]).filter(([x])=>x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1&&iqForm.use(x,w));
   const rot=P.rot[wid]||0;P.rot[wid]=rot+1;
   const q={wid,type:cand.length?'gap':'def',ex:cand.length?cand[rot%cand.length][1]:-1};
   q.opts=shuffle([w].concat(distractors(w,4,false))).map(x=>x.i);
@@ -3854,7 +3863,7 @@ function mDeal(){const id=FID()+'|'+(MR().round|0);if(MPC[id])return MPC[id];
   add=o=>(pool[o.t]||(pool[o.t]=[])).push(o);
  /* every distinct question of this folder only: one item per word and question form (and per sentence / synonym / antonym) */
  mGroups().flat().forEach(i=>{const w=Wd[i];if(!w)return;
-  (w.x||[]).forEach((x,e)=>{if(x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1){add({w:i,t:'gap',e});add({w:i,t:'sm',e});const S1=rn(i,'s'),A1=rn(i,'a');if(S1.length&&iqPairOk(w,Wd[S1[e%S1.length]],x))add({w:i,t:'rep',e,a:S1[e%S1.length]});if(A1.length&&iqPairOk(w,Wd[A1[e%A1.length]],x))add({w:i,t:'opp',e,a:A1[e%A1.length]})}});
+  (w.x||[]).forEach((x,e)=>{if(x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1){if(iqForm.use(x,w))add({w:i,t:'gap',e});add({w:i,t:'sm',e});const S1=rn(i,'s'),A1=rn(i,'a');if(S1.length&&iqPairOk(w,Wd[S1[e%S1.length]],x))add({w:i,t:'rep',e,a:S1[e%S1.length]});if(A1.length&&iqPairOk(w,Wd[A1[e%A1.length]],x))add({w:i,t:'opp',e,a:A1[e%A1.length]})}});
   if(w.d){add({w:i,t:'mean'});add({w:i,t:'dw'})}
   if(w.b){add({w:i,t:'bw'});add({w:i,t:'wb'})}
   
@@ -4039,7 +4048,7 @@ function sDeal(k){const id=FID()+'|'+k+'|'+(SR(k).round|0);if(SPC[id])return SPC
   rn=(i,t)=>[...new Set(((Rd[i]||{})[t]||[]).filter(x=>typeof x==='number'&&x!==i&&Wd[x]))],
   add=o=>(pool[o.t]||(pool[o.t]=[])).push(o);
  (mGroups()[k]||[]).forEach(i=>{const w=Wd[i];if(!w)return;
-  (w.x||[]).forEach((x,e)=>{if(x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1){add({w:i,t:'gap',e});add({w:i,t:'sm',e});const S1=rn(i,'s'),A1=rn(i,'a');if(S1.length&&iqPairOk(w,Wd[S1[e%S1.length]],x))add({w:i,t:'rep',e,a:S1[e%S1.length]});if(A1.length&&iqPairOk(w,Wd[A1[e%A1.length]],x))add({w:i,t:'opp',e,a:A1[e%A1.length]})}});
+  (w.x||[]).forEach((x,e)=>{if(x.n>0&&!x.l&&x.s.filter(g=>g[0]==='h').length===1){if(iqForm.use(x,w))add({w:i,t:'gap',e});add({w:i,t:'sm',e});const S1=rn(i,'s'),A1=rn(i,'a');if(S1.length&&iqPairOk(w,Wd[S1[e%S1.length]],x))add({w:i,t:'rep',e,a:S1[e%S1.length]});if(A1.length&&iqPairOk(w,Wd[A1[e%A1.length]],x))add({w:i,t:'opp',e,a:A1[e%A1.length]})}});
   if(w.d){add({w:i,t:'mean'});add({w:i,t:'dw'})}
   if(w.b){add({w:i,t:'bw'});add({w:i,t:'wb'})}
   
@@ -4063,7 +4072,7 @@ function mPickMulti(ss){const pk=ss.map(k=>sPick(k,'')),bad=pk.find(x=>x.err);if
  return{k:pk[0].k,sets:ss.slice(),picks:pk.map(x=>({set:x.set,k:x.k})),ids:[].concat(...pk.map(x=>x.ids)),name:pk.map(x=>x.name).join(' + '),code:pk.map(x=>x.code).join(' + ')}}
 /* each word of the chosen set(s) gets at least one question */
 function sCover(ids,sets){const Wd=(isB()?bqData():{W}).W,out=ids.slice();
- const gapOf=i=>{const x=Wd[i]&&Wd[i].x||[];const c=x.map((v,e)=>[v,e]).filter(([v])=>v.n>0&&!v.l&&v.s.filter(g=>g[0]==='h').length===1);return c.length?c[Math.floor(Math.random()*c.length)][1]:null};
+ const gapOf=i=>{const x=Wd[i]&&Wd[i].x||[];const c=x.map((v,e)=>[v,e]).filter(([v])=>v.n>0&&!v.l&&v.s.filter(g=>g[0]==='h').length===1&&iqForm.use(v,Wd[i]));return c.length?c[Math.floor(Math.random()*c.length)][1]:null};
  const words=sets.flatMap(k=>mGroups()[k]||[]).filter(i=>Wd[i]),cnt={};out.forEach(o=>cnt[o.w]=(cnt[o.w]||0)+1);
  words.forEach(i=>{if(cnt[i])return;const e=gapOf(i),w=Wd[i],q=e!=null?{w:i,t:'gap',e}:w.d?{w:i,t:'mean'}:w.b?{w:i,t:'wb'}:null;if(!q)return;
   let at=-1;for(let j=0;j<out.length;j++)if(cnt[out[j].w]>1){at=j;if(/^(bw|wb|dw)$/.test(out[j].t))break;}

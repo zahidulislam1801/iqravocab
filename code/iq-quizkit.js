@@ -1105,7 +1105,7 @@ function sents(t){return String(t||'').match(/[^.!?]+[.!?]+["\u201D']?/g)||(t?[S
 function okF(f){return !!(f&&f.words&&f.words.length>0&&!f.groups&&!f.uq&&!f.live);}
 function nz(s){return String(s||'').toLowerCase().replace(/[^a-z]/g,'');}
 function gapOf(w){
-  var x=(w.x||[])[0];
+  var all=w.x||[],x=(window.iqForm&&all.filter(function(e){return e&&e.s&&iqForm.fits(e,w);})[0])||all[0];
   if(x&&x.s){var hit='',t=x.s.map(function(p){if(p[0]==='h'){hit=p[1];return '_____';}return p[1];}).join('');if(hit&&t.split('_____').length===2)return{t:t,a:hit};}
   var xs=w.xs||[],re=new RegExp('\\b'+String(w.w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');
   for(var i=0;i<xs.length;i++){var m=re.exec(xs[i]);if(m)return{t:xs[i].slice(0,m.index)+'_____'+xs[i].slice(m.index+m[0].length),a:m[0]};}
@@ -1116,7 +1116,7 @@ function mq(text,right,wrong,ex,hint){var o=shuf([right].concat(wrong));return{i
 function hintOpt(q){var t=String((q.opts||[])[(q.ans||[])[0]]||'').trim();return t?'The correct option starts with \u201C'+t.charAt(0)+'\u201D.':'';}
 function qOf(w,kind,pool){
   var ex=w.w+(w.p?' ['+w.p+']':'')+(w.d?' \u2014 '+w.d:'')+(w.b?' / '+w.b:''),id=function(s){return String(s||'').trim();},c=function(s){return cut(s,110);},wr;
-  if(kind==='gap'){var g=gapOf(w);if(!g)return null;wr=dist(pool,w,'w',3,function(s){return String(s||'').trim().toLowerCase();});return wr.length<3?null:mq('Fill in the blank: '+g.t,g.a.toLowerCase(),wr.map(function(v){return window.iqForm?iqForm({s:[['h',g.a]]},{i:1,w:String(w.w).toLowerCase()},{i:2,w:String(v).toLowerCase()}):v;}),ex,'Starts with \u201C'+g.a.charAt(0)+'\u201D \u00B7 '+g.a.length+' letters'+(w.p?' \u00B7 '+w.p:''));}
+  if(kind==='gap'){var g=gapOf(w);if(!g)return null;wr=dist(pool,w,'w',3,function(s){return String(s||'').trim().toLowerCase();});return wr.length<3?null:mq('Fill in the blank: '+g.t,g.a.toLowerCase(),wr.map(function(v){var o=pool.filter(function(z){return String(z.w||'').trim().toLowerCase()===v;})[0]||{};return window.iqForm?iqForm({s:[['h',g.a]]},{i:1,t:w.t,w:String(w.w).toLowerCase()},{i:2,t:o.t,w:v}):v;}),ex,'Starts with \u201C'+g.a.charAt(0)+'\u201D \u00B7 '+g.a.length+' letters'+(w.p?' \u00B7 '+w.p:''));}
   if(kind==='en'){if(!id(w.d))return null;wr=dist(pool,w,'d',3,function(s){return c(id(s));});return wr.length<3?null:mq('What does \u201C'+w.w+'\u201D mean?',c(id(w.d)),wr,ex,id(w.b)?'In Bangla: '+id(w.b):(w.p?'Part of speech: '+w.p:''));}
   if(kind==='bn'){if(!id(w.b))return null;wr=dist(pool,w,'b',3,function(s){return c(id(s));});return wr.length<3?null:mq('\u201C'+w.w+'\u201D \u09B6\u09AC\u09CD\u09A6\u09C7\u09B0 \u0985\u09B0\u09CD\u09A5 \u0995\u09C0?',c(id(w.b)),wr,ex,id(w.d)?'In English: '+c(id(w.d)):(w.p?'Part of speech: '+w.p:''));}
   return null;

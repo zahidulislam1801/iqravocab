@@ -3595,6 +3595,7 @@ function qSentenceFor(w,needH){
    var hasH=x.s.some(function(sg){return sg[0]==='h'&&nonEmpty(sg[1]);});
    if(!needH||hasH)c.push(i);}
  if(!c.length){for(var k=0;k<xs.length;k++){var y=xs[k];if(y&&y.s&&y.s.some(function(sg){return sg[0]==='h'&&nonEmpty(sg[1]);}))c.push(k);}}
+ if(needH&&window.iqForm){var good=c.filter(function(i){return iqForm.fits(xs[i],w);});if(good.length)c=good;}
  return c.length?c[Math.floor(Math.random()*c.length)]:-1;}
 function qDistractors(w,pool,n,field,strict){
  var val=function(x){return field==='w'?lc(x):field==='d'?x.d:x.b;};
