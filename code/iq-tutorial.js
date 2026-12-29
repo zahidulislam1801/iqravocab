@@ -245,7 +245,13 @@ function autoTour(){try{
  var last=+localStorage.getItem('iqt-auto')||0,off=+localStorage.getItem('iqt-x')||0;
  if(off>=2||Date.now()-last<6048e5)return;
  var p=load(),ch=[CH[0],CH[1],CH[CH.length-2]].filter(function(c){return (p[c[0]]||0)<c[3].length;})[0];if(!ch)return;
- localStorage.setItem('iqt-auto',String(Date.now()));auto=true;self_=true;start(ch,0);}catch(e){}}
+ localStorage.setItem('iqt-auto',String(Date.now()));offer(ch);}catch(e){}}
+function offer(ch){
+ var box=document.createElement('div'),t=document.createElement('span');t.textContent='Take a quick tour of the app?';
+ box.setAttribute('role','status');box.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;z-index:2147483000;display:flex;gap:8px;align-items:center;padding:12px 14px;border-radius:18px;background:#fffaf0;color:#2b2118;border:1px solid #e2cf9f;box-shadow:0 10px 30px rgba(0,0,0,.18);font:600 14px/1.35 system-ui';
+ t.style.flex='1';box.appendChild(t);
+ [['Start',function(){auto=true;self_=true;start(ch,0);}],['Skip',function(){}]].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.style.cssText='padding:8px 14px;border-radius:12px;border:1px solid #e2cf9f;background:#fff;color:inherit;font:inherit';b.onclick=function(){box.remove();x[1]();};box.appendChild(b);});
+ document.body.appendChild(box);setTimeout(function(){box.remove();},9000);}
 var tries_=0,iv=setInterval(function(){if(++tries_>30||ov){clearInterval(iv);return;}autoTour();},4000);
 window.IQTOUR={open:list,auto:autoTour};
 })();

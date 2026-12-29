@@ -1457,7 +1457,7 @@ ICON.bulb='<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 11.7c.6.5 1 1.3 1 2.1V17h6v
 ICON.hint='<path d="M9.2 16.5c0-1.2-.6-2-1.4-3a5.9 5.9 0 1 1 8.4 0c-.8 1-1.4 1.8-1.4 3zM9.6 19.2h4.8M10.6 21.8h2.8M10.4 9.4l1.6 2.3 1.6-2.3M12 11.7v4.8M12 .7v1.2M4.3 4.3l.9.9M19.7 4.3l-.9.9M2 10h1.2M20.8 10H22"/>';
 ICON.clock='<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>';
 const EXK='shobdo.examcfg',EXH='shobdo.exams';
-const EXT={gap:'Fill in the blank',mean:'Closest meaning',syn:'Closest word',ant:'Antonym'};
+const EXT={gap:'Fill in the blank',mean:'Closest meaning',syn:'Closest word',ant:'Antonym',dw:'Meaning to word',bw:'Bangla to word',wb:'Word to Bangla',db:'Definition to Bangla',bd:'Bangla to meaning',sm:'Meaning in context',rep:'Replace the word',opp:'Opposite in context',spell:'Spelling'};
 /* extra question forms used by the Master exam: stem field (s) -> option field (o); w = word, d = English meaning, b = Bengali meaning, m = sentence with the word marked */
 const MQT={dw:{s:'d',o:'w',p:'Which word matches this meaning?'},bw:{s:'b',o:'w',p:'Which word has this Bengali meaning?'},wb:{s:'w',o:'b',p:'Which Bengali meaning matches this word?'},db:{s:'d',o:'b',p:'Which Bengali meaning matches this definition?'},bd:{s:'b',o:'d',p:'Which meaning matches this Bengali?'},sm:{s:'m',o:'d',p:'What does the highlighted word mean in this sentence?'},rep:{s:'m',o:'w',p:'Which word can best replace the highlighted word in this sentence?'},opp:{s:'m',o:'w',p:'Which word is opposite in meaning to the highlighted word?'}};
 Object.assign(EXT,{dw:'Word from meaning',bw:'Word from Bengali',wb:'Bengali meaning',db:'Meaning in Bengali',bd:'Bengali to meaning',sm:'Meaning in context',rep:'Replace the word',opp:'Opposite in context'});
@@ -1526,6 +1526,10 @@ function exDistract(stem,ans,n,trap){
   };
   return out.concat(shuffle(W.filter(ok)).slice(0,n-out.length));
 }
+window.iqForm=function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w),w=lo(o.w);
+if(!f||o.i===ans.i)return f||w;
+function add(b,s){if(/\s/.test(b))return b;var v=/^[aeiou]/.test(s);if(s==='s')return /(s|x|z|ch|sh)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s';if(v&&/[^e]e$/.test(b))return b.slice(0,-1)+s;if(s==='ed'&&/e$/.test(b))return b+'d';if(s==='ed'&&/[^aeiou]y$/.test(b))return b.slice(0,-1)+'ied';return b+s;}
+var S=['ing','ed','s','ly'];for(var i=0;i<S.length;i++){if(f!==head&&add(head,S[i])===f)return add(w,S[i]);}return w;};
 function exQ(w,type,pc){
   const lim=type==='gap'?pc.g:pc.w;
   const q={wid:w.i,type,limit:lim,hintAt:hintAtOf(lim),sel:null,spent:0,hint:false,timedOut:false};
@@ -1551,16 +1555,33 @@ function exQ(w,type,pc){
   }
   return q;
 }
+function exMisspell(word){
+  const w=String(word).toLowerCase(),set=new Set(),V={a:'e',e:'a',i:'e',o:'a',u:'o'};
+  for(let i=1;i<w.length;i++){const c=w[i],head=w.slice(0,i),tail=w.slice(i+1);
+    if(V[c])set.add(head+V[c]+tail);
+    else{set.add(head+c+c+tail);if(w[i-1]===c)set.add(head+tail);}
+    if(i<w.length-1&&c!==w[i+1])set.add(head+w[i+1]+c+w.slice(i+2));}
+  set.delete(w);return shuffle([...set]).slice(0,4);
+}
+function exAddSpell(out,pc){
+  if(out.length<10)return out;
+  const n=Math.min(2,Math.max(1,Math.round(out.length/40)));
+  shuffle(out.map((q,i)=>i).filter(i=>/^[a-z]{5,}$/i.test(W[out[i].wid].w))).slice(0,n).forEach(i=>{
+    const w=W[out[i].wid],right=String(w.w).toLowerCase(),sp=shuffle([right].concat(exMisspell(right)));
+    out[i]={wid:w.i,type:'spell',limit:pc.w,hintAt:1e9,sel:null,spent:0,hint:false,timedOut:false,sp,ans:sp.indexOf(right),opts:sp.map((s,k)=>k)};});
+  return out;
+}
 function exBuild(words,cfg){
+  const T=cfg.types,types=T.gap&&T.mean&&T.syn&&T.ant?Object.assign({},T,{dw:1,bw:1,wb:1,sm:1,rep:1,opp:1}):T;
   const pc=PACE[cfg.pace],cnt={gap:0,mean:0,syn:0,ant:0,dw:0,bw:0,wb:0,sm:0,rep:0,opp:0,db:0,bd:0},out=[],used={};
   for(const w of words){
-    let av=exAvail(w,cfg.types);if(!av.length)continue;
+    let av=exAvail(w,types);if(!av.length)continue;
     const fresh=av.filter(k=>!(used[w.i]||{})[k]);if(fresh.length)av=fresh;
     const m=Math.min(...av.map(k=>cnt[k]));
     const type=shuffle(av.filter(k=>cnt[k]===m))[0];
     cnt[type]++;(used[w.i]=used[w.i]||{})[type]=1;out.push(exQ(w,type,pc));
   }
-  return out;
+  return exAddSpell(out,pc);
 }
 /* ---------- V Flow exam style: only HOW the same quiz / mastery exam is shown (the classic screen or V Flow). Questions, timers, hints, scoring, results, reports and certificates are always the app's own. ---------- */
 const EXSK='iqra.exstyle';
@@ -1702,7 +1723,7 @@ function examScreen(){
     const o=W[id],on=q.sel===id;
     const b=h('button',{class:'copt'+(on?' sel':''),'aria-pressed':String(on),onclick:()=>exPick(id)},
       h('span',{class:'k'},'ABCDE'[k]),
-      MQT[q.type]?mqOpt(q,o):q.type==='mean'?h('span',{class:'t'},o.d):h('span',{class:'t'},h('b',{class:'cw'},lc(o)),(q.type==='syn'&&P.prefs.meanings)?h('span',{class:'om'},o.d):null,(q.type==='syn'&&P.prefs.bn&&o.b)?h('span',{class:'ob'},o.b):null));
+      MQT[q.type]?mqOpt(q,o):q.type==='mean'?h('span',{class:'t'},o.d):h('span',{class:'t'},h('b',{class:'cw'},q.type==='gap'?iqForm(w.x[q.ex],w,o):lc(o)),(q.type==='syn'&&P.prefs.meanings)?h('span',{class:'om'},o.d):null,(q.type==='syn'&&P.prefs.bn&&o.b)?h('span',{class:'ob'},o.b):null));
     R.opts.push([id,b]);return b;
   });
   R.num=h('b',null,EX.master?IQC.clock((EX.master.end-Date.now())/1000):EX.tend?IQC.clock((EX.tend-Date.now())/1000):String(q.limit));
@@ -1731,17 +1752,18 @@ function exReviewItem(q,i){
   const st=q.sel==null?(q.unreached?'Not reached':q.timedOut?'Time up':'Skipped'):ok?'Correct':'Wrong';
   const cls=ok?'ok':q.sel==null?'skip':'no';
   const lab={gap:'',mean:'Closest meaning to',syn:'Closest word to',ant:'Opposite of'}[q.type];
-  const A=W[q.type==='gap'||q.type==='mean'?q.wid:q.ans];
+  const A=W[q.type==='gap'||q.type==='mean'||q.sp?q.wid:q.ans];
   const stem=MQT[q.type]?mqStem(q,w,true):q.type==='gap'?h('p',{class:'exsent sm'},segNodes(w.x[q.ex].s,'reveal')):
     h('div',null,lab?h('span',{class:'eyebrow'},lab):null,h('div',{class:'row',style:'gap:8px'},h('b',{class:'exword sm'},lc(w)),(w.p?h('span',{class:'pron'},`/ ${w.p} /`):null)));
+  const T=id=>q.sp?q.sp[id]:q.type==='gap'?iqForm(w.x[q.ex],w,W[id]):exTxt(q,id);
   return h('article',{class:'card exrev '+cls},
     h('div',{class:'row',style:'justify-content:space-between'},
       h('div',{class:'row',style:'gap:8px'},h('span',{class:'pill'},`Q${i+1}`),h('span',{class:'pill'},EXT[q.type]),q.hint?h('span',{class:'pill amber'},icon('bulb'),'Hint used'):null),
       h('span',{class:'pill '+(ok?'good':q.sel==null?'amber':'bad')},icon(ok?'check':'x'),st)),
     stem,
     h('div',{class:'exans'},
-      h('span',{class:'eyebrow'},'You'),h('span',null,q.sel==null?'\u2014':exTxt(q,q.sel)),
-      ok?null:h('span',{class:'eyebrow'},'Answer'),ok?null:h('b',null,exTxt(q,q.ans))),
+      h('span',{class:'eyebrow'},'You'),h('span',null,q.sel==null?'\u2014':T(q.sel)),
+      ok?null:h('span',{class:'eyebrow'},'Answer'),ok?null:h('b',null,T(q.ans))),
     h('div',{class:'exnote'},h('b',null,lc(A)),` \u2014 ${A.d}`,h('span',{class:'bn'},A.b)));
 }
 const fmtT=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');};
@@ -1756,7 +1778,8 @@ function examResScreen(){
     const r=L.filter(q=>q.sel===q.ans).length;
     return h('div',{class:'extype'},h('span',null,EXT[k]),h('div',{class:'meter'},h('i',{style:`width:${Math.round(r/L.length*100)}%`})),h('b',null,`${r}/${L.length}`));
   });
-  const list=EX.qs.map((q,i)=>[q,i]).filter(([q])=>!EX.onlyWrong||q.sel!==q.ans);
+  const rf=EX.rf||'all',rk=q=>q.sel==null?1:q.sel!==q.ans?0:2,RF={wrong:['Wrong',q=>rk(q)===0],blank:['Unanswered',q=>rk(q)===1],all:['All',()=>true],done:['Answered only',q=>rk(q)!==1]};
+  const list=EX.qs.map((q,i)=>[q,i]).filter(([q])=>RF[rf][1](q)).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]);
   return h('main',{class:'wrap'},
     IQC.masterBanner(),
     h('section',{class:'card exres'},
@@ -1778,7 +1801,7 @@ function examResScreen(){
             h('button',{class:'btn ghost',onclick:()=>go('folder')},'Back to folder')),
           IQC.resRow()))),
     h('div',{class:'sec-title'},h('h2',null,'Review'),
-      h('button',{class:'qzmini',onclick:()=>{EX.onlyWrong=!EX.onlyWrong;render();}},EX.onlyWrong?'Show all questions':`Only mistakes (${missed.length})`)),
+      h('div',{class:'row',style:'flex-wrap:wrap;gap:6px'},Object.keys(RF).map(k=>h('button',{class:'qzmini','aria-pressed':String(rf===k),style:rf===k?'outline:2px solid currentColor':'',onclick:()=>{EX.rf=k;render();}},`${RF[k][0]} (${EX.qs.filter(RF[k][1]).length})`)))),
     h('div',{class:'stack'},list.length?list.map(([q,i])=>exReviewItem(q,i)):h('p',{style:'color:var(--ink-2)'},'No mistakes. Every answer was right.')));
 }
 function quizPanel(){

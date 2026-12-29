@@ -551,6 +551,7 @@ function selectedRange(){
 function XB(){try{var a=A();return a&&a.exam?a.exam:null;}catch(e){return null;}}
 var EXMAP={
  gap:{t:'gap',f:'w',l:'Fill in the blank'},
+ spell:{t:'dw',f:'w',l:'Choose the correct spelling'},
  mean:{t:'wd',f:'d',l:'Choose the English meaning'},
  syn:{t:'wd',f:'w',l:'Choose the closest word in meaning'},
  ant:{t:'wd',f:'w',l:'Choose the word most nearly opposite'},
@@ -738,7 +739,7 @@ function examRender(i,animate){
  (q.opts||[]).forEach(function(id,k){
    var o=Q.byId[id],on=q.sel===id;
    var bt=h('button',{type:'button',class:'vfl-opt '+fcls+(on?' sel':''),'data-wid':String(id),'aria-pressed':String(on),onclick:function(e){qmRipple(bt,e);examPick(id);}},
-     h('span',{class:'k'},String.fromCharCode(65+k)),h('span',{class:'t'},o?exOptText(m.f,o):''));
+     h('span',{class:'k'},String.fromCharCode(65+k)),h('span',{class:'t'},q.sp?q.sp[id]:o?(m.t==='gap'&&window.iqForm?iqForm(w.x[vq.ex],w,o):exOptText(m.f,o)):''));
    btns.push([id,bt]);opts.append(bt);});
  var nxt=h('button',{type:'button',class:'ex-btn',onclick:function(){examNext();}},exNextLabel(q,last));
  var foot=h('div',{class:'ex-foot'},h('button',{type:'button',class:'ex-btn',onclick:function(){examLeave();}},'End quiz'),nxt);
@@ -3947,7 +3948,7 @@ function qRenderQuestion(i,animate){
  var opts=h('div',{class:'vfl-opts',role:'group','aria-label':'Answer choices'});
  var fcls={w:'ow',d:'oe',b:'ob'}[QTYPES[q.type].field];
  q.opts.forEach(function(wid,k){
-   var b=h('button',{type:'button',class:'vfl-opt '+fcls,'data-wid':String(wid),onclick:function(e){qmRipple(b,e);qAnswer(wid,b);}},h('span',{class:'k'},String.fromCharCode(65+k)),h('span',{class:'t'},optLabel(q,wid),optMeans(q,wid)));
+   var b=h('button',{type:'button',class:'vfl-opt '+fcls,'data-wid':String(wid),onclick:function(e){qmRipple(b,e);qAnswer(wid,b);}},h('span',{class:'k'},String.fromCharCode(65+k)),h('span',{class:'t'},(q.type==='gap'&&window.iqForm?iqForm(ST.q.byId[q.wid].x[q.ex],ST.q.byId[q.wid],ST.q.byId[wid]):optLabel(q,wid)),optMeans(q,wid)));
    opts.append(h('div',{class:'vfl-orow'},b,optInfoBtn(wid)));});
  var inner=h('div',{class:'vfl-qin'},head,h('div',{class:'qbody'},card,opts));
  root.append(inner);
