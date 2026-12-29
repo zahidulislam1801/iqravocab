@@ -35,6 +35,7 @@ jobs:
           Copy-Item index.html, manifest.webmanifest, logo.svg, privacy.html, terms.html desktop\
           Copy-Item icon-512.png desktop\icon.png
           Copy-Item data desktop\data -Recurse
+          Copy-Item code desktop\code -Recurse
 
       - name: Put the small pictures inside the installer
         continue-on-error: true

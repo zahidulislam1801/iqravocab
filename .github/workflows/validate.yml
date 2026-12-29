@@ -12,6 +12,7 @@ on:
     paths:
       - 'index.html'
       - 'data/**'
+      - 'code/**'
       - 'sw.js'
       - 'manifest.webmanifest'
       - 'firebase-messaging-sw.js'
@@ -71,6 +72,16 @@ jobs:
           for name in re.findall(r'<script src="(data/pack\d\.js)(?:\?v=\w+)?">', html):
               if need(name):
                   if os.path.getsize(name) > 25*1048576: errors.append(name+" is over 25 MiB")
+                  if subprocess.run(["node","--check",name]).returncode: errors.append(name+" is broken")
+          import hashlib
+          pairs = re.findall(r'<script[^>]* src="(code/[\w-]+\.js)\?v=(\w+)" data-code>', html)
+          codes = [c for c, _ in pairs]
+          for c, v in pairs:
+              if os.path.isfile(c) and hashlib.sha1(open(c, "rb").read()).hexdigest()[:8] != v:
+                  errors.append(c + " does not match index.html (upload both, or run splitcode.py)")
+          if not codes: errors.append("index.html names no code/ files (splitcode.py not run?)")
+          for name in codes:
+              if need(name):
                   if subprocess.run(["node","--check",name]).returncode: errors.append(name+" is broken")
           if os.path.isfile("data/pack4.js"):   # late data pack: loaded by the page itself after start-up, so it has no <script src> tag
               if os.path.getsize("data/pack4.js") > 25*1048576: errors.append("data/pack4.js is over 25 MiB")
