@@ -405,7 +405,7 @@ function bKeyPage(E,has,avail){
   const head=t=>{items.push({k:'h',t,y});y+=fs*2.05;};
   const cells=(arr)=>{const hf=Math.ceil(arr.length/2);for(let i=0;i<hf;i++){const pair=[arr[i],arr[i+hf]].filter(Boolean).map(a=>({n:a.n,f:cellFlow(c,a.toks,fs,colW-nw)}));const rh=Math.max(...pair.map(p=>p.f.lines.length))*lh+2.6*z*s;items.push({k:'r',pair,y,rh});y+=rh;}y+=fs*.7;};
   const mlTxt=w=>st.ml==='bn'?w.b:st.ml==='both'?w.d+(w.b?'  \u00B7  '+w.b:''):w.d;
-  if(has('fill')&&E.fill.length){head('Fill in the Blanks');cells(E.fill.map(it=>({n:it.n+'.',toks:[{t:it.w.w,b:1}]})));}
+  if(has('fill')&&E.fill.length){head('Fill in the Blanks');cells(E.fill.map(it=>({n:it.n+'.',toks:[{t:(it.w.fill&&it.w.fill.form)||it.w.w,b:1}]})));}
   if(has('match')&&E.match.length){head('Matching');cells(E.match.flatMap(g=>g.rows.map(r=>({n:r.n+'.',toks:[{t:r.w.w,b:1},{t:'\u2014'}].concat(mlTxt(g.right[r.ans]).split(/\s+/).map(t=>({t})))}))));}
   if(has('close')&&E.close.length){head('Closest Meaning');cells(E.close.map(q=>({n:q.n+'.',toks:[{t:q.w.w,b:1},{t:'\u2192'},{t:LET(q.ans)+'.',b:1},{t:q.opts[q.ans]}]})));}
   return{items,H:y,fs,lh,colW,nw};}

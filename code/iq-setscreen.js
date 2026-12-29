@@ -208,6 +208,8 @@ async function waitHold(c,ms){
 /* sharp picture: fetch the larger tier; if it cannot be had, show the small one 25% smaller */
 function sharpen(im,it){
  var IM=window.IqraMedia,u=[];try{if(it.td)u=[].concat(IM.urls(it,'td'));}catch(e){}
+ /* version 2 pictures have no 400px copy (td is empty): use the 800px one */
+ try{if(it.m)u=u.concat(IM.urls(it,'m'));}catch(e){}
  function small(){var x=im.closest('.rxpic');if(x)x.classList.add('rxlo');else im._lo=1;}
  (function next(i){if(i>=u.length)return small();var t=new Image();
   t.onload=function(){im._rank=3;im.src=u[i];im.style.filter='';};t.onerror=function(){next(i+1);};t.src=u[i];})(0);}

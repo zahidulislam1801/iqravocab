@@ -1526,11 +1526,31 @@ function exDistract(stem,ans,n,trap){
   };
   return out.concat(shuffle(W.filter(ok)).slice(0,n-out.length));
 }
-window.iqForm=function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w),w=lo(o.w);
+window.iqForm=(function(){
+var IRR={},PL={criterion:'criteria',phenomenon:'phenomena',analysis:'analyses',thesis:'theses',crisis:'crises',hypothesis:'hypotheses',simulacrum:'simulacra',stimulus:'stimuli',minutia:'minutiae',soliloquy:'soliloquies'};
+'run ran run,begin began begun,sing sang sung,ring rang rung,drink drank drunk,swim swam swum,give gave given,take took taken,forsake forsook forsaken,write wrote written,drive drove driven,ride rode ridden,rise rose risen,speak spoke spoken,break broke broken,choose chose chosen,freeze froze frozen,steal stole stolen,wear wore worn,tear tore torn,bear bore borne,swear swore sworn,know knew known,grow grew grown,throw threw thrown,blow blew blown,fly flew flown,draw drew drawn,see saw seen,go went gone,eat ate eaten,fall fell fallen,hide hid hidden,bite bit bitten,get got got,forget forgot forgotten,keep kept kept,sleep slept slept,weep wept wept,creep crept crept,sweep swept swept,leave left left,feel felt felt,deal dealt dealt,mean meant meant,lose lost lost,hold held held,find found found,bind bound bound,grind ground ground,wind wound wound,stand stood stood,understand understood understood,withstand withstood withstood,bring brought brought,buy bought bought,think thought thought,seek sought sought,fight fought fought,catch caught caught,teach taught taught,sell sold sold,tell told told,say said said,pay paid paid,lay laid laid,make made made,build built built,send sent sent,spend spent spent,bend bent bent,lend lent lent,lead led led,feed fed fed,flee fled fled,bleed bled bled,breed bred bred,meet met met,sit sat sat,win won won,dig dug dug,cling clung clung,fling flung flung,sting stung stung,swing swung swung,strike struck struck,stick stuck stuck,hang hung hung,shine shone shone,cut cut cut,put put put,set set set,shut shut shut,hit hit hit,let let let,cast cast cast,cost cost cost,hurt hurt hurt,spread spread spread,shed shed shed,split split split,forgo forwent forgone,forego forewent foregone,gainsay gainsaid gainsaid,hew hewed hewn,strew strewed strewn,browbeat browbeat browbeaten,undertake undertook undertaken,overthrow overthrew overthrown'.split(',').forEach(function(r){var a=r.split(' ');IRR[a[0]]=[a[1],a[2]];});
+var STRESS=/^(abet|abhor|acquit|admit|allot|annul|aver|befit|begin|commit|compel|concur|confer|control|defer|demur|deter|emit|equip|excel|expel|impel|incur|infer|inter|occur|omit|outwit|patrol|permit|prefer|propel|rebel|rebut|recur|refer|regret|remit|repel|submit|transfer|transmit|upset)$/;
+function dbl(b){return STRESS.test(b)||/^([^aeiou]*|[^aeiou]*qu)[aeiou][bdgklmnprtz]$/.test(b);}
+function add(b,s){
+ if(/\s/.test(b))return b;
+ var ir=IRR[b];
+ if(ir&&s==='ed')return ir[0];
+ if(ir&&s==='en')return ir[1];
+ if(s==='en')s='ed';
+ if(s==='s')return PL[b]||(/(s|x|z|ch|sh)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s');
+ if(s==='ly')return /[^aeiou]y$/.test(b)?b.slice(0,-1)+'ily':/[^aeiou]le$/.test(b)?b.slice(0,-1)+'y':/ic$/.test(b)?b+'ally':b+'ly';
+ if(s==='ing'&&/ie$/.test(b))return b.slice(0,-2)+'ying';
+ if(s==='ed'&&/e$/.test(b))return b+'d';
+ if(s==='ed'&&/[^aeiou]y$/.test(b))return b.slice(0,-1)+'ied';
+ if(s==='ing'&&/[^eoy]e$/.test(b))return b.slice(0,-1)+s;
+ if(/ic$/.test(b))return b+'k'+s;
+ return dbl(b)?b+b.slice(-1)+s:b+s;
+}
+return function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w),w=lo(o.w);
 if(!f||o.i===ans.i)return f||w;
 if(o.t&&ans.t&&o.t!==ans.t)return w;
-function add(b,s){if(/\s/.test(b))return b;var v=/^[aeiou]/.test(s);if(s==='s')return /(s|x|z|ch|sh)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s';if(v&&/[^e]e$/.test(b))return b.slice(0,-1)+s;if(s==='ed'&&/e$/.test(b))return b+'d';if(s==='ed'&&/[^aeiou]y$/.test(b))return b.slice(0,-1)+'ied';return b+s;}
-var S=['ing','ed','s','ly'];for(var i=0;i<S.length;i++){if(f!==head&&add(head,S[i])===f)return add(w,S[i]);}return w;};
+if(f===head)return w;
+var S=['ing','ed','en','s','ly'];for(var i=0;i<S.length;i++){var s=S[i];if(add(head,s)===f||((s==='ing'||s==='ed')&&(f===head+s||f===head+head.slice(-1)+s)))return add(w,s);}return w;};})();
 function exQ(w,type,pc){
   const lim=type==='gap'?pc.g:pc.w;
   const q={wid:w.i,type,limit:lim,hintAt:hintAtOf(lim),sel:null,spent:0,hint:false,timedOut:false};
