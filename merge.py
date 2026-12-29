@@ -3,6 +3,8 @@
 import re,sys,os,json,glob
 root=sys.argv[1] if len(sys.argv)>1 else '.'; out=sys.argv[2] if len(sys.argv)>2 else 'index.full.html'
 s=open(os.path.join(root,'index.html'),encoding='utf-8',newline='').read(); data={}
+# code/*.js (see splitcode.py) goes back inline first
+s=re.sub(r'<script([^>]*?) src="code/([\w-]+)\.js\?v=\w+" data-code></script>',lambda m:'<script%s>%s</script>'%(m.group(1),open(os.path.join(root,'code',m.group(2)+'.js'),encoding='utf-8',newline='').read()),s)
 for f in glob.glob(os.path.join(root,'data','pack*.js')):
     for line in open(f,encoding='utf-8',newline='').read().split('\n'):
         m=re.match(r'\(function\(\)\{.*?s\.id=("[\w-]+");s\.textContent=(".*");document\.head',line)

@@ -3,11 +3,10 @@
    on the quiz site. Run: node build_quiz.js */
 var fs=require('fs');
 var s=fs.readFileSync('index.html','utf8');
-var a=s.indexOf('<script id="iq-quizkit">');
+var a=s.indexOf('<script id="iq-quizkit"');
 if(a<0){console.error('Quiz kit not found in index.html - build stopped.');process.exit(1);}
-a+='<script id="iq-quizkit">'.length;
-var b=s.indexOf('</script>',a);
-var js=s.slice(a,b);
+var e=s.indexOf('>',a),tag=s.slice(a,e+1),m=tag.match(/src="(code\/[\w-]+\.js)/);
+var js=m?fs.readFileSync(m[1],'utf8'):s.slice(e+1,s.indexOf('</script>',e));
 var font='',fi=s.indexOf('@font-face{font-family:"Noorehira"');
 if(fi<0)fi=s.indexOf("@font-face{font-family:'Noorehira'");
 if(fi>=0){var fe=s.indexOf('}',fi);font=s.slice(fi,fe+1);}

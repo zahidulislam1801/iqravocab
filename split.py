@@ -39,3 +39,4 @@ for a,b,r in sorted(edits,reverse=True): s=s[:a]+r+s[b:]
 if lazy: s=re.sub(r"P='data/pack4\.js(\?v=\w*)?'","P='data/pack4.js?v=%s'"%ver[4],s,1)
 open(os.path.join(out,'index.html'),'w',encoding='utf-8',newline='').write(s)
 for f in ['index.html']+['data/pack%d.js'%k for k in range(1,len(packs)+(2 if lazy else 1))]: print(f,round(os.path.getsize(os.path.join(out,f))/1048576,1),'MiB')
+import splitcode; splitcode.run(out)   # big scripts -> code/*.js

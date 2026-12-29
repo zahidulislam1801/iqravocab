@@ -1,39 +1,81 @@
 /* IQRA VOCAB service worker: fast, offline-capable.
    Place next to index.html.
    - The app page: the saved copy opens at once; a newer copy is fetched in the background for next time.
+     The new page is saved only after every file it needs is saved, so going offline half-way never breaks the app.
+   - Code and word data (code/, data/): saved copy first; each has a ?v= so a changed file is a new address.
    - Other own files (icons, pictures, manifest): saved copy first, refreshed in the background.
-   - Word data and fonts: saved copy first.
+   - Fonts: saved copy first.
    Bump VERSION only if you ever want to force-delete every saved file. */
-var VERSION='iq-v8';
-var DATA='iqdata';   /* word data: saved once per version */
+var VERSION='iq-v9';
+var DATA='iqdata';   /* code and word data: saved once per version */
 var CORE=['manifest.webmanifest','icon-192.png','data/owls.webp?v=1'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 var NET_WAIT=6000;   /* ms to wait for the network before falling back to the saved copy */
+var ASSET=/(?:data\/(?:pack\d\.js|d\/[\w-]+\.json)|code\/[\w-]+\.js)\?v=\w+/g;
+var LATE=/data\/(pack4\.js|d\/)/;   /* the app opens without these, so a failure here does not hold the page back */
+
+function uniq(a){return a.filter(function(u,i){return a.indexOf(u)===i;});}
+
+/* saves every file named by the page text; rejects if a file needed to open the app cannot be saved */
+function saveAssets(text){
+  var list=uniq(text.match(ASSET)||[]);
+  return caches.open(DATA).then(function(d){
+    function save(u){
+      var p=d.match(u).then(function(x){return x||d.add(u);});
+      return LATE.test(u)?p.catch(function(){}):p;
+    }
+    return Promise.all(list.map(save)).then(function(){
+      /* some data/d/ files are named only inside the packs */
+      return list.filter(function(u){return /pack\d/.test(u);}).reduce(function(chain,u){
+        return chain.then(function(){return d.match(u);}).then(function(r){return r?r.text():'';}).then(function(p){
+          var more=uniq(p.match(ASSET)||[]);list=uniq(list.concat(more));
+          return Promise.all(more.map(save));
+        });
+      },Promise.resolve());
+    }).then(function(){return {d:d,list:list};});
+  });
+}
+
+/* drop older versions of files, but only once the newer one is really saved */
+function prune(d,list){
+  return d.keys().then(function(keys){
+    return Promise.all(list.map(function(u){
+      var want=new URL(u,self.registration.scope);
+      return d.match(want.href).then(function(have){
+        if(!have)return;
+        return Promise.all(keys.filter(function(k){var x=new URL(k.url);return x.pathname===want.pathname&&x.search!==want.search;}).map(function(k){return d.delete(k);}));
+      });
+    }));
+  });
+}
+
+/* a fetched copy of the page: save its files first, then the page itself */
+function commitPage(res){
+  return res.text().then(function(t){
+    return caches.open(VERSION).then(function(c){
+      return c.match('index.html').then(function(h){return h?h.text():'';}).then(function(old){
+        if(old===t)return;                     /* same page as the saved one: nothing to do */
+        return saveAssets(t).then(function(got){
+          return c.put('index.html',new Response(t,{status:200,headers:res.headers})).then(function(){return prune(got.d,got.list);}).then(function(){return old!=='';});
+        });
+      });
+    });
+  });
+}
 
 /* The page is downloaded once (from './', which is never a redirect) and saved as index.html.
-   If a copy is already saved, nothing big is downloaded again. */
+   If a copy is already saved, nothing big is downloaded again. If the files cannot all be saved,
+   installing fails on purpose: the old worker and its saved copy stay, and the browser tries again later. */
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
     var page=c.match('index.html').then(function(h){
       if(h)return;
-      return fetch('./',{cache:'no-cache'}).then(function(n){if(n.ok&&!n.redirected)return c.put('index.html',n);});
-    }).catch(function(){});
-    /* the word-data files named in the saved page are saved too, so the very first visit can open offline */
-    var packs=page.then(function(){return c.match('index.html');}).then(function(h){return h?h.text():'';}).then(function(t){
-      var list=(t.match(/data\/(?:pack\d\.js|d\/[\w-]+\.json)\?v=\w+/g)||[]).filter(function(u,i,a){return a.indexOf(u)===i;});
-      return caches.open(DATA).then(function(d){
-        function save(u){return d.match(u).then(function(x){return x||d.add(u);}).catch(function(){});}
-        return Promise.all(list.map(save)).then(function(){
-          /* some data/d/ files are named only inside the packs */
-          return list.filter(function(u){return /pack\d/.test(u);}).reduce(function(chain,u){
-            return chain.then(function(){return d.match(u);}).then(function(r){return r?r.text():'';}).then(function(p){
-              return Promise.all((p.match(/data\/d\/[\w-]+\.json\?v=\w+/g)||[]).map(save));
-            }).catch(function(){});
-          },Promise.resolve());
-        });
+      return fetch('./',{cache:'no-cache'}).then(function(n){
+        if(!n.ok)throw new Error('page '+n.status);
+        return commitPage(n);
       });
-    }).catch(function(){});
-    return Promise.all([page,packs].concat(CORE.map(function(u){return c.add(u).catch(function(){});})));
+    });
+    return Promise.all([page].concat(CORE.map(function(u){return c.add(u).catch(function(){});})));
   }).then(function(){return self.skipWaiting();}));
 });
 
@@ -74,9 +116,11 @@ self.addEventListener('fetch',function(e){
   var font=FONT_HOSTS.indexOf(u.hostname)>-1;
   if(!same&&!font)return;                                   /* Firebase, APIs, auth: never touched */
   if(same&&/(^|\/)(firebase-messaging-sw|sw)\.js$/.test(u.pathname))return;   /* worker scripts: always straight from the network */
-  if(same&&/\/data\/(pack\d\.js|d\/[\w-]+\.json)$/.test(u.pathname)){          /* data: saved copy first; a new ?v= replaces it */
+  if(same&&/\/(data\/(pack\d\.js|d\/[\w-]+\.json)|code\/[\w-]+\.js)$/.test(u.pathname)){   /* code and data: saved copy first */
     e.respondWith(caches.open(DATA).then(function(c){return c.match(r).then(function(h){
-      return h||fetch(r).then(function(n){if(n.ok){var copy=n.clone();c.keys().then(function(ks){ks.forEach(function(k){if(new URL(k.url).pathname===u.pathname)c.delete(k);});c.put(r,copy);});}return n;});
+      return h||fetch(r).then(function(n){if(n.ok)c.put(r,n.clone()).catch(function(){});return n;}).catch(function(err){
+        return c.match(r,{ignoreSearch:true}).then(function(o){if(o)return o;throw err;});   /* offline: any saved version beats nothing */
+      });
     });}));
     return;
   }
@@ -87,9 +131,13 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(r.mode==='navigate'&&/\/(index\.html)?$/.test(u.pathname)){   /* the app page only: saved copy opens at once, refreshed for next time */
-    var fresh=networkFirst(r,'index.html',0);       /* open the saved page at once, refresh it for next time */
-    e.waitUntil(fresh.catch(function(){}));
-    e.respondWith(caches.open(VERSION).then(function(c){return c.match('index.html');}).then(function(h){return h||fresh;}));
+    var net=fetch(r.url,{cache:'no-cache',credentials:'same-origin'});
+    var saved=caches.open(VERSION).then(function(c){return c.match('index.html');});
+    var id=e.resultingClientId;
+    e.waitUntil(net.then(function(n){if(n.ok)return commitPage(n.clone());}).then(function(replaced){   /* tell the open page a newer one is saved */
+      if(replaced&&id)return self.clients.get(id).then(function(cl){if(cl)cl.postMessage({type:'iq-updated'});});
+    }).catch(function(){}));
+    e.respondWith(saved.then(function(h){return h||net;}));
     return;
   }
   if(r.mode==='navigate'){e.respondWith(networkFirst(r,r,NET_WAIT));return;}   /* privacy, terms etc. keep their own copy */
