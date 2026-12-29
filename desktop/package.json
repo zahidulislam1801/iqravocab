@@ -24,6 +24,7 @@
       "privacy.html",
       "terms.html",
       "data/**",
+      "code/**",
       "pictures.pack"
     ],
     "win": {
