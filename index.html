@@ -1826,7 +1826,7 @@ html .wcard.bl{padding-top:clamp(74px,10vw,86px)}
 .wcard.bl .vcdl svg{width:14px;height:14px}
 .vc-panel [hidden]{display:none!important}
 </style>
-<script src="code/app-1.js?v=83930ce1" data-code></script>
+<script src="code/app-1.js?v=2365134d" data-code></script>
 <script>
 (function(){
 'use strict';
@@ -2403,7 +2403,7 @@ window.__IQREORD=function(FOLDERS){
 };
 })();
 </script>
-<script src="code/app-4.js?v=e1b6d976" data-code></script>
+<script src="code/app-4.js?v=52c906fe" data-code></script>
 <style id="iq-home-tweaks">
 /* review bar: smaller orb, a little taller */
 .mktk.rvtk.rvpm{height:66px}
@@ -3113,6 +3113,35 @@ button.card:hover,a.card:hover,.card[onclick]:hover{transform:translateY(-3px);b
 /* ===== round 3: highlighted words sit flush with the text line ===== */
 .ex mark,.lx mark,.dbox mark,.dx mark,.exhint mark,.gw mark,mark{display:inline!important;line-height:inherit!important;padding:0 2px!important;margin:0!important;border-radius:3px!important;font-weight:700;color:var(--ink);background:linear-gradient(180deg,transparent 58%,color-mix(in srgb,var(--amber) 55%,transparent) 58%)!important;box-shadow:none!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 </style>
+<style id="iq-sharp">.iqss-scr .rxpic.rxlo .rxpw{zoom:.75}</style>
+<style id="iq-fcfront">.fc-front.wcard .gretags,.fc-front.wcard .pill.brand,.fc-front.wcard .tgr{display:none!important}
+.fc-front .iqfc-pic{display:block;width:auto;max-width:80%;max-height:min(30vh,240px);margin:0 auto 14px;border-radius:16px;object-fit:contain}</style>
+<script id="iq-fcpic">/* flash card front: the word's own picture above the headword */
+(function(){var raf=0;
+function one(f){var w=f.querySelector('.fc-mid .word'),P=window.IqraPics,M=window.IqraMedia;if(!w||!P||!M||!P.lookup)return;
+ var k=w.textContent.trim().toLowerCase();if(f.getAttribute('data-pic')===k)return;f.setAttribute('data-pic',k);
+ var old=f.querySelector('.iqfc-pic');if(old)old.remove();if(P.cfg&&P.cfg.on===false)return;
+ P.lookup(k,'').then(function(it){if(!it||String(it.w).toLowerCase()!==k||f.getAttribute('data-pic')!==k)return;
+  var im=document.createElement('img');im.className='iqfc-pic';im.alt='';w.before(im);
+  Promise.resolve(M.show(im,it)).then(function(){var u=it.td&&[].concat(M.urls(it,'td'))[0];if(!u)return;var h=new Image();h.onload=function(){im._rank=3;im.src=u;im.style.filter='';};h.src=u;},function(){im.remove();});
+ },function(){});}
+function scan(){raf=0;document.querySelectorAll('.fc-front.wcard').forEach(one);}
+new MutationObserver(function(){if(!raf)raf=requestAnimationFrame(scan);}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});})();
+</script>
+<style id="iq-noowl">.sf-pk{display:none!important}</style>
+<style id="iq-fcback">.fc-back.wcard{background:linear-gradient(180deg,#fffaf0,#fbf1dc)!important;color:#2a211a}
+.fc-back.wcard .ghl,.fc-back.wcard .gretags{display:none!important}
+.fc-back.wcard .fc-scroll{display:flex!important;flex-direction:column;justify-content:flex-start!important;align-content:flex-start!important;padding-top:22px!important}
+.fc-back.wcard .fc-scroll::before,.fc-back.wcard .fc-scroll::after,.fc-back.wcard .ztgl:empty{display:none!important}
+.fc-back.wcard .fc-scroll>*{margin-top:0!important;flex:none}
+.fc-back.wcard .head{order:1;text-align:center;justify-content:center;margin-bottom:14px!important}
+.fc-back.wcard .head .stack{align-items:center;text-align:center;width:100%}
+.fc-back.wcard .head .tgr{justify-content:center}
+.fc-back.wcard .mean{order:2;text-align:center;border-top:1px solid #e6d3ac;border-bottom:1px solid #e6d3ac;padding:14px 4px!important}
+.fc-back.wcard .mean>div{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important;text-align:center;color:#2a211a!important}
+.fc-back.wcard .mean>div:first-child{font-size:1.3rem}
+.fc-back.wcard .mean>div:last-child{font-size:1.2rem;color:#14532d!important}
+.fc-back.wcard .exs{order:3}.fc-back.wcard .gre-ws{order:4}</style>
 <script id="iq-v2pic">/* IqraV2(item) -> Promise of the wide (version 2) picture of the same word, or the item itself when the word has no version 2. Used by the animated cards. */
 (function(){var FC={};window.IqraV2=function(it){var IM=window.IqraMedia;
  if(!it||!IM||!IM.folder||!IM.versions||!it._f||it.ver>1)return Promise.resolve(it);
@@ -10200,7 +10229,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 @media (min-width:760px){.iqss-scr .rxpic .rxpw{width:auto;height:118px}.iqss-scr .rxpic .rxpc{font-size:1.45rem}}
 @media (prefers-reduced-motion:reduce){.iqss-scr .rxpic .rxpw,.iqss-scr .rxpic .rxpc{animation:none}}
 </style>
-<script id="iq-setscreen" src="code/iq-setscreen.js?v=df9219c3" data-code></script>
+<script id="iq-setscreen" src="code/iq-setscreen.js?v=ababaea9" data-code></script>
 
 <script id="iq-users-access">
 /* ============================================================================================
@@ -13400,7 +13429,7 @@ function doCheck(){
 function goDownload(k){
   var d=ST.info[k],url=(d&&d.url)||fallbackUrl(k);
   say(MODE==='electron'?'Installer download started. Open it to finish the update.':'Download started. Look in your notifications or Downloads.',9000);
-  if(MODE==='web'){var f=document.createElement('iframe');f.hidden=true;f.src=url;document.body.appendChild(f);setTimeout(function(){f.remove();},60000);}else{window.open(url,'_blank');}}
+  if(MODE==='web'){var l=document.createElement('a');l.href=url;l.rel='noopener';l.style.display='none';document.body.appendChild(l);l.click();l.remove();}else{window.open(url,'_blank');}}
 
 /* ---------- sidebar ---------- */
 var I={
