@@ -1528,6 +1528,7 @@ function exDistract(stem,ans,n,trap){
 }
 window.iqForm=function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w),w=lo(o.w);
 if(!f||o.i===ans.i)return f||w;
+if(o.t&&ans.t&&o.t!==ans.t)return w;
 function add(b,s){if(/\s/.test(b))return b;var v=/^[aeiou]/.test(s);if(s==='s')return /(s|x|z|ch|sh)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s';if(v&&/[^e]e$/.test(b))return b.slice(0,-1)+s;if(s==='ed'&&/e$/.test(b))return b+'d';if(s==='ed'&&/[^aeiou]y$/.test(b))return b.slice(0,-1)+'ied';return b+s;}
 var S=['ing','ed','s','ly'];for(var i=0;i<S.length;i++){if(f!==head&&add(head,S[i])===f)return add(w,S[i]);}return w;};
 function exQ(w,type,pc){

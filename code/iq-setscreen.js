@@ -205,6 +205,12 @@ async function waitHold(c,ms){
  var held=0;
  while(held<ms&&alive(c)&&!c.skip){await sleep(120);if(!alive(c))return;c.box.classList.toggle('paused',!!(c.press||document.hidden||!c.on));
   if(!document.hidden&&!c.press&&gate(c))held+=120;}}
+/* sharp picture: fetch the larger tier; if it cannot be had, show the small one 25% smaller */
+function sharpen(im,it){
+ var IM=window.IqraMedia,u=[];try{if(it.td)u=[].concat(IM.urls(it,'td'));}catch(e){}
+ function small(){var x=im.closest('.rxpic');if(x)x.classList.add('rxlo');else im._lo=1;}
+ (function next(i){if(i>=u.length)return small();var t=new Image();
+  t.onload=function(){im._rank=3;im.src=u[i];im.style.filter='';};t.onerror=function(){next(i+1);};t.src=u[i];})(0);}
 async function showBeat(c,s,b,bi){
  var box=c.box,main=c.m,old=c.line;
  var pim=null,pit=null,stg=null;
@@ -212,13 +218,14 @@ async function showBeat(c,s,b,bi){
   pim=document.createElement('img');pim.alt='';pim.decoding='async';pim.draggable=false;
   stg=h('div',{class:'rxpst','aria-hidden':'true'});stg.append(pim);box.append(stg);
   try{await Promise.race([window.IqraMedia.show(pim,pit),sleep(3500)]);}catch(e){}
-  if(!alive(c)||!pim.getAttribute('src')){stg.remove();return;}}
+  if(!alive(c)||!pim.getAttribute('src')){stg.remove();return;}
+   sharpen(pim,pit);}
  if(old&&old.isConnected){old.classList.remove('settled');old.classList.add('out');await sleep(RED()?100:360);old.remove();}
  if(!alive(c))return;
  setKicker(c,b.k||s.kicker);
  setMood(c,b.mood||s.mood);
  var line;
- if(pim){var pw=h('span',{class:'rxpw'});pw.append(pim);line=h('div',{class:'rxln rxpic'},pw);main.append(line);c.line=line;if(stg)stg.remove();}
+ if(pim){var pw=h('span',{class:'rxpw'});pw.append(pim);line=h('div',{class:'rxln rxpic'+(pim._lo?' rxlo':'')},pw);main.append(line);c.line=line;if(stg)stg.remove();}
  else{line=h('div',{class:'rxln '+(b.cls||'')});line.append(toks(b.parts));main.append(line);c.line=line;
  fit(line,main,b.fs||(b.cls==='hk'?22:b.cls==='sr'?20:17));}
  setDots(c,s.beats.length,bi);
