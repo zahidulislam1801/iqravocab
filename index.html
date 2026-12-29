@@ -1826,7 +1826,7 @@ html .wcard.bl{padding-top:clamp(74px,10vw,86px)}
 .wcard.bl .vcdl svg{width:14px;height:14px}
 .vc-panel [hidden]{display:none!important}
 </style>
-<script src="code/app-1.js?v=31e5a8b2" data-code></script>
+<script src="code/app-1.js?v=c519482f" data-code></script>
 <script>
 (function(){
 'use strict';
@@ -3144,6 +3144,7 @@ html body .fc-back.wcard .mean>div{padding-top:2px!important;padding-bottom:2px!
  var p=FC[slug]||(FC[slug]=IM.folder(slug).catch(function(e){delete FC[slug];throw e;}));
  return p.then(function(fj){var v=IM.versions(fj,it.n).filter(function(x){return x.ver===2;})[0];return v||it;},function(){return it;});};})();
 </script><script id="iq-part2" src="code/iq-part2.js?v=1572f472" data-code></script>
+<script src="code/iq-route.js?v=0cd4d268" data-code></script>
 <script src="code/iq-flash.js?v=17b1e65b" data-code></script>
 <script id="iq-part3">
 /* =====================================================================
@@ -20601,10 +20602,11 @@ window.IQFF={login:login,leave:leave,details:details,counts:function(){function 
 
 /* Page links: #/book, #/book/set-3, #/book/set-3/word */
 var app=function(){return window.__IQAPP;},last=null,popped=0;
-function link(){var A=app(),S=A.S,B=A.FOLDERS[S.folder];if(!B)return null;if(S.screen==='home')return '';var h='#/'+B.id;if(S.screen==='folder')return h;
+function link(){var h=page(),o=window.__IQOV;return o?(h||'#')+'/~'+o:h;}
+function page(){var A=app(),S=A.S,B=A.FOLDERS[S.folder];if(!B)return null;if(S.screen==='home')return '';var h='#/'+B.id;if(S.screen==='folder')return h;
  if(S.screen==='set')return h+'/set-'+(S.set+1);
- if(S.screen==='study'&&S.study){var W=B.words[S.study.list[S.study.idx]];if(W)return h+'/set-'+(S.set+1)+'/'+encodeURIComponent(String(W.w).toLowerCase());}return null;}
-function follow(){var A=app(),m=/^#\/([^\/]+)(?:\/set-(\d+))?(?:\/([^\/]+))?$/.exec(location.hash);if(!A||!m)return;
+ if(S.screen==='study'&&S.study){var W=B.words[S.study.list[S.study.idx]];if(W)return h+'/set-'+(S.set+1)+'/'+encodeURIComponent(String(W.w).toLowerCase());}return h+'/set-'+(S.set+1)+'/@'+S.screen;}
+function follow(){var A=app(),m=/^#\/([^\/]+)(?:\/set-(\d+))?(?:\/([^\/]+))?$/.exec(location.hash.replace(/\/~[\w-]+$/,''));if(!A||!m)return;
  var i=A.FOLDERS.findIndex(function(f){return f.id===m[1];});if(i<0)return;
  if(m[3]){var q=decodeURIComponent(m[3]).toLowerCase(),n=A.FOLDERS[i].words.findIndex(function(w){return String(w.w).toLowerCase()===q;});if(n>=0){A.openFav(i,n);return;}}
  A.restore({screen:m[2]?'set':'folder',folder:i,set:m[2]?+m[2]-1:0});}
@@ -21220,7 +21222,7 @@ var add=L.map(function(a){return Object.assign({},base,{id:'lk-'+a[0],name:a[1],
 var at=T.map(function(t){return t.id}).indexOf('classic');T.splice.apply(T,[at<0?1:at,0].concat(add));})();
 </script>
 
-<script id="iq-ppt" src="code/iq-ppt.js?v=62fe8128" data-code></script>
+<script id="iq-ppt" src="code/iq-ppt.js?v=06d5d46e" data-code></script>
 <script id="iq-vc-lux">
 /* V-card looks made from the liked slide designs (backgrounds; added beside the old ones, nothing removed) */
 (function(){var V=window.VCard;if(!V||!V.themes)return;var T=V.themes,base=T.filter(function(t){return t.id==='sand'})[0];if(!base)return;
