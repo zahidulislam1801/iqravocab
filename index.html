@@ -1826,7 +1826,7 @@ html .wcard.bl{padding-top:clamp(74px,10vw,86px)}
 .wcard.bl .vcdl svg{width:14px;height:14px}
 .vc-panel [hidden]{display:none!important}
 </style>
-<script src="code/app-1.js?v=2365134d" data-code></script>
+<script src="code/app-1.js?v=31e5a8b2" data-code></script>
 <script>
 (function(){
 'use strict';
@@ -3114,20 +3114,7 @@ button.card:hover,a.card:hover,.card[onclick]:hover{transform:translateY(-3px);b
 .ex mark,.lx mark,.dbox mark,.dx mark,.exhint mark,.gw mark,mark{display:inline!important;line-height:inherit!important;padding:0 2px!important;margin:0!important;border-radius:3px!important;font-weight:700;color:var(--ink);background:linear-gradient(180deg,transparent 58%,color-mix(in srgb,var(--amber) 55%,transparent) 58%)!important;box-shadow:none!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 </style>
 <style id="iq-sharp">.iqss-scr .rxpic.rxlo .rxpw{zoom:.75}</style>
-<style id="iq-fcfront">.fc-front.wcard .gretags,.fc-front.wcard .pill.brand,.fc-front.wcard .tgr{display:none!important}
-.fc-front .iqfc-pic{display:block;width:auto;max-width:80%;max-height:min(30vh,240px);margin:0 auto 14px;border-radius:16px;object-fit:contain}</style>
-<script id="iq-fcpic">/* flash card front: the word's own picture above the headword */
-(function(){var raf=0;
-function one(f){var w=f.querySelector('.fc-mid .word'),P=window.IqraPics,M=window.IqraMedia;if(!w||!P||!M||!P.lookup)return;
- var k=w.textContent.trim().toLowerCase();if(f.getAttribute('data-pic')===k)return;f.setAttribute('data-pic',k);
- var old=f.querySelector('.iqfc-pic');if(old)old.remove();if(P.cfg&&P.cfg.on===false)return;
- P.lookup(k,'').then(function(it){if(!it||String(it.w).toLowerCase()!==k||f.getAttribute('data-pic')!==k)return;
-  var im=document.createElement('img');im.className='iqfc-pic';im.alt='';w.before(im);
-  Promise.resolve(M.show(im,it)).then(function(){var u=it.td&&[].concat(M.urls(it,'td'))[0];if(!u)return;var h=new Image();h.onload=function(){im._rank=3;im.src=u;im.style.filter='';};h.src=u;},function(){im.remove();});
- },function(){});}
-function scan(){raf=0;document.querySelectorAll('.fc-front.wcard').forEach(one);}
-new MutationObserver(function(){if(!raf)raf=requestAnimationFrame(scan);}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});})();
-</script>
+<style id="iq-fcfront">.fc-front.wcard .gretags,.fc-front.wcard .pill.brand,.fc-front.wcard .tgr{display:none!important}</style>
 <style id="iq-noowl">.sf-pk{display:none!important}</style>
 <style id="iq-fcback">.fc-back.wcard{background:linear-gradient(180deg,#fffaf0,#fbf1dc)!important;color:#2a211a}
 .fc-back.wcard .ghl,.fc-back.wcard .gretags{display:none!important}
@@ -3137,11 +3124,18 @@ new MutationObserver(function(){if(!raf)raf=requestAnimationFrame(scan);}).obser
 .fc-back.wcard .head{order:1;text-align:center;justify-content:center;margin-bottom:14px!important}
 .fc-back.wcard .head .stack{align-items:center;text-align:center;width:100%}
 .fc-back.wcard .head .tgr{justify-content:center}
-.fc-back.wcard .mean{order:2;text-align:center;border-top:1px solid #e6d3ac;border-bottom:1px solid #e6d3ac;padding:14px 4px!important}
+.fc-back.wcard .mean{order:2;text-align:center;border-top:1px solid #e6d3ac;border-bottom:1px solid #e6d3ac;padding:14px 34px!important}
 .fc-back.wcard .mean>div{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important;text-align:center;color:#2a211a!important}
 .fc-back.wcard .mean>div:first-child{font-size:1.3rem}
 .fc-back.wcard .mean>div:last-child{font-size:1.2rem;color:#14532d!important}
-.fc-back.wcard .exs{order:3}.fc-back.wcard .gre-ws{order:4}</style>
+.fc-back.wcard .exs{order:3}.fc-back.wcard .gre-ws{order:4}
+/* picture + meaning on short phones: smaller picture and tighter spacing; a very long meaning can still be scrolled instead of being cut */
+html body .fc-back.wcard .fc-scroll{overflow-y:auto!important}
+@media (max-height:700px){html body .fc-back.wcard .fc-scroll{padding-top:10px!important;gap:5px!important}
+html body .fc-back.wcard .iqpic-slot{width:84px!important;height:84px!important;min-height:0!important;margin-bottom:0!important}
+html body .fc-back.wcard .head{margin-bottom:2px!important}
+html body .fc-back.wcard .mean{padding-top:6px!important;padding-bottom:6px!important;gap:2px!important}
+html body .fc-back.wcard .mean>div{padding-top:2px!important;padding-bottom:2px!important}}</style>
 <script id="iq-v2pic">/* IqraV2(item) -> Promise of the wide (version 2) picture of the same word, or the item itself when the word has no version 2. Used by the animated cards. */
 (function(){var FC={};window.IqraV2=function(it){var IM=window.IqraMedia;
  if(!it||!IM||!IM.folder||!IM.versions||!it._f||it.ver>1)return Promise.resolve(it);
@@ -17565,7 +17559,7 @@ var IQFM=function(e,o){return(o.fm&&e.forms.length)?e.forms.map(function(f){retu
 var IQ6=function(e,o,i,ne,cl,pk){var SAH,xs=(e.ex||[]).slice().sort(function(a,b){return Math.abs(String(a.h).length-80)-Math.abs(String(b.h).length-80)}).slice(0,ne);
  if(pk){var q=(e.ex||[]).slice().sort(function(a,b){return String(a.h).length-String(b.h).length}),L=function(x){return String(x.h).replace(/<[^>]*>/g,'').length};xs=q.slice(0,1);if(q[1]&&L(q[0])+L(q[1])<=140)xs=q.slice(0,2);if(pk>=2)xs=q.slice(0,pk)}
  SAH=IQSA(e,cl===1?40:48);
- return'<div class=a6 data-w="'+esc(e.w)+'"><div class=a6h><div class=a6t><div class=a6n>'+pad(i+1)+'</div><div class=a6w>'+esc(e.w)+'</div><div class=a6p>'+PRN(e,o)+IQK(e)+'</div>'+BNM(e,o)+(cl?'':'<p class=def>'+esc(e.d)+'</p>')+'</div>'+PICF(e,o,'p6')+'</div>'+
+ return'<div class=a6 data-w="'+esc(e.w)+'"><div class=a6h><div class=a6t><div class=a6n>'+pad(i+1)+'</div><div class=a6w'+(String(e.w).length>9?' style="font-size:calc(18pt*var(--kw)*'+Math.max(.6,9/String(e.w).length).toFixed(2)+')"':'')+'>'+esc(e.w)+'</div><div class=a6p>'+PRN(e,o)+IQK(e)+'</div>'+BNM(e,o)+(cl?'':'<p class=def>'+esc(e.d)+'</p>')+'</div>'+PICF(e,o,'p6')+'</div>'+
  (xs.length?'<ul class=a6x>'+xs.map(function(x){return'<li>'+(o.gl?x.h:x.h.replace(/ <span class=gl>.*?<\/span>/g,''))+'</li>'}).join('')+'</ul>':'')+
  SAH+
  (cl||!(o.fm&&e.forms.length)?'':'<p class=a6f>'+e.forms.map(function(f){return esc(f.f)+(f.p?' ('+esc(f.p)+')':'')}).join(' \u00b7 ')+'</p>')+'</div>'};
@@ -18164,14 +18158,17 @@ var CSSX='.wsh{margin:6mm 0 0;padding:4mm 0 0;border-top:.3mm solid var(--ln,#c8
  '.xvrow.xv2{gap:3mm}.xvrow.xv2 .xvl{flex:1 1 0;min-width:0;max-width:none}.xvrow.xv2 .xvl>div{margin-top:0!important}.f7c .exl li,.f7c .ctp,.f7c .rl li,.f7c .fl span{font-size:calc(8.6pt*var(--ke,1))}.f7c .exl li{line-height:1.38}.pg.s7 .f7s .xvc+div{margin-top:3mm!important}'+
  '.s2 .bd.c2g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));column-gap:0;row-gap:0;align-content:stretch}.s2 .bd.c2g:has(.mh){grid-template-rows:auto auto repeat(3,minmax(0,1fr))}.s2 .c2g .mh{grid-column:1/-1;margin:0 0 1mm}.s2 .c2g .dl{grid-column:1/-1;margin:0 0 2.4mm}.s2 .c2g .g6{min-height:0;min-width:0;overflow:hidden;display:flow-root;break-inside:avoid;margin:0;padding:2.6mm 0 2.4mm;border:0;border-bottom:.3mm solid var(--ln);background:none;border-radius:0}.s2 .c2g article.g6:nth-of-type(odd){padding-right:4mm;border-right:.3mm solid var(--ln)}.s2 .c2g article.g6:nth-of-type(even){padding-left:4mm}.s2 .c2g .g6 .wpic.p2{width:21mm;height:21mm}';
 function css(o){return css0(o)+CSSX+'.spr.p3{grid-template-columns:6mm 40mm 12mm 1fr}.spr .sp3{width:12mm;height:12mm;object-fit:contain;mix-blend-mode:multiply}.alg.wk1 .alt img{object-fit:contain;background:#fff}'+SQ+'.pg.s2 .wpic,.pg.s3 .wpic,.pg.s6 .wpic,.pg.s9 .wpic{object-fit:contain!important;background:#fff!important}.pg.s8 .wpic,.pg.s10 .wpic{object-fit:contain!important;background:none!important;border:0!important}.colo h2,.colo h3,.colo>div>p{text-align:center}.sgq{text-align:center;font-style:italic;margin:4mm auto 3mm;max-width:120mm}.sgq i{display:block;font:700 30pt/.6 Georgia,serif;font-style:normal;opacity:.45}.sgq .ar{font:16pt/1.9 Amiri,\'Scheherazade New\',serif;font-style:normal;direction:rtl}.sgq small{display:block;opacity:.7;margin-top:1mm}.wpic{display:block;object-fit:cover;background:#efe7d3}.s1 .w1{display:flow-root;flex-direction:initial;gap:0}.s1 .w1>*+*{margin-top:3.6mm}.s1 .w1>.wpic+*{margin-top:0}.s1 .w1>div:not(.wh):not(.rl):not(.xvrow){display:flow-root}.s1 .wpic.p1{float:right;width:48mm;height:48mm;margin:0 0 2mm 5mm;border-radius:3mm;border:.5mm solid var(--go)}.s1 .wh{justify-content:flex-start;align-items:flex-end}.s1 .wr{text-align:left;flex-direction:row;align-items:center;justify-content:flex-start;gap:3mm;margin-top:2mm}.s2 .g2{display:flow-root}.s2 .wpic.p2{float:right;width:20mm;height:20mm;margin:0 0 1.4mm 3mm;border-radius:2mm;border:.3mm solid var(--go)}.s2 .gp{display:flex;flex-wrap:wrap;align-items:center;gap:1mm 2mm;margin:.2mm 0 1.2mm}.s2 .gp .pron{margin-right:0}.s2 .rr,.s2 .exl{display:flow-root}.s3 .wpic.p3{width:100%;height:auto;aspect-ratio:1/1;margin-top:3mm;border-radius:2mm;border:.3mm solid var(--go)}.exl.cols2{column-count:2;column-gap:6mm}.exl.cols2 li{break-inside:avoid}.xvc{background:#f7f2e3;border:.3mm solid #dccfae;border-radius:3mm;padding:1.6mm 2.2mm;break-inside:avoid;font-size:.9em}.xvh{display:flex;align-items:center;justify-content:space-between;gap:2mm;margin-bottom:1.2mm;padding-bottom:1.2mm;border-bottom:.25mm dashed #cdbd93}.xvh .xva{width:8mm;height:8mm;border-radius:50%;object-fit:cover;flex:none;background:#e8dcc0}.xvm{flex:1;text-align:center;line-height:1.25}.xvm b{display:block;font:600 9.2pt var(--ser);color:var(--ac)}.xvm span{display:block;font-size:7.2pt;color:var(--mu)}.xvr{display:flex;align-items:flex-end;gap:1.2mm;margin:.8mm 0}.xvr.r{flex-direction:row-reverse}.xvr .xvi{width:5.4mm;height:5.4mm;border-radius:50%;object-fit:cover;flex:none;background:#e8dcc0}.xvt{background:#ece4cf;border-radius:2.6mm;padding:.9mm 2mm;font-size:7.6pt;line-height:1.3;max-width:84%}.xvr.r .xvt{background:#dcebe5}.xvt b{background:rgba(214,178,94,.45);border-radius:.6mm}.xvrow{display:flex;gap:4mm;align-items:flex-start}.xvrow .xvl{flex:0 0 54%;min-width:0}.rtn2{border-left:.7mm solid var(--go);padding:.4mm 0 .4mm 2.2mm;margin-bottom:1.6mm}.rtn2 p{margin:0;font-size:8.2pt;line-height:1.4;text-align:justify}.xvrow .xvq{flex:1 1 0;min-width:0}.xvc.sm .xvt{font-size:6.8pt}.xvc.sm .xva{width:6.4mm;height:6.4mm}.xvc.sm .xvi{width:4.6mm;height:4.6mm}.xvc.sm .xvm span{font-size:6.6pt}.rw{margin:0;font-size:8.8pt;line-height:1.45}.s2 .rr span{margin-right:2.2mm}.a6x li{display:block!important;overflow:visible!important}.s6 *,.s7 *,.s8 *,.s9 *,.s10 *{-webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important}.s6 .def,.s8 .def,.s9 .def,.s10 .def{display:block!important;overflow:visible!important;max-height:none!important}.z92{zoom:.92}.z85{zoom:.85}.rw b{font-weight:600}.xva,.xvi{display:inline-block;position:relative;flex:none;border-radius:50%;background:#e8dcc0;object-fit:initial}.xva img,.xvi img{position:absolute;left:-8%;bottom:0;width:116%;height:auto;max-width:none;clip-path:inset(-75% -8% 0 -8% round 0 0 50% 50%)}.xvh .xva:last-child img,.xvr.r .xvi img{transform:scaleX(-1)}.pg.s7 .xvh .xva:last-child img,.pg.s7 .xvr.r .xvi img{transform:none}.xtag{margin-top:1.6mm;font:600 6.8pt var(--sans,Inter,sans-serif);letter-spacing:.03em;color:var(--mu);text-align:right}.pg.s4 .bd{display:flex;flex-direction:column}.pg.s4 .bd>.d3{flex:1 0 auto}.pf .wpic,.pf .xva,.pf .xvi{display:none}'}
-function css0(o){var sz=SIZES[o.size]||SIZES.a4,u=(o.fs*sz[2]).toFixed(3),hw=fstack(HWF,o.hwf,'"VF EB Garamond",Georgia,serif'),en=fstack(ENF,o.enf,ENF.lit)||ENF.lit,bn=fstack(BNF,o.bnf,BNF.nsb)||BNF.nsb;return'@page{size:'+sz[0]+'mm '+sz[1]+'mm;margin:0}:root{--W:'+sz[0]+'mm;--H:'+sz[1]+'mm;--u:'+u+';--kw:'+o.kw+';--kd:'+o.kd+';--kb:'+o.kb+';--ke:'+o.ke+';--ser:'+en+';--bnf:'+bn+(hw?';--hwu:'+hw:'')+';--gar:'+ENF.gar+';--san:'+ENF.int+';--tnr:'+ENF.tnr+';--wf:"VF Ragnar Gothic","Bricolage Grotesque",system-ui,sans-serif}'+CSSRAW+SPCSS+MSCSS+IQNEW+(o.bw?'.pg .sy u,.pg .an u{color:#222!important}':'')+themeCss(o)+partCss(o)}
+/* A6/A5: these designs use fixed mm/pt sizes, so their page body is scaled down with the paper (header and footer stay as they are) */
+function smallCss(s){var l={a6:[6,7,8,9,10,12,13,14],a5:[6,7,9,10],b5:[6,10]}[s];if(!l)return'';var k=SIZES[s][2],h='(var(--H) - var(--my)*1.22 - '+(s==='a6'?'41mm':'33mm')+')/'+k;
+ return l.map(function(n){var p='.pg.s'+n;return p+'{--mx:8mm}'+p+' .bd{zoom:'+k+'}'}).join('')+(s==='a5'||s==='b5'?'.pg.s10 .a6 .wpic{width:20mm;height:20mm}.pg.s6 .a6 .wpic{width:27mm;height:27mm}':'')+(s==='a6'?'.pg.s2 .bd,.pg.s4 .bd{zoom:.88}.pg.s11 .bd{zoom:.82}.pg.s6 .a6 .wpic{width:25mm;height:25mm}':'')+'.pg.s6 .c6 .a6{height:calc(('+h+' - 6.8mm)/3)}.pg.s10 .c10 .a6{height:calc(('+h+' - '+(s==='a6'?'6.8mm)/3':'10.2mm)/4')+')}'+(s==='a6'?'.pg.s6 .c6,.pg.s10 .c10{grid-template-columns:minmax(0,1fr)}':'')}
+function css0(o){var sz=SIZES[o.size]||SIZES.a4,u=(o.fs*sz[2]).toFixed(3),hw=fstack(HWF,o.hwf,'"VF EB Garamond",Georgia,serif'),en=fstack(ENF,o.enf,ENF.lit)||ENF.lit,bn=fstack(BNF,o.bnf,BNF.nsb)||BNF.nsb;return'@page{size:'+sz[0]+'mm '+sz[1]+'mm;margin:0}:root{--W:'+sz[0]+'mm;--H:'+sz[1]+'mm;--u:'+u+';--kw:'+o.kw+';--kd:'+o.kd+';--kb:'+o.kb+';--ke:'+o.ke+';--ser:'+en+';--bnf:'+bn+(hw?';--hwu:'+hw:'')+';--gar:'+ENF.gar+';--san:'+ENF.int+';--tnr:'+ENF.tnr+';--wf:"VF Ragnar Gothic","Bricolage Grotesque",system-ui,sans-serif}'+CSSRAW+SPCSS+MSCSS+IQNEW+(o.bw?'.pg .sy u,.pg .an u{color:#222!important}':'')+themeCss(o)+partCss(o)+smallCss(o.size)}
 var PARTS=[['w','Headword','.wd,.g2 h3,.qw',''],['d','English meaning','.def,.qe',''],['b','Bangla meaning','.bnm,.qb',''],['e','Examples','.exl li,.qxe',''],['c','Context','.ctp','.cxb'],['r','Close & opposite words','.rl li span,.rt3 td,.rr','.rl,.rt3,.rr'],['f','Word forms','.fp,.fl span,.ff','.fs,.fl,.ff'],['q','Questions','.qq,.op,.mc li','.q,.mm'],['l','Labels & headings','.lb,.sh,.pt','.lb,.sh,.pt'],['h','Header & footer','.hdr .hc,.hdr .hr,.ft,.ft .pn','.hdr,.ft']];
 function partCss(o){var s='';PARTS.forEach(function(p){var c=o['pc'+p[0]];if(c&&/^#[0-9a-f]{6}$/i.test(c))s+=p[2].split(',').map(function(x){return'.pg '+x}).join(',')+'{color:'+c+'!important}';
  var z=o['z'+p[0]];if(p[3]&&z&&z!==1)s+=p[3].split(',').map(function(x){return'.pg '+x}).join(',')+'{zoom:'+z+'}'});return s}
 
 /* ---------------- 9 · pagination: every page is measured, nothing is ever clipped ---------------- */
 var tick=function(){return new Promise(function(r){setTimeout(r,0)})};
-function over(b){if(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1)return true;var c=b.querySelectorAll('.a6:not([data-fb]),.r8:not([data-fb]),.r9:not([data-fb]),.g6:not([data-fb])');for(var k=0;k<c.length;k++){var lc=c[k].lastElementChild,pb=parseFloat(getComputedStyle(c[k]).paddingBottom)||0;if(lc&&lc.getBoundingClientRect().bottom>c[k].getBoundingClientRect().bottom-pb+1.5)return true}return false}
+function over(b){if(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1)return true;var c=b.querySelectorAll('.a6:not([data-fb]),.r8:not([data-fb]),.r9:not([data-fb]),.g6:not([data-fb])');for(var k=0;k<c.length;k++){var lc=c[k].lastElementChild,pb=(parseFloat(getComputedStyle(c[k]).paddingBottom)||0)*(c[k].offsetHeight?c[k].getBoundingClientRect().height/c[k].offsetHeight:1);if(lc&&lc.getBoundingClientRect().bottom>c[k].getBoundingClientRect().bottom-pb+1.5)return true}return false}
 var FCS={};
 function fontCss(o){var key=[o.hwf,o.enf,o.bnf].join('|')+Object.keys(CUST).join(','),fam=['VF EB Garamond','IQ Inter','VF Ragnar Gothic','Noorehira','VF Times New Roman','VF Literata','VF Noto Serif Bengali',FAM[o.enf||'lit'],FAM[o.bnf||'nsb'],FAM[o.hwf]];if(FCS[key]!=null)return FCS[key];var out='';
  try{for(var i=0;i<D.styleSheets.length;i++){var rs;try{rs=D.styleSheets[i].cssRules}catch(e){continue}for(var j=0;j<rs.length;j++){var r=rs[j];if(r.type===5){var f=r.style.getPropertyValue('font-family').replace(/["']/g,'');if(fam.indexOf(f)>=0)out+=r.cssText+'\n'}}}}catch(e){}
@@ -19772,7 +19769,8 @@ function seeMore(face){
     var fi=A.S&&typeof A.S.folder==='number'?A.S.folder:0,list=[fi].concat(A.FOLDERS.map(function(_,k){return k;}));
     for(var j=0;j<list.length;j++){var F=A.FOLDERS[list[j]];if(!F||!F.words)continue;
       var i=F.words.findIndex(function(x){return String(x.w).toLowerCase()===t;});
-      if(i>=0){A.openFav(list[j],i);return;}}
+      if(i>=0){/* floating lesson card, so closing it returns to this flash card; the full page only if it cannot be built */
+        if(window.IQLP){IQLP.open(list[j],i);if(document.querySelector('.iqlp'))return;}A.openFav(list[j],i);return;}}
   });
   face.appendChild(b);
 }
