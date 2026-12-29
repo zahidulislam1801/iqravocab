@@ -55,7 +55,7 @@ addEventListener('popstate',function(ev){
  history.back=function(){skip=Date.now()+400;back.call(history)};
  shut(t);setTimeout(function(){history.back=back},500);
 },true);
-})();</script><link rel="preload" as="image" href="data/owls.webp?v=1" type="image/webp">
+})();</script>
 <!-- IQRA-AI-GUIDE (নতুন চ্যাটে Claude-এর জন্য; অ্যাপে কোনো প্রভাব নেই)
 1. রিপোতে ডেটা ভাগ করা: index.html + data/pack1-3.js। এডিটের আগে `python3 merge.py` দিয়ে index.full.html বানাও, এডিট করো, তারপর `python3 split.py index.full.html .`। শুধু index.html পেলেও কোড/থিম বদলানো যায় (iqra: চিহ্ন ও data/ ট্যাগ মুছবে না); ডেটা লাগলে মালিককে আগে জানাও।
 1a. কোডও ভাগ করা: বড় স্ক্রিপ্টগুলো code/*.js-এ (index.html-এ data-code ট্যাগ)। শুধু কোড বদলালে code/ ফাইল বা index.html সরাসরি এডিট করে `python3 splitcode.py` চালাও (?v= নিজে বসে, ডেটা ফাইল বদলায় না)। পুরো এক ফাইল চাইলে merge.py; split.py ডেটা ফাইলও নতুন করে বানায়। কোনো স্ক্রিপ্টের textContent অন্য জায়গা থেকে পড়বে না (বাইরের ফাইলে তা খালি); window ভ্যারিয়েবল দাও।
@@ -2165,7 +2165,7 @@ html[lang]:root .mpanel .mrow.mbk::after{content:"";flex:none;width:7px;height:7
 .iqq-chips{display:flex;flex-wrap:wrap;gap:8px}
 .iqq-chips .vc-chip{min-height:36px;padding:8px 14px}
 </style>
-<script id="iq-profile" src="code/iq-profile.js?v=12663033" data-code></script>
+<script id="iq-profile" src="code/iq-profile.js?v=0413ebc0" data-code></script>
 <script id="iq-quote-card" src="code/iq-quote-card.js?v=0a5668c0" data-code></script>
 <script id="iq-livemcq-a">
 /* =====================================================================
@@ -2403,7 +2403,8 @@ window.__IQREORD=function(FOLDERS){
 };
 })();
 </script>
-<script src="code/app-4.js?v=dbc500db" data-code></script>
+<script src="code/iq-exfix.js?v=ab401440" data-code></script>
+<script src="code/app-4.js?v=e6466b8e" data-code></script>
 <style id="iq-home-tweaks">
 /* review bar: smaller orb, a little taller */
 .mktk.rvtk.rvpm{height:66px}
@@ -3142,7 +3143,8 @@ html body .fc-back.wcard .mean>div{padding-top:2px!important;padding-bottom:2px!
  var slug=String(it._f).split('~')[0];
  var p=FC[slug]||(FC[slug]=IM.folder(slug).catch(function(e){delete FC[slug];throw e;}));
  return p.then(function(fj){var v=IM.versions(fj,it.n).filter(function(x){return x.ver===2;})[0];return v||it;},function(){return it;});};})();
-</script><script id="iq-part2" src="code/iq-part2.js?v=9a9ed680" data-code></script>
+</script><script id="iq-part2" src="code/iq-part2.js?v=1572f472" data-code></script>
+<script src="code/iq-flash.js?v=17b1e65b" data-code></script>
 <script id="iq-part3">
 /* =====================================================================
    PART 3 · STUDY TIMER (Pomodoro)  (window.IQT)
@@ -4478,11 +4480,11 @@ function lines(el){try{var r=document.createRange();r.selectNodeContents(el);var
 function fit(el){
  if(el.closest('.wbc-root,.iqx-ov,.mgn-ov'))return;
  var cs=getComputedStyle(el);if(cs.whiteSpace==='nowrap'||!el.offsetWidth)return;
- var key=el.textContent+'|'+el.parentNode.clientWidth+'|'+cs.fontFamily+'|'+(el.__fb||'');
+ var bw=(el.closest('article')||el.parentNode).clientWidth;var key=el.textContent+'|'+bw+'|'+cs.fontFamily+'|'+(el.__fb||'');
  if(el.__fk===key)return;
  el.style.fontSize='';var fs=parseFloat(getComputedStyle(el).fontSize),n=0,f0=fs;
  while(lines(el)>1&&n<14&&fs>f0*.55){fs*=.94;el.style.fontSize=fs+'px';n++;}
- el.__fk=el.textContent+'|'+el.parentNode.clientWidth+'|'+getComputedStyle(el).fontFamily+'|'+(el.__fb||'');}
+ el.__fk=el.textContent+'|'+bw+'|'+getComputedStyle(el).fontFamily+'|'+(el.__fb||'');}
 function fitWords(){document.querySelectorAll('article.wcard.lw .head .word').forEach(function(w){try{fit(w);}catch(e){}});}
 /* ---------- the Context card: English and Bangla meaning first, then the context ---------- */
 function ctxMeaning(){
@@ -10129,7 +10131,7 @@ if(!reg()){var n=0,iv=setInterval(function(){if(reg()||++n>30)clearInterval(iv);
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.tm-exit .tm-act .btn:not(.primary)');if(b)setTimeout(leave,300);},true);   /* the "Exit app" button really closes the app */
 })();
 </script>
-<script id="iq-boot-done">/* show the home page only when its own look (fonts + ghost letter decoration) is fully ready */(function(){var D=document,R=D.documentElement,B=D.getElementById("iq-boot"),fin=0,t0=Date.now(),AR="\u0625\u0642\u0631\u0623";function out(){if(fin)return;fin=1;requestAnimationFrame(function(){R.classList.remove("iq-boot");var s=R.style;s.removeProperty("--iqb-bg");s.removeProperty("--iqb-ink");s.removeProperty("--iqb-ac");if(!B)return;B.classList.add("out");setTimeout(function(){if(B.parentNode)B.remove();},520);});}function frames(n,f){if(n<=0)return f();requestAnimationFrame(function(){frames(n-1,f);});}var cT=0,DL=/^#.{2,}/.test(location.hash||'');function poll(){var T=Date.now()-t0,deco=R.hasAttribute("data-iq35")||T>(DL?1200:3200);if(D.readyState==="complete"&&!cT)cT=Date.now();var ready=cT?(Date.now()-cT>=(DL?60:Math.min(1600,Math.max(500,.12*(cT-t0))))):T>30000;if(deco&&T>=(DL?200:900)&&ready)setTimeout(function(){frames(DL?1:3,out);},DL?30:380);else setTimeout(poll,DL?30:60);}function deco(){var d=0,f=function(){if(d)return;d=1;poll();};try{Promise.all([D.fonts.load('700 120px "Noorehira"',AR),D.fonts.ready]).then(f,f);}catch(x){f();}setTimeout(f,1600);}function settle(){frames(2,function(){var g=0,f=function(){if(!g){g=1;deco();}};if(D.fonts&&D.fonts.ready)D.fonts.ready.then(f,f);setTimeout(f,500);});}function go(){var t1=Date.now();(function chk(){var L=D.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis.com"]'),ok=true,i;for(i=0;i<L.length;i++)if(!L[i].dataset.d)ok=false;if(ok||Date.now()-t1>1400)settle();else setTimeout(chk,50);})();}if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();setTimeout(out,40000);})();</script>
+<script id="iq-boot-done">/* show the home page only when its own look (fonts + ghost letter decoration) is fully ready */(function(){var D=document,R=D.documentElement,B=D.getElementById("iq-boot"),fin=0,t0=Date.now(),AR="\u0625\u0642\u0631\u0623";function out(){if(fin)return;fin=1;requestAnimationFrame(function(){R.classList.remove("iq-boot");var s=R.style;var clr=function(){s.removeProperty("--iqb-bg");s.removeProperty("--iqb-ink");s.removeProperty("--iqb-ac");};if(!B){clr();return;}B.classList.add("out");setTimeout(function(){if(B.parentNode)B.remove();clr();},520);});}function frames(n,f){if(n<=0)return f();requestAnimationFrame(function(){frames(n-1,f);});}var cT=0,DL=/^#.{2,}/.test(location.hash||'');function poll(){var T=Date.now()-t0,deco=R.hasAttribute("data-iq35")||T>(DL?1200:3200);if(D.readyState==="complete"&&!cT)cT=Date.now();var ready=cT?(Date.now()-cT>=(DL?60:Math.min(1600,Math.max(500,.12*(cT-t0))))):T>30000;if(deco&&T>=(DL?200:900)&&ready)setTimeout(function(){frames(DL?1:3,out);},DL?30:380);else setTimeout(poll,DL?30:60);}function deco(){var d=0,f=function(){if(d)return;d=1;poll();};try{Promise.all([D.fonts.load('700 120px "Noorehira"',AR),D.fonts.ready]).then(f,f);}catch(x){f();}setTimeout(f,1600);}function settle(){frames(2,function(){var g=0,f=function(){if(!g){g=1;deco();}};if(D.fonts&&D.fonts.ready)D.fonts.ready.then(f,f);setTimeout(f,500);});}function go(){var t1=Date.now();(function chk(){var L=D.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis.com"]'),ok=true,i;for(i=0;i<L.length;i++)if(!L[i].dataset.d)ok=false;if(ok||Date.now()-t1>1400)settle();else setTimeout(chk,50);})();}if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();setTimeout(out,40000);})();</script>
 
 <style id="iq-setscreen-css">
 /* ============================================================================================
@@ -13584,6 +13586,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script id="iq-quizlink" src="code/iq-quizlink.js?v=2258fca4" data-code></script>
 <style id="iq-qrev-css">
+html body .qc .iqq-rel .sy{display:none!important}html body .qc .iqq-rel .rw::before{content:"="!important;display:inline-block!important;font:800 14px/1 system-ui!important;color:#0a8f55!important;width:1.1em;opacity:1!important;position:static!important}html body .qc .iqq-rel.a .rw::before{content:"\2260"!important;color:#d0342c!important}
+html body .qc .iqq-rel .rw{gap:3px!important}html body .qc .iqq-rel .wd{padding:0 6px!important;font-size:11px!important;line-height:17px!important;min-height:0!important;height:auto!important}
+html body .qc .ch{flex-wrap:wrap!important;gap:6px}html body .qc .ch>*{white-space:nowrap!important;flex:0 0 auto!important;min-width:0;padding-left:10px;padding-right:10px}
+html body .qc .iqq-rel:not([hidden]){display:block;margin-top:5px;font-size:.82em;line-height:1.4}
+.qc .iqq-rel .rw{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.qc .iqq-rel .sy{font-weight:700;width:1.2em;color:#0a7d55}.qc .iqq-rel.a .sy{color:#b4452f}
+html body .qc .iqq-rel .wd{border:0;border-radius:99px;padding:2px 9px;font:inherit;color:inherit;background:rgba(14,160,110,.11);cursor:pointer}html body .qc .iqq-rel.a .wd{background:rgba(190,70,45,.1)}html body .qc .iqq-rel .wd.on{box-shadow:0 0 0 1.5px currentColor inset}
+.qc .iqq-rel .mn{margin:4px 0 0 1.5em;opacity:.8}
 /* IQ-QREV v3: Quick revision (premium only) + lesson-card type scale (additive) */
 :root{--iqq-w:clamp(2.2rem,10vw,3rem);--iqq-m:.975rem;--iqq-b:.975rem;--iqq-x:.94rem;--iqa:#0f766e;--iqa2:#134e4a;--iqg:#C9A24A;--iqs:#86bfae}
 html body article.wcard .word{font-size:var(--iqq-w);line-height:1.1;letter-spacing:-.015em;font-weight:800}
@@ -13722,7 +13731,7 @@ function meaning(w){
 var upd=function(){};
 function drop(c,o){c.style.transition='opacity .18s ease,transform .18s ease';c.style.opacity='0';c.style.transform='scale(.98)';setTimeout(function(){var i=items.indexOf(o);if(i>-1){items.splice(i,1);if(i<pos)pos--}var h=c.offsetHeight;c.remove();hdr();if(!items.length&&!lst.querySelector('.qe'))lst.insertBefore(el('div','qe','No words match.'),sent)},190)}
 function hdr(){var F=A().FOLDERS[ctx.fi];ov.querySelector('small').textContent=(ctx.custom?ctx.custom.name:F.name)+(ctx.set==null?'':' \u00B7 Set '+(ctx.set+1))+' \u00B7 '+items.length+' shown'}
-function flags(){lst.querySelectorAll('.qc').forEach(function(c){c.classList.toggle('cv',!!cfg.cover);var m=c._ch;if(!m)return;['bn','ex','cl'].forEach(function(k){var e=m[k];if(!e)return;e[0].hidden=!cfg[k];e[1].classList.toggle('on',!!cfg[k])})})}
+function flags(){lst.querySelectorAll('.qc').forEach(function(c){c.classList.toggle('cv',!!cfg.cover);var m=c._ch;if(!m)return;['bn','ex','cl','an'].forEach(function(k){var e=m[k];if(!e)return;e[0].hidden=!cfg[k==='an'?'cl':k];e[1].classList.toggle('on',!!cfg[k])})})}
 function card(o,F){
  var w=o.w,id=wid(o),c=el('article','qc'+(cfg.cover?' cv':'')+(isRead(o)?' done':'')),r=el('div','r1');
  var rd=el('input','rd');rd.type='checkbox';rd.checked=isRead(o);rd.setAttribute('aria-label','Mark as read');
@@ -13739,11 +13748,14 @@ function card(o,F){
  if(w.p)c.appendChild(el('div','p',w.p));
  c.appendChild(meaning(w));
  var b=w.b?el('div','b',w.b):null,ex=exNode(w),cl=null;
- if(o.rel&&o.rel.s&&o.rel.s.length){var n=o.rel.s.map(function(e){return nm(F,e)}).filter(Boolean).slice(0,4);if(n.length)cl=el('div','c','Closest words: '+n.join(', '))}
- if(b){b.hidden=!cfg.bn;c.appendChild(b)}if(ex){ex.hidden=!cfg.ex;c.appendChild(ex)}if(cl){cl.hidden=!cfg.cl;c.appendChild(cl)}
+ var an=null;function rl(k,l,sym){var a=((o.rel&&o.rel[k])||[]).map(function(e){var x=typeof e==='number'?F.words[e]:e;return x&&x.w?x:null}).filter(Boolean).slice(0,5);if(!a.length)return null;
+var box=el('div','c iqq-rel '+k),row=el('div','rw'),mn=el('div','mn');mn.hidden=true;var h=el('span','sy',sym);h.title=l;h.setAttribute('aria-label',l);row.appendChild(h);
+a.forEach(function(x){var p=el('button','wd',String(x.w).toLowerCase());p.type='button';p.onclick=function(e){e.stopPropagation();var on=p.classList.contains('on');row.querySelectorAll('.wd').forEach(function(q){q.classList.remove('on')});mn.hidden=on||!(x.d||x.b);if(!on){p.classList.add('on');mn.textContent=[x.d,x.b].filter(Boolean).join(' · ')}};row.appendChild(p)});
+box.onclick=function(e){e.stopPropagation()};box.append(row,mn);return box}cl=rl('s','Closest words');an=rl('a','Antonyms');
+ if(b){b.hidden=!cfg.bn;c.appendChild(b)}if(ex){ex.hidden=!cfg.ex;c.appendChild(ex)}if(cl){cl.hidden=!cfg.cl;c.appendChild(cl)}if(an){an.hidden=!cfg.cl;c.appendChild(an)}
  var ch=el('div','ch');
  c._ch={};function chip(l,t,key){if(!t)return;var k=el('button',t.hidden?'':'on',l);k.type='button';k.onclick=function(e){e.stopPropagation();t.hidden=!t.hidden;k.classList.toggle('on',!t.hidden)};ch.appendChild(k);c._ch[key]=[t,k]}
- chip('Bangla',b,'bn');chip('Example',ex,'ex');chip('Closest',cl,'cl');if(ch.children.length)c.appendChild(ch);
+ chip('Bangla',b,'bn');chip('Example',ex,'ex');chip('Closest words',cl,'cl');chip('Antonyms',an,'an');if(ch.children.length)c.appendChild(ch);
  c.addEventListener('click',function(){if(cfg.cover)c.classList.toggle('cv');else c.classList.toggle('open')});
  return c;
 }
@@ -18582,7 +18594,7 @@ function picker(o){var vs=String(o.value==null?'':o.value),cur=null;o.items.forE
 function open(scope){if(window.__IQ_ALBKEEP){window.__IQ_ALBKEEP=0}else{window.__IQ_ALBONLY=0}init();mkui();if(ROOT)close();BS=books();if(!BS.length)return;if(scope)OPT.scope=scope;var A=window.__IQAPP;
  OVS=D.body.style.overflow;
  var PVC=null,stat=h('div',{class:'vc-fname'}),bar=h('i'),barw=h('div',{class:'mpx-bar'},bar),pvw=h('div',{class:'mpx-pv'}),ifr=h('iframe',{title:'Preview'}),pgIn=h('input',{class:'pdf3-in mpx-pg',type:'number',min:1,value:1,'aria-label':'Go to page'}),pn=h('span',{class:'pdf-pn'}),info=h('small',{class:'mpx-info'},'Books \u00b7 sets \u00b7 roots \u00b7 collections'),cur=0;var ph=h('div',{class:'mpx-ph'},'Choose a book and a set \u2014 the live preview appears here.'),pvSel=h('select',{class:'pdf3-in',style:'width:100%;margin-top:6px',hidden:true,'aria-label':'Preview chapter'}),pvIdx=0;pvSel.onchange=function(){pvIdx=+pvSel.value;cur=0;startPreview()};loadCustom().then(function(){if(ROOT)buildFonts()});var zp=h('div',{class:'mpx-zp'},ifr);pvw.append(zp,ph);pvw.style.touchAction='pan-y';var nav,stage,Z=1,sx=null,sy=0;pvw.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY});pvw.addEventListener('pointerup',function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Z===1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)show(cur+(dx<0?1:-1))});pvw.addEventListener('pointercancel',function(){sx=null});
- var albBox=h('div',{class:'vc-finebox',hidden:true}),chooser=h('div'),styles=h('div'),optsHost=h('div'),pageHost=h('div'),fontHost=h('div'),pracBox=h('div',{class:'vc-finebox',hidden:true}),exBox=h('div',{class:'vc-finebox',hidden:true}),
+ var picBox=h('div'),albBox=h('div',{class:'vc-finebox',hidden:true}),chooser=h('div'),styles=h('div'),optsHost=h('div'),pageHost=h('div'),fontHost=h('div'),pracBox=h('div',{class:'vc-finebox',hidden:true}),exBox=h('div',{class:'vc-finebox',hidden:true}),
   save=h('button',{class:'vc-btn',type:'button'},'Generate PDF'),prt=h('button',{class:'vc-chip',type:'button',style:'width:100%;justify-content:center;margin-top:6px'},'Print / system PDF dialog');
  function seg(opts,get,set){var w=h('div',{class:'vc-seg fmt pdf-seg',role:'group',style:'display:flex;flex-wrap:wrap;gap:6px'});opts.forEach(function(p){var b=h('button',{class:'vc-chip',type:'button',style:'flex:0 0 auto',"aria-pressed":String(get()===p[0]),onclick:function(){set(p[0]);[].forEach.call(w.children,function(x,i){x.setAttribute('aria-pressed',String(get()===opts[i][0]))});changed()}},p[1]);w.append(b)});return w}
  function sw(label,k,after){var b=h('button',{class:'vc-sw',type:'button',role:'switch','aria-checked':String(!!OPT[k]),onclick:function(){OPT[k]=OPT[k]?0:1;b.setAttribute('aria-checked',String(!!OPT[k]));if(after)after();changed()}},h('b',null,label),h('i'));return b}
@@ -18634,7 +18646,7 @@ function fontOpts(g){var base={word:[['def','Style default'],['rag','Ragnar Goth
   OPT.st===5?null:step('Examples per word','nEx',0,6),OPT.st===5?null:step('Contexts per word','nCx',0,3),OPT.st===5?null:step('Close & opposite words','nRel',0,6),OPT.st===5?null:step('Exam questions per word','nQ',0,4),OPT.st===5||!AD('lesson')?null:lab('From the lesson card'),OPT.st===5||!AD('lesson')?null:sw('Meaning cue','lcCue'),OPT.st===5||!AD('lesson')?null:sw('Key sentence','lcKey'),OPT.st===5||!AD('lesson')?null:sw('Mnemonic','lcMn'),OPT.st===5||!AD('lesson')?null:sw('Collocations','lcCol'),OPT.st===5||!AD('lesson')?null:sw('Visual clue','lcVis'),
   OPT.st===5?h('p',{class:'mpx-note'},'Quick Revision Sheet: one line per word. Turn on the example column if you want a sentence beside each meaning.'):null)}
  var anOpts=buildOpts;buildOpts=function(){anOpts.apply(this,arguments);if(OPT.st===11)optsHost.append(lab('Exam questions under each word'),seg([['all','All'],['8','Up to 8'],['4','Up to 4'],['0','None']],function(){return OPT.anQ||'all'},function(v){OPT.anQ=v}))};
- function buildAlb(){albBox.replaceChildren(sw('Word Album at a Glance','alb'),h('button',{type:'button',class:'vc-sw',style:'margin:6px 0','aria-pressed':String(!!window.__IQ_ALBONLY),onclick:function(){window.__IQ_ALBONLY=window.__IQ_ALBONLY?0:1;OPT.alb=1;buildAlb();changed()}},'Visual Gallery book \u00b7 pictures only'),h('div',{class:'mpx-note'},'The last page of every set: a picture for every word, side by side.'),lab('Pictures beside words'),seg([[0,'Auto'],[1,'Square'],[3,'B and W'],[5,'Color'],[4,'V4'],[6,'V6']],function(){return OPT.picIn||0},function(v){OPT.picIn=v}),lab('Album pictures'),seg([[0,'Auto'],[4,'V4'],[6,'V6'],[1,'V1'],[3,'V3'],[5,'V5'],[2,'Wide']],function(){return OPT.picAlb||0},function(v){OPT.picAlb=v}),h('div',{class:'mpx-note'},'Auto: black & white uses V3 beside words and V4 in the album; colour uses V5 and V6.'),lab('Page size'),seg([[1,'Compact \u00b7 fits one page'],[2,'Larger \u00b7 more pages'],[3,'Poster \u00b7 biggest']],function(){return OPT.albn||1},function(v){OPT.albn=v}),lab('Position on the page'),seg([[0,'Top'],[1,'Centre']],function(){return OPT.albm||0},function(v){OPT.albm=v}),lab('Word under picture'),seg([[0,'No'],[1,'Yes']],function(){return OPT.albc||0},function(v){OPT.albc=v}),lab('Border'),seg([[0,'Fine line'],[1,'Dashed cutting line']],function(){return OPT.albf||0},function(v){OPT.albf=v}))}
+ function buildAlb(){picBox.replaceChildren(lab('Pictures beside words'),seg([[0,'Auto'],[1,'Square'],[3,'B and W'],[5,'Color'],[4,'V4'],[6,'V6']],function(){return OPT.picIn||0},function(v){OPT.picIn=v}));albBox.replaceChildren(sw('Word Album at a Glance','alb'),h('button',{type:'button',class:'vc-sw',style:'margin:6px 0','aria-pressed':String(!!window.__IQ_ALBONLY),onclick:function(){window.__IQ_ALBONLY=window.__IQ_ALBONLY?0:1;OPT.alb=1;buildAlb();changed()}},'Visual Gallery book \u00b7 pictures only'),h('div',{class:'mpx-note'},'The last page of every set: a picture for every word, side by side.'),lab('Album pictures'),seg([[0,'Auto'],[4,'V4'],[6,'V6'],[1,'V1'],[3,'V3'],[5,'V5'],[2,'Wide']],function(){return OPT.picAlb||0},function(v){OPT.picAlb=v}),h('div',{class:'mpx-note'},'Auto: black & white uses V3 beside words and V4 in the album; colour uses V5 and V6.'),lab('Page size'),seg([[1,'Compact \u00b7 fits one page'],[2,'Larger \u00b7 more pages'],[3,'Poster \u00b7 biggest']],function(){return OPT.albn||1},function(v){OPT.albn=v}),lab('Position on the page'),seg([[0,'Top'],[1,'Centre']],function(){return OPT.albm||0},function(v){OPT.albm=v}),lab('Word under picture'),seg([[0,'No'],[1,'Yes']],function(){return OPT.albc||0},function(v){OPT.albc=v}),lab('Border'),seg([[0,'Fine line'],[1,'Dashed cutting line']],function(){return OPT.albf||0},function(v){OPT.albf=v}))}
  function buildPrac(){pracBox.replaceChildren(sw('Practice after each set','prac'),h('div',{class:'mpx-note'},'Built from the set\u2019s own words each time you print. Choose the kinds of items:'));var w=h('div',{class:'vc-seg fmt pdf-seg',style:'flex-wrap:wrap'});
   PTYPES.forEach(function(p){w.append(h('button',{class:'vc-chip',type:'button','aria-pressed':String((OPT.ptypes||[]).indexOf(p[0])>=0),onclick:function(){var a=OPT.ptypes||[],i=a.indexOf(p[0]);if(i>=0)a.splice(i,1);else a.push(p[0]);OPT.ptypes=a;this.setAttribute('aria-pressed',String(i<0));changed()}},p[1]))});pracBox.append(w,h('div',{style:'height:8px'}),lab('Questions per kind'),seg([[3,'3'],[5,'5'],[8,'8'],[12,'12']],function(){return OPT.pq},function(v){OPT.pq=v}))}
  function buildEx(){exBox.replaceChildren(lab('Mastery exams per set'),seg([[0,'None'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],function(){return OPT.xn},function(v){OPT.xn=v}),h('p',{class:'mpx-note'},'Every exam is different: it mixes real past-exam questions with new ones made from the set\u2019s words.'),lab('Length'),seg([[20,'Short \u00b7 20'],[36,'Standard \u00b7 36'],[50,'Long \u00b7 50']],function(){return OPT.xsize},function(v){OPT.xsize=v}),h('div',{style:'height:8px'}),lab('Answer keys'),seg([['each','After each exam'],['end','At the back of the book']],function(){return OPT.keyAt},function(v){OPT.keyAt=v}),sw('Bangla explanations in keys','why'))}
@@ -18725,8 +18737,8 @@ function fontOpts(g){var base={word:[['def','Style default'],['rag','Ragnar Goth
    sw('Day tasks (use the new words, match the meanings)','spDx'),sw('Week review (match words and idioms)','spRv'),sw('Sensible sentences','spSs'),sw('Story task','spSt'),sw('Fill-up table','spFt',buildSp),
    OPT.spFt?seg([['bn','See the word \u00b7 write the meaning'],['wd','See the meaning \u00b7 write the word']],function(){return OPT.spFm},function(v){OPT.spFm=v}):null,
    keys[0],keys[1])}
- ctl.append(spCard,card('sel','What to print',[chooser]),card('des','Book style',[styles]),card('des','Page, colour and sharpness',[pageHost]),card('des','Fonts and sizes',[fontHost]),
-  card('con','On each word',[optsHost]),card('con','Exercises under each word',[wxHost]),card('con','After each set',[det('Practice section',pracBox),det('Mastery exams',exBox),det('Word Album at a Glance',albBox)]),
+ ctl.append(spCard,card('sel','What to print',[chooser]),card('des','Book style',[styles,h('button',{type:'button',class:'vc-chip iqfl-b',style:'width:100%;justify-content:center;margin-top:10px',onclick:function(){window.IQFlash&&IQFlash.open()}},'Print flash cards')]),card('des','Page, colour and sharpness',[pageHost]),card('des','Fonts and sizes',[fontHost]),
+  card('con','On each word',[optsHost]),card('con','Exercises under each word',[wxHost]),card('con','After each set',[picBox,det('Practice section',pracBox),det('Mastery exams',exBox),det('Word Album at a Glance',albBox)]),
   card('bok','Pages of the book',[extras]),card('bok','Big books',[volHost]),nxt);
  buildSp();
  stage=h('div',{class:'vc-stage mpx-stage'},zc,pvb,pc,pvSel,tabbar);
@@ -20067,7 +20079,7 @@ window.IQRA_PICS_CONFIG = {
 .sf-qt .sf-qm{display:none}
 .sf-qt .sf-ql{display:block;margin:0 0 3px;font-family:"Times New Roman",Tinos,"Liberation Serif",Times,serif;font-size:11.5px;font-weight:700;letter-spacing:.14em}
 .sf-qt blockquote{font-family:"Times New Roman",Tinos,"Liberation Serif",Times,serif;font-size:16.5px;line-height:1.55;padding-left:0;text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;color:inherit;opacity:.92}
-.sf-pk{display:block;position:absolute;right:-8px;top:-31px;width:52px;height:52px;background-image:url(data/owls.webp?v=1);background-size:832px 832px;background-repeat:no-repeat;background-position:calc(var(--c)*-52px) calc(var(--r)*-52px);transform:rotate(6deg);filter:drop-shadow(0 2px 2px rgba(60,40,20,.18));pointer-events:none}
+.sf-pk{display:block;position:absolute;right:-8px;top:-31px;width:52px;height:52px;display:none!important;background-size:832px 832px;background-repeat:no-repeat;background-position:calc(var(--c)*-52px) calc(var(--r)*-52px);transform:rotate(6deg);filter:drop-shadow(0 2px 2px rgba(60,40,20,.18));pointer-events:none}
 .sf-dg-m,[data-sfm=dark] .sf-dg-m{background:none!important;box-shadow:none!important;border-radius:0;padding:0 2px!important;margin-top:4px!important}
 .sf-dg-ind{gap:5px!important;margin-top:3px!important;padding:3px 0!important}
 .sf-dg-ind b,[data-sfm=dark] .sf-dg-ind b{width:5px!important;min-width:0!important;height:5px!important;padding:0!important;border-radius:5px!important;font-size:0!important;line-height:0!important;background:rgba(36,80,60,.28)!important;color:transparent!important;transition:width .35s,background .35s!important}
@@ -20333,7 +20345,7 @@ html body article.wcard.lw .stack>.gretags.gsep{transform:translateX(var(--iq-st
 .xq-q{text-align:justify;text-justify:inter-word}
 .xq-q .dd-ul{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
 .wp-as .wp-cap.dd-click{cursor:pointer}.wp-as .wp-cap.on{outline:2px solid var(--brand);outline-offset:1px}
-html body article.wcard.lw:not(.iqpic-abs-host) .head .iqpic-slot{--iqpic-px:120px!important;border-width:2px;border-radius:14px}
+html body article.wcard.lw:not(.iqpic-abs-host) .head .iqpic-slot{--iqpic-px:114px!important;border-width:2px;border-radius:14px}
 @media(max-width:600px){html body main.wrap.lb-has{margin-left:-10px!important;margin-right:-10px!important;max-width:none!important;width:auto!important}}
 </style>
 <script id="iq-dict-js">IQLZ.later(function(){
@@ -21068,7 +21080,7 @@ var seen=new WeakSet();function hook(){['gra-root','sc5-root','gsc5-root'].forEa
 hook();new MutationObserver(hook).observe(document.body,{childList:true})});</script>
 
 <script id="iq-wshare">(function(){'use strict';
-var st=document.createElement('style');st.textContent='.iq-ws{display:inline-grid;place-items:center;width:32px;height:32px;margin-left:8px;vertical-align:middle;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;padding:0;cursor:pointer}.iq-ws svg{width:16px;height:16px}';document.head.appendChild(st);
+var st=document.createElement('style');st.textContent='.iq-ws{display:inline-grid;place-items:center;width:27px;height:27px;margin-left:5px;vertical-align:middle;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;padding:0;cursor:pointer}.iq-ws svg{width:14px;height:14px}';document.head.appendChild(st);
 var I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 function find(t){var A=window.__IQAPP,F=A&&A.FOLDERS||[],c=A&&A.CUR,o=F[c]?[F[c]].concat(F):F;for(var i=0;i<o.length;i++){var w=(o[i].words||[]).find(function(x){return String(x.w).toLowerCase()===t});if(w)return[w,o[i].name]}}
 function scan(){document.querySelectorAll('article.wcard.lw .head .word').forEach(function(e){if(e.querySelector('.iq-ws'))return;var t=e.textContent.trim().toLowerCase();if(!find(t))return;var b=document.createElement('button');b.type='button';b.className='iq-ws';b.innerHTML=I;b.setAttribute('aria-label','Share '+t+' as a V-card');b.onclick=function(ev){ev.stopPropagation();var r=find(t);if(window.VCard&&r)VCard.open(r[0],{folder:r[1]});};e.appendChild(b);});}

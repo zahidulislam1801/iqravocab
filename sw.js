@@ -8,7 +8,7 @@
    Bump VERSION only if you ever want to force-delete every saved file. */
 var VERSION='iq-v9';
 var DATA='iqdata';   /* code and word data: saved once per version */
-var CORE=['manifest.webmanifest','icon-192.png','data/owls.webp?v=1'];
+var CORE=['manifest.webmanifest','icon-192.png'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 var NET_WAIT=6000;   /* ms to wait for the network before falling back to the saved copy */
 var ASSET=/(?:data\/(?:pack\d\.js|d\/[\w-]+\.json)|code\/[\w-]+\.js)\?v=\w+/g;
