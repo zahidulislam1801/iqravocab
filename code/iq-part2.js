@@ -502,6 +502,7 @@ async function showBeat(s,b,bi){
   pim=document.createElement('img');pim.alt='';pim.decoding='async';pim.draggable=false;
   stg=h('div',{class:'rxpst','aria-hidden':'true'});stg.append(pim);box.append(stg);
   try{await Promise.race([window.IqraMedia.show(pim,pit),sleep(3500)]);}catch(e){}
+  try{if(pit.m){const u=[].concat(window.IqraMedia.urls(pit,'m'));const nx=i=>{if(i>=u.length)return;const t=new Image();t.onload=()=>{pim._rank=3;pim.src=u[i];pim.style.filter='';};t.onerror=()=>nx(i+1);t.src=u[i];};nx(0);}}catch(e){}
   if(!R.box||!R.box.isConnected||!pim.getAttribute('src')){stg.remove();return;}}
  if(old&&old.isConnected){old.classList.remove('settled');old.classList.add('out');await sleep(RED()?100:360);old.remove();}
  if(!box.isConnected)return;

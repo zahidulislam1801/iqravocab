@@ -221,7 +221,7 @@ function messages(c){
   add('e2',2,`You made time today${nm(n)}.`,'That alone is a win. Now make it count.',eve);
   add('e3',2,`Assalamu alaikum${nm(n)}.`,'Settle in. Tonight there is no hurry.',eve);
   add('n1',2,`Studying late${nm(n)}?`,'A few words, then a good rest.',night);
-  add('n2',2,`Night owl${nm(n)}.`,'Keep it light. Sleep locks memory in.',night);
+  add('n2',2,`Late night${nm(n)}.`,'Keep it light. Sleep locks memory in.',night);
   add('n3',2,`Still up${nm(n)}?`,'Short and sweet tonight. Future you says thanks.',night);
   /* any time */
   add('g1',1,`Welcome back${nm(n)}.`,'Good to have you here again.');

@@ -285,11 +285,16 @@ function folderStats(f){
   const n=f.words.length,sum=f.words.reduce((a,w)=>a+bx(w.i),0);
   return{n,pct:Math.round(sum/(4*n)*100),secure:f.words.filter(w=>bx(w.i)>=3).length,started:f.words.filter(w=>pw[w.i]).length};
 }
+function exFix(){var M=window.IQ_EXFIX||{};FOLDERS.forEach(function(f){(f.words||[]).forEach(function(w){var t=!w._fx&&M[String(w.w).toLowerCase()];if(!t)return;var x=w.x||(w.x=[]);if(x.some(function(y){return y.n>0&&!y.l&&iqForm.fits(y,w)}))return;var m=t.match(/^(.*)\{(.*)\}(.*)$/);w._fx=1;x.push({s:[['t',m[1]],['h',m[1]?m[2]:m[2].charAt(0).toUpperCase()+m[2].slice(1)],['t',m[3]]],n:x.length+1});});});}
+/* Bangla gloss for hard words inside examples: only words that are headwords in the app, using the app's own Bangla meaning */
+var GL=null,GLN=0;function exGloss(){var n=0;FOLDERS.forEach(function(f){n+=(f.words||[]).length});if(n!==GLN){GLN=n;GL=new Map();FOLDERS.forEach(function(f){(f.words||[]).forEach(function(w){var k=String(w.w||'').toLowerCase(),b=String(w.b||'').split(/[;,।(\/]/)[0].trim();if(b&&/^[a-z]{6,}$/.test(k)&&!GL.has(k))GL.set(k,b)})})}
+var f=FOLDERS[CUR];(f&&f.words||[]).forEach(function(w){var head=String(w.w||'').toLowerCase();(w.x||[]).forEach(function(x){if(x._gl||!x.s||x.s.some(function(g){return g[0]==='g'}))return;x._gl=1;var c=0,out=[];x.s.forEach(function(g){if(g[0]!=='t'){out.push(g);return}var buf='';String(g[1]).split(/([A-Za-z]+)/).forEach(function(t){var l=t.toLowerCase(),b=c<3&&l!==head&&(GL.get(l)||GL.get(l.replace(/s$/,''))||GL.get(l.replace(/ed$/,''))||GL.get(l.replace(/d$/,'')));if(b){c++;if(buf)out.push(['t',buf]);buf='';out.push(['g',t,b])}else buf+=t});if(buf)out.push(['t',buf])});x.s=out})})}
 function useFolder(k){
+  exFix();
   if(!FOLDERS[k])k=0;
   CUR=k;const f=FOLDERS[k];
   W=f.words;QZ=f.quizzes;SETN=f.sets;REL=f.rel;
-  bindFolder();QSRC=buildQSRC();
+  exGloss();bindFolder();QSRC=buildQSRC();
   S.folder=k;S.set=0;S.study=null;S.prac=null;S.quiz=null;
 }
 
@@ -1546,12 +1551,12 @@ function add(b,s){
  if(/ic$/.test(b))return b+'k'+s;
  return dbl(b)?b+b.slice(-1)+s:b+s;
 }
-function fits(x,w){var h=(x&&x.s||[]).filter(function(g){return g[0]==='h'})[0];if(!h)return false;var f=String(h[1]||'').toLowerCase(),head=String(w.w||'').toLowerCase();return f===head||['ing','ed','en','s','ly'].some(function(s){return add(head,s)===f||((s==='ing'||s==='ed')&&(f===head+s||f===head+head.slice(-1)+s));});}
+function fits(x,w){var h=(x&&x.s||[]).filter(function(g){return g[0]==='h'})[0];if(!h)return false;var f=String(h[1]||'').toLowerCase(),head=String(w.w||'').toLowerCase().split(' or ')[0];return f===head||['ing','ed','en','s','ly'].some(function(s){return add(head,s)===f||((s==='ing'||s==='ed')&&(f===head+s||f===head+head.slice(-1)+s));});}
 /* a headword that is already inflected (reprimanded, enduring) is never inflected a second time */
 function done(w,s){var v=s==='ed'||s==='en'||s==='ing';
  if(/^(embed|shred|bring|sting|cling|fling|spring|string|swing|sling|wring)$/.test(w))return false;
  return /^(ed|en|ing|s|ly)$/.test(s)&&(/[^e]ed$/.test(w)&&w.length>=5||/ing$/.test(w)&&w.length>=6&&s!=='ly'||v&&/([^siua]s|less|ness|ous|ive|ful|ress)$/.test(w)&&!/(press|dress)$/.test(w));}
-var form=function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w),w=lo(o.w);
+var form=function(ex,ans,o){var lo=function(v){return String(v||'').toLowerCase()},h=(ex&&ex.s||[]).filter(function(g){return g[0]==='h'})[0],f=h?lo(h[1]):'',head=lo(ans.w).split(' or ')[0],w=lo(o.w);
 if(!f||o.i===ans.i)return f||w;
 if(o.t&&ans.t&&o.t!==ans.t)return w;
 if(f===head)return w;
