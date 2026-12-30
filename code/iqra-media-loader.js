@@ -60,7 +60,7 @@
   };
   function whenVisible(el) {
     return new Promise(function (ok) {
-      if (!g.IntersectionObserver) return ok();
+      if (!g.IntersectionObserver || el._eager) return ok();
       var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); ok(); } }, { rootMargin: "400px" });
       io.observe(el);
     });
@@ -153,7 +153,7 @@
     var self=this;return fromFolder(it).then(function(u){if(u){img.alt=it.w;img._rank=1;img.src=u;}else return showNet.call(self,img,it);});
   };
   function showNet(img, it) {           // ঝাপসা → (মোবাইল: ২৫০px / ডেস্কটপ: ৪০০px, পর্দায় আসার সময়)
-    img.alt = it.w; img.decoding = "async"; img.loading = "lazy";
+    img.alt = it.w; img.decoding = "async"; img.loading = img._eager ? "eager" : "lazy";
     var tier = (IM.desktop() && it.td) ? "td" : "t";
     function net() { return loadInto(img, IM.urls(it, tier), "iqm_" + tier, tier === "td" ? 2 : 1).catch(function (e) { if (tier === "td") return loadInto(img, IM.urls(it, "t"), "iqm_t", 1); throw e; }); }
     function viaPack(co) { return fromPack(it, co).then(function (u) { if (!u) throw new Error("প্যাকে নেই"); if ((img._rank || 0) <= 1) { img._rank = 1; img.src = u; } }); }

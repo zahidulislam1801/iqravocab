@@ -49,16 +49,17 @@
     if (WJ) return WJ;
     var bases = ((IM.idx && IM.idx.bases && IM.idx.bases.site) || C.sites || []).filter(function (x) { return /^https?:\/\//.test(x); });
     var i = 0;
-    WJ = new Promise(function (ok) {
+    WJ = new Promise(function (ok, no) {
       (function next() {
-        if (i >= bases.length) return ok({});
-        fetch(bases[i++].replace(/\/$/, '') + '/manifest/words.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(ok, next);
+        if (i >= bases.length) { WJ = null; return no(new Error('words.json')); }
+        var c = window.AbortController ? new AbortController() : null; if (c) setTimeout(function () { c.abort(); }, 20000);
+      fetch(bases[i++].replace(/\/$/, '') + '/manifest/words.json', c ? { signal: c.signal } : {}).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(ok, next);
       })();
     });
     return WJ;
   }
   var LC = {};   /* lookup cache: word|folder -> item (lets the picture slot appear synchronously) */
-  setTimeout(function () { try { wordsJson(); } catch (e) { } }, 0);
+  setTimeout(function () { try { wordsJson().catch(function () { }); } catch (e) { } }, 0);
   function prefetchNext(card) {
     try {
       var z = $(A.ztgl, card), c = ctx(card), FL = A.folders && A.folders(); if (!z || !c || !FL) return;
@@ -83,10 +84,10 @@
       var hits = ws[w] || [], order = [];
       if (folderSlug) order.push(folderSlug);
       hits.forEach(function (h) { if (order.indexOf(h[0]) < 0) order.push(h[0]); });
-      var i = 0;
+      var i = 0, bad = false;
       return (function next() {
-        if (i >= order.length || i >= 8) return null;
-        return IM.find(w, order[i++]).then(function (it) { return sameWord(it, w) ? it : next(); }, next);
+        if (i >= order.length || i >= 8) { if (bad) throw new Error('manifest'); return null; }
+        return IM.find(w, order[i++]).then(function (it) { return sameWord(it, w) ? it : next(); }, function () { bad = true; return next(); });
       })();
     });
   }
