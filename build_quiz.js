@@ -3,6 +3,7 @@
    on the quiz site. Run: node build_quiz.js */
 var fs=require('fs');
 var s=fs.readFileSync('index.html','utf8');
+fs.writeFileSync('app-full.txt',s);   /* the full app, for ?q= quiz links on this site */
 var a=s.indexOf('<script id="iq-quizkit"');
 if(a<0){console.error('Quiz kit not found in index.html - build stopped.');process.exit(1);}
 var e=s.indexOf('>',a),tag=s.slice(a,e+1),m=tag.match(/src="(code\/[\w-]+\.js)/);
