@@ -88,11 +88,12 @@ jobs:
             convert icon-maskable-512.png -resize ${i}x${i} -background none -gravity center -extent ${f}x${f} "$M/ic_launcher_foreground.png"
           done
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' "$BG" > $RES/values/ic_launcher_background.xml
-          for f in $(find $RES -name 'splash*.png'); do
-            w=$(identify -format '%w' "$f"); hh=$(identify -format '%h' "$f")
-            m=$((w<hh?w:hh)); l=$((m*28/100))
-            convert -size ${w}x${hh} xc:"$BG" \( icon-512.png -resize ${l}x${l} \) -gravity center -composite "$f"
-          done
+          # splash: a fixed-size logo centred on a colour (a full-screen picture gets stretched on tall phones)
+          find $RES -name 'splash*.png' -delete
+          mkdir -p $RES/drawable $RES/drawable-xxxhdpi
+          convert icon-512.png -resize 384x384 $RES/drawable-xxxhdpi/iq_splash_logo.png
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n    <item android:drawable="@color/ic_launcher_background"/>\n    <item><bitmap android:gravity="center" android:src="@drawable/iq_splash_logo"/></item>\n</layer-list>\n' > $RES/drawable/splash.xml
+          sed -i 's|<item name="android:background">@drawable/splash</item>|&<item name="windowSplashScreenBackground">@color/ic_launcher_background</item>|' $RES/values/styles.xml
 
       - name: Fix app ID and add return link
         run: |
@@ -346,6 +347,12 @@ jobs:
               }
           }
           GRADLE
+
+      - name: Show signing fingerprints (add both in Firebase for one-tap Google sign-in)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: keytool -list -v -keystore android/app/iqra.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E 'SHA1|SHA256' || true
 
       - name: Build APK
         env:
