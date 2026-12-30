@@ -1157,7 +1157,11 @@ function hubModal(){
     ['Edit & backup',[
       btn('pen','Edit text on screen','Tap any word in the app to change it',startEditing,'text'),
       btn('cloud','Backup, text changes, admins','Publish and manage access',adminModal),
-      M?btn('key','Settings','Change the master email and password',settingsModal):null]]
+      M?btn('key','Settings','Change the master email and password',settingsModal):null]],
+    ['Learners & quizzes',[
+      M?btn('users','Learners','Everyone who has joined',late('IQMASTER','users')):null,
+      M?btn('quiz','Quiz links','Copy or open quiz and Set Mastery links',late('IQMASTER','links')):null,
+      M?btn('unlock','Registration','Open, close or limit new accounts',late('IQJOIN','admin')):null]]
   ];
   var kids=[];
   groups.forEach(function(g){var it=g[1].filter(Boolean);if(!it.length)return;kids.push(H('div',{class:'adm-hub-sec'},g[0]));it.forEach(function(b){kids.push(b);});});

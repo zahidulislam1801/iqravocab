@@ -4096,6 +4096,7 @@ function sDemo(k){const pv=E('div',{class:'iqc-pv'}),box=E('div',{class:'iqc-dem
  pv.style.setProperty('--ar',841.89/595.28);
  (async()=>{try{await fontsReady();pv.replaceChildren(draw('cert',{name:WN()||'Your Name Here',inst:WI()||'',sets:[].concat(k),c:0,n:0,p:0,x:{c:29,n:30,p:97},streak:A.streak(),id:'IQ-SAMPLE',fname:FI().name,unit:UNIT(),locked:false,demo:true},0,1.5))}catch(e){box.remove()}})();
  return box}
+window.__IQOSM=function(k){openSetMastery(k)};
 function openSetMastery(k){
  const f=floatCard('iqc-ms'),R=SR(k),P=sPapers(k),aw=sAward(k),sv=mSaved(k),u=lbl(k),nw=(mGroups()[k]||[]).length,
   lo=Math.min(...P.map(a=>a.length)),hi=Math.max(...P.map(a=>a.length));
@@ -4496,7 +4497,8 @@ applyFs();
 initSearch();
 touchDay();
 render();
-window.__IQQLB={start:function(fid,sets,o){var k=-1,i,s;for(i=0;i<FOLDERS.length;i++){if(FOLDERS[i]&&FOLDERS[i].id===fid){k=i;break;}}
+window.__IQQLB={mastery:function(fid,sets){var k=-1,i;for(i=0;i<FOLDERS.length;i++)if(FOLDERS[i]&&FOLDERS[i].id===fid)k=i;if(k<0)return{ok:false};useFolder(k);
+  var s=sets&&sets.length?sets[0]:Math.floor(Math.random()*SETN);if(!(s>=0&&s<SETN))return{ok:false};if(!window.__IQOSM)return{ok:false};window.__IQOSM(s);return{ok:true,set:s};},start:function(fid,sets,o){var k=-1,i,s;for(i=0;i<FOLDERS.length;i++){if(FOLDERS[i]&&FOLDERS[i].id===fid){k=i;break;}}
   if(k<0)return{ok:false,why:'folder'};useFolder(k);o=o||{};var ok=[];
   if(sets&&sets.length){sets.forEach(function(x){if(Number.isInteger(x)&&x>=0&&x<SETN&&ok.indexOf(x)<0)ok.push(x);});}else{for(s=0;s<SETN;s++)ok.push(s);}
   ok.sort(function(a,b){return a-b;});

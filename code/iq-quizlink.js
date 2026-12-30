@@ -49,14 +49,14 @@ function parse(search){var u;try{u=new URLSearchParams(search)}catch(e){return n
   if(n>0)P.n=Math.min(n,999);
   var p=u.get('p');if(p&&PACES[p])P.pace=p;
   var t=u.get('t');if(t&&/^[gmsadbwcroxy]{1,12}$/.test(t)){P.types={gap:false,mean:false,syn:false,ant:false,dw:false,bw:false,wb:false,sm:false,rep:false,opp:false,db:false,bd:false};t.split('').forEach(function(c){P.types[TY[c]]=true})}
+  if(u.get('x')==='m')P.mx=true;
   if(u.get('app')==='0')P.noapp=true;
   return P}
 /* the address printed inside a lesson PDF: spec = the PDF button's spec, sets = 0-based set numbers */
 function pdfUrl(spec,sets){var A=app();if(!A||!A.FOLDERS)return '';
   var fid=spec.k==='bar'?'barrons-1100':((A.FOLDERS[spec.fi]||{}).id);if(!fid)return '';
   var f=A.FOLDERS.filter(function(x){return x&&x.id===fid})[0],total=f&&f.sets;
-  var s=(sets||[]).slice();if(!s.length||(total&&s.length>=total))return link(fid,null);
-  return link(fid,s)}
+  return link(fid,null)}   /* lesson PDFs print only the common link */
 
 /* ---------------- QR (same encoder the certificates use) ---------------- */
 /* ---------- QR encoder (no external libraries) ---------- */
@@ -167,9 +167,8 @@ function land(P){
   var f=folderOf(P.fid);if(!f){failSheet('link');return}
   try{ss()&&ss().setItem(SS,'1')}catch(e){}
   var chip=function(){return E('div',{class:'ql-chip'},[E('b',{text:f.name||'Quiz'}),E('span',{text:setsText(P,f)+(P.n?' \u00b7 '+P.n+' questions':'')})])};
-  var pick=function(){var c=sheet('Choose your exam','New questions every time. Answers and practice come after you finish.');
-    [[25,12,'p'],[40,20,'']].forEach(function(v){c.add(btn(v[0]+' questions',v[1]+' minutes',v[2],function(){c.close();P.n=v[0];P.total=v[1]*60;startNow(P)}))})};
-  var go=function(){appChoice(P,pick)};
+  var pick=function(){P.n=P.n||25;P.total=P.n>=40?1200:P.n*29;if(P.n===25)P.total=720;startNow(P)};   /* the link decides the size */
+  var go=function(){if(P.mx){var B=window.__IQQLB;cleanUrl();if(!B||!B.mastery(P.fid,P.sets).ok)failSheet('sets');return}appChoice(P,pick)};
   if(signed()){go();return}                       /* already signed in: no login screen */
   var s=sheet('Attend the quiz','Choose how you want to take it.');
   s.card.insertBefore(chip(),s.card.children[2]||null);

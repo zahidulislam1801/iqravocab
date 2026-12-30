@@ -11,14 +11,22 @@ function copy(b,u){var ok=function(){b.textContent='Copied';setTimeout(function(
 function linkRow(list,label,u){var r=el('div',ROW),b=el('button',BTN,'Copy');b.type='button';b.onclick=function(){copy(b,u);};r.append(el('span','',label),b);list.append(r);}
 function nsets(f){var s=f&&f.sets;if(typeof s==='function')s=s.call(f);return typeof s==='number'?s:(s&&s.length)||0;}
 function links(){
-  var l=sheet('Quiz links'),A=window.__IQAPP,Q=window.IQQL;
+  var l=sheet('Quiz links'),A=window.__IQAPP,Q=window.IQQL,mx=false;
   var F=((A&&A.FOLDERS)||[]).filter(function(f){return f&&f.id&&f.words&&(f.words.length||f.custom)&&nsets(f)>0;});
   if(!Q||!F.length){l.append(el('p','','Open a word folder once, then try again.'));return;}
-  var pick=el('select','width:100%;padding:10px;border-radius:10px;border:1px solid #8886;margin:0 0 10px;font:600 14px system-ui'),out=el('div');
-  F.forEach(function(f,i){var o=el('option','',f.name||f.id);o.value=i;pick.append(o);});l.append(pick,out);
-  function draw(){var f=F[+pick.value];out.replaceChildren();
-    linkRow(out,'Common link (new random questions each time)',Q.link(f.id,null));
-    for(var i=0;i<nsets(f);i++)linkRow(out,(f.custom?'Week ':'Set ')+(i+1),Q.link(f.id,[i]));}
+  var pick=el('select','width:100%;padding:11px;border-radius:12px;border:1px solid #b08a3e80;background:#fff;color:#222;margin:0 0 8px;font:600 14px system-ui'),tabs=el('div','display:flex;gap:6px;margin:0 0 10px'),out=el('div');
+  F.forEach(function(f,i){var o=el('option','',f.name||f.id);o.value=i;pick.append(o);});
+  var T=['Quiz','Set Mastery'].map(function(n,i){var b=el('button',BTN+';flex:1',n);b.type='button';b.onclick=function(){mx=!!i;draw();};tabs.append(b);return b;});
+  var cnt=el('select',pick.style.cssText);[25,40].forEach(function(v){var o=el('option','',v+' questions');o.value=v;cnt.append(o);});cnt.onchange=function(){draw();};l.append(pick,tabs,cnt,out);
+  function open(f,sets){var B=window.__IQQLB;if(!B)return;var x=pick.closest('[role=dialog]')||l.parentNode.parentNode;if(x&&x!==document.body)x.remove();
+    if(mx)B.mastery(f.id,sets);else B.start(f.id,sets,{n:+cnt.value});}
+  function row(f,label,sets,main){var u=Q.link(f.id,sets,{n:+cnt.value})+(mx?'&x=m':''),r=el('div',ROW+(main?';background:#0d5560;color:#fff':';color:#222')),
+      c=el('button',BTN+(main?';color:#fff;border-color:#fff':''),'Copy'),o=el('button',c.style.cssText,'Open');c.type=o.type='button';c.onclick=function(){copy(c,u);};o.onclick=function(){open(f,sets);};
+    r.append(el('span','flex:1;font-weight:600',label),o,c);out.append(r);}
+  function draw(){var f=F[+pick.value];out.replaceChildren();cnt.style.display=mx?'none':'';
+    T.forEach(function(b,i){var on=mx===!!i;b.style.background=on?'#0d5560':'none';b.style.color=on?'#fff':'#0d5560';});
+    row(f,mx?'Common link (a random set)':'Common link (shuffled questions)',null,true);
+    for(var i=0;i<nsets(f);i++)row(f,(f.custom?'Week ':'Set ')+(i+1),[i]);}
   pick.onchange=draw;draw();}
 function fb(){return Promise.all(['app','firestore'].map(function(n){return import(V+'firebase-'+n+'.js');})).then(function(m){
   var app=m[0].getApps().filter(function(a){return a.name==='[DEFAULT]';})[0];if(!app)throw 0;return {fs:m[1],db:m[1].getFirestore(app)};});}
