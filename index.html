@@ -102,7 +102,7 @@ window.IQLZ={later:function(f){if(st===2||have()){if(st!==2){glue();st=2;}try{f(
 /* the dictionary pack is fetched when a folder, word or search is first opened, not during start-up */
 function go(){setTimeout(function(){if(!st&&!have())fetch(P).then(function(r){return r.blob()}).catch(function(){});},4000);var f=function(e){var t=e.target;if(!t||!t.closest||!t.closest('.folder,.tile,.wcard,.word,input,[type=search]'))return;removeEventListener('click',f,true);setTimeout(load,400);};addEventListener('click',f,true);}
 if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300);});})();
-</script><script id="iq-quizkit" src="code/iq-quizkit.js?v=8dab5168" data-code></script>
+</script><script id="iq-quizkit" src="code/iq-quizkit.js?v=fe8c3c0b" data-code></script>
 <!-- IQ-FIRESTORE-RULES
 RULES FOR FUTURE EDITS (rules): whenever a change needs a new/changed Firestore rule, take the block between the BEGIN and END lines below as the current full rules, apply the change, give the user the full updated rules in one copyable block (also as firestore.rules), AND replace this comment with the updated rules in the delivered index.html. This comment is outside the iq-quizkit script, so build_quiz.js drops it from the quiz site.
 ----- BEGIN firestore.rules (last updated 2026-12-30: security) -----
@@ -2462,7 +2462,7 @@ window.__IQREORD=function(FOLDERS){
 })();
 </script>
 <script src="code/iq-exfix.js?v=ab401440" data-code></script>
-<script src="code/app-4.js?v=bbb6a357" data-code></script>
+<script src="code/app-4.js?v=7d350cdf" data-code></script>
 <style id="iq-home-tweaks">
 /* review bar: smaller orb, a little taller */
 .mktk.rvtk.rvpm{height:66px}
@@ -3212,7 +3212,7 @@ html body .fc-back.wcard .mean>div{padding-top:2px!important;padding-bottom:2px!
  return p.then(function(fj){var v=IM.versions(fj,it.n).filter(function(x){return x.ver===2;})[0];return v||it;},function(){return it;});};})();
 </script><script id="iq-part2" src="code/iq-part2.js?v=1572f472" data-code></script>
 <script src="code/iq-route.js?v=406993f5" data-code></script>
-<script src="code/iq-flash.js?v=bc393f19" data-code></script>
+<script src="code/iq-flash.js?v=bfe906c2" data-code></script>
 <script id="iq-part3">
 /* =====================================================================
    PART 3 · STUDY TIMER (Pomodoro)  (window.IQT)
@@ -13666,8 +13666,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="iq-offline" src="code/iq-offline.js?v=be8ccb25" data-code></script>
 <script id="iq-me" src="code/iq-me.js?v=23d3252a" data-code></script>
 <script id="iq-join" src="code/iq-join.js?v=30684183" data-code></script>
-<script id="iq-master" src="code/iq-master.js?v=23d5f892" data-code></script>
-<script id="iq-quizlink" src="code/iq-quizlink.js?v=9178b4b0" data-code></script>
+<script id="iq-master" src="code/iq-master.js?v=ef925416" data-code></script>
+<script id="iq-quizlink" src="code/iq-quizlink.js?v=d727e100" data-code></script>
 <style id="iq-qrev-css">
 html body .qc .iqq-rel .sy{display:none!important}html body .qc .iqq-rel .rw::before{content:"="!important;display:inline-block!important;font:800 14px/1 system-ui!important;color:#0a8f55!important;width:1.1em;opacity:1!important;position:static!important}html body .qc .iqq-rel.a .rw::before{content:"\2260"!important;color:#d0342c!important}
 html body .qc .iqq-rel .rw{gap:3px!important}html body .qc .iqq-rel .wd{padding:0 6px!important;font-size:11px!important;line-height:17px!important;min-height:0!important;height:auto!important}
