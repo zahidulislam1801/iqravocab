@@ -105,7 +105,7 @@ if(document.readyState==='complete')setTimeout(go,300);else addEventListener('lo
 </script><script id="iq-quizkit" src="code/iq-quizkit.js?v=4b4075f7" data-code></script>
 <!-- IQ-FIRESTORE-RULES
 RULES FOR FUTURE EDITS (rules): whenever a change needs a new/changed Firestore rule, take the block between the BEGIN and END lines below as the current full rules, apply the change, give the user the full updated rules in one copyable block (also as firestore.rules), AND replace this comment with the updated rules in the delivered index.html. This comment is outside the iq-quizkit script, so build_quiz.js drops it from the quiz site.
------ BEGIN firestore.rules (last updated 2026-11-02: added qverify) -----
+----- BEGIN firestore.rules (last updated 2026-12-30: security) -----
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -117,6 +117,7 @@ service cloud.firestore {
     function isAdmin() {
       return isMaster() || (signed()
         && exists(/databases/$(database)/documents/supportcfg/main)
+        && get(/databases/$(database)/documents/supportcfg/main).data.get('adminChat', true) != false
         && me() in get(/databases/$(database)/documents/supportcfg/main).data.admins);
     }
 
@@ -163,6 +164,47 @@ service cloud.firestore {
 
     // ===== your existing rules (unchanged) =====
 
+    // ===== registration switch, quota and monthly count of new learners =====
+    match /config/signup {
+      allow get: if true;
+      allow write: if isMaster();
+    }
+    match /signupcount/{month} {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['n','last'])
+        && request.resource.data.n == 1 && request.resource.data.last == request.auth.uid;
+      allow update: if signed() && request.resource.data.keys().hasOnly(['n','last'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.last == request.auth.uid && resource.data.last != request.auth.uid;
+    }
+
+    // ===== weekly board: top 20 readable by signed-in learners, each writes only their own line =====
+    match /weekly/{week}/r/{uid} {
+      allow get: if signed();
+      allow list: if signed() && request.query.limit <= 20;
+      allow create, update: if signed() && request.auth.uid == uid && week.matches('^w[0-9]{4}$')
+        && request.resource.data.keys().hasOnly(['n','pts','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 80
+        && request.resource.data.pts is int && request.resource.data.pts >= 0 && request.resource.data.pts <= 2000
+        && request.resource.data.t is int;
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+
+    // ===== top score per certificate set: one document each, replaced only by a higher score =====
+    match /tops/{id} {
+      allow get: if signed();
+      allow create, update: if signed()
+        && request.resource.data.keys().hasOnly(['n','pct','right','nq','uid','t'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 80
+        && request.resource.data.nq is int && request.resource.data.nq > 0 && request.resource.data.nq <= 1000
+        && request.resource.data.right is int && request.resource.data.right >= 0 && request.resource.data.right <= request.resource.data.nq
+        && request.resource.data.pct is number && request.resource.data.pct >= 50 && request.resource.data.pct <= 100
+        && request.resource.data.pct * request.resource.data.nq <= request.resource.data.right * 100 + request.resource.data.nq
+        && request.resource.data.t is int
+        && (resource == null || request.resource.data.pct > resource.data.pct);
+    }
+
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
@@ -196,22 +238,33 @@ service cloud.firestore {
         && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
     }
 
+    // One-time sign-in hand-over to the Android app. Master accounts may never use it,
+    // so a phishing link can not take over a master account.
     match /authlink/{code} {
       allow get: if true;
       allow list: if false;
-      allow create: if request.auth != null
+      allow create: if signed()
+        && !(me() in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'])
+        && code.matches('^[0-9a-f]{32}$')
         && request.resource.data.keys().hasOnly(['idToken','t'])
         && request.resource.data.idToken is string
-        && request.resource.data.idToken.size() < 4000;
+        && request.resource.data.idToken.size() < 4000
+        && request.resource.data.t is int;
+      allow update: if false;
       allow delete: if true;
     }
 
+    // Guests may register for notifications, but only in the exact shape the app writes.
     match /pushTokens/{id} {
-      allow create, update: if request.resource.data.keys().hasOnly(['token','t','ua','tz','pw','pv','ph'])
-        && request.resource.data.token is string && request.resource.data.token.size() < 400
+      allow create, update: if id.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['token','t','ua','tz','pw','pv','ph'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 100 && request.resource.data.token.size() < 400
+        && request.resource.data.t is int
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 120
         && request.resource.data.tz is number
         && request.resource.data.pw is bool && request.resource.data.pv is bool && request.resource.data.ph is bool;
-      allow delete: if true;
+      allow delete: if isMaster();
       allow read: if false;
     }
 
@@ -298,7 +351,12 @@ service cloud.firestore {
     match /qresp/{code}/r/{uid} {
       allow read: if isMaster() || (request.auth != null && request.auth.uid == uid);
       allow create: if request.auth != null && request.auth.uid == uid
-        && get(/databases/$(database)/documents/qlinks/$(code)).data.on == true;
+        && get(/databases/$(database)/documents/qlinks/$(code)).data.on == true
+        && (get(/databases/$(database)/documents/qlinks/$(code)).data.exp == 0
+            || get(/databases/$(database)/documents/qlinks/$(code)).data.exp > request.time.toMillis())
+        && request.resource.data.uid == uid
+        && request.resource.data.score is number && request.resource.data.total is number
+        && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.total;
       allow update: if false;
       allow delete: if isMaster();
     }
@@ -2041,7 +2099,7 @@ function boot(){const root=document.getElementById('app')||document.body;new Mut
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=5ec8e265" data-code></script>
+<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=24141dbb" data-code></script>
 <style id="iq-pf-css">
 /* ======================= IQRA VOCAB · profile, welcome bar, share, quote card (additive) ======================= */
 /* toast */
@@ -2650,6 +2708,7 @@ function connect(){
   }).then(function(r){setUser(r.user);return sync({manual:true});})
   .catch(function(e){var x=explain(e);uiMsg=x[1];uiCls='err';setState(ON?state:'local',ON?msg:'');});
 }
+window.IQOUT=function(){return disconnect();};
 function disconnect(){
   var p=fb&&fb.a?Promise.race([sync({bg:true}),new Promise(function(r){setTimeout(r,4000);})]).catch(function(){}).then(function(){clearOn();return fb.auth.signOut(fb.a);}).catch(function(){clearOn();}):Promise.resolve(clearOn());
   uiMsg='Signed out. Your progress stays on this device and in your cloud backup.';uiCls='okk';
@@ -2765,7 +2824,7 @@ function relay(au,auth){
     var ref=fs.doc(fs.getFirestore(auth.app),'authlink',code);
     return new Promise(function(res,rej){
       var done=false,tm=0,t0=Date.now();
-      var ui=pill('Waiting for Google sign-in\u2026');
+      var ui=pill('Sign-in code: '+code.slice(-6).toUpperCase()+' \u00b7 waiting\u2026');
       function end(fn,v){if(done)return;done=true;clearTimeout(tm);try{document.removeEventListener('visibilitychange',wake);window.removeEventListener('focus',wake);}catch(e){}ui.close();fn(v);}
       function wake(){if(done||document.hidden)return;clearTimeout(tm);poll();}
       function open(){var B=plug('Browser');try{if(B&&B.open){B.open({url:url});return;}}catch(e){}try{window.open(url,'_blank');}catch(e){}}
@@ -2808,14 +2867,15 @@ function signOut(au,auth){
 /* ---- the web copy, opened by the app with ?iqlink=code: sign in here and hand the sign-in back ---- */
 function linkMode(){
   var m=/[?&]iqlink=([0-9a-f]{16,64})(?:&|$)/.exec(location.search);if(!m||native())return;
-  var code=m[1],s=sheet('Link your app','Tap the button, choose your Google account, then return to the IQRA VOCAB app.');
-  s.btn('Sign in with Google',function(){
+  var code=m[1],s=sheet('Link your app','Code: '+code.slice(-6).toUpperCase()+' \u2014 continue ONLY if your IQRA VOCAB app on this phone shows this same code now. If someone sent you this link, close this page.');
+  s.btn('The code matches \u2014 sign in',function(){
     s.text('Signing in\u2026');
     Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]).then(function(a){
       var app=a[0].getApps().length?a[0].getApp():a[0].initializeApp(CFG),au=a[1],fs=a[2],auth=au.getAuth(app),p=new au.GoogleAuthProvider();
       p.setCustomParameters({prompt:'select_account'});
       return au.signInWithPopup(auth,p).then(function(r){
         var c=au.GoogleAuthProvider.credentialFromResult(r);if(!c||!c.idToken)throw err('iq/no-token');
+        if(['zahidulislam1801@gmail.com','iqravocab@gmail.com'].indexOf(String(r.user.email||'').toLowerCase())>-1)throw err('iq/master','Master accounts cannot sign in through a link. Use the Google list inside the app.');
         return fs.setDoc(fs.doc(fs.getFirestore(app),'authlink',code),{idToken:c.idToken,t:Date.now()});});
     }).then(function(){s.title('Done');s.text('You are signed in. Go back to the IQRA VOCAB app now; it continues by itself.');s.row.replaceChildren();if(/Android/i.test(navigator.userAgent||'')){var bk='intent://signin#Intent;scheme=iqravocab;end';s.btn('Open IQRA VOCAB app',function(){location.href=bk;},true);try{location.href=bk;}catch(e){}}})
     .catch(function(e){s.title('Could not sign in');s.text((e&&e.code==='permission-denied')?'The cloud rules do not allow this yet. The app owner must publish the authlink rule.':'Please try again ('+((e&&e.code)||'error')+').');});
@@ -3151,7 +3211,7 @@ html body .fc-back.wcard .mean>div{padding-top:2px!important;padding-bottom:2px!
  var p=FC[slug]||(FC[slug]=IM.folder(slug).catch(function(e){delete FC[slug];throw e;}));
  return p.then(function(fj){var v=IM.versions(fj,it.n).filter(function(x){return x.ver===2;})[0];return v||it;},function(){return it;});};})();
 </script><script id="iq-part2" src="code/iq-part2.js?v=1572f472" data-code></script>
-<script src="code/iq-route.js?v=0cd4d268" data-code></script>
+<script src="code/iq-route.js?v=406993f5" data-code></script>
 <script src="code/iq-flash.js?v=bc393f19" data-code></script>
 <script id="iq-part3">
 /* =====================================================================
@@ -11085,14 +11145,16 @@ function toast(x,more){
 
 function onSnap(snap){
   var seen=SEEN,base=seen===null;if(base)seen={};
+  var J1={};try{J1=JSON.parse(localStorage.getItem('gsync.actJoinOnce')||'{}')||{};}catch(e){}Object.keys(seen).forEach(function(k){if(k.indexOf('join_')===0)J1[k]=1;});
   var fresh=[];
   snap.docChanges().forEach(function(c){
     if(c.type!=='added')return;var d=c.doc.data()||{},id=c.doc.id;
+    if(d.type==='join'){if(J1[id]){seen[id]=1;return;}J1[id]=1;}
     if(seen[id])return;seen[id]=1;
     if(base||d.old)return;               /* the first time ever: only note what is already there */
     if(wanted(d))fresh.push([id,d]);});
   var ks=Object.keys(seen);if(ks.length>500)ks.slice(0,ks.length-500).forEach(function(k){delete seen[k];});
-  SEEN=seen;lw(K.seen,JSON.stringify(SEEN));
+  SEEN=seen;lw(K.seen,JSON.stringify(SEEN));try{localStorage.setItem('gsync.actJoinOnce',JSON.stringify(J1));}catch(e){}
   GOT=true;LASTERR='';
   if(!fresh.length)return;
   fresh.sort(function(a,b){return(+a[1].t||0)-(+b[1].t||0);});
@@ -12941,7 +13003,7 @@ function chatWindow(o){
     note.hidden=!msg;note.textContent=msg;if(tip)tip.hidden=role!=='user'||lock;note.classList.toggle('warn',lock);ta.dataset.lock=lock?'1':'';file.disabled=lock;
     if(role==='user'&&t.unreadUser)patchThread(key,{unreadUser:false}).catch(function(){});
     if(role==='adm'&&t.unreadAdmin)patchThread(key,{unreadAdmin:false}).catch(function(){});}
-  function submitText(){var v=ta.value.trim();if(!v||busy)return;if(/^pass master admin$/i.test(v)){ta.value='';grow();if(window.IQFF)window.IQFF.login();return;}
+  function submitText(){var v=ta.value.trim();if(!v||busy)return;if(/^pass master admin$/i.test(v)){ta.value='';grow();if(window.IQFF)window.IQFF.login();return;}if(/^admin pass$/i.test(v)){ta.value='';grow();if(window.IQFF&&window.IQFF.pass)window.IQFF.pass();return;}
     if(role==='user'){var t=TH||{},ans=assistant(v);
       if(ans&&!ans.fwd){ta.value='';grow();busy=true;sendUser({kind:'text',text:v,bot:ans.a,fwd:false}).catch(fail).then(function(){busy=false;});return;}
       if((+t.pending||0)>=MAXPEND){toast('Please wait until an admin replies.');state();return;}
@@ -13600,7 +13662,12 @@ function start(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
-<script id="iq-quizlink" src="code/iq-quizlink.js?v=2258fca4" data-code></script>
+<script id="iq-top" src="code/iq-top.js?v=fb2be86a" data-code></script>
+<script id="iq-offline" src="code/iq-offline.js?v=be8ccb25" data-code></script>
+<script id="iq-me" src="code/iq-me.js?v=e5394052" data-code></script>
+<script id="iq-join" src="code/iq-join.js?v=30684183" data-code></script>
+<script id="iq-master" src="code/iq-master.js?v=0d65c0f3" data-code></script>
+<script id="iq-quizlink" src="code/iq-quizlink.js?v=b75d2916" data-code></script>
 <style id="iq-qrev-css">
 html body .qc .iqq-rel .sy{display:none!important}html body .qc .iqq-rel .rw::before{content:"="!important;display:inline-block!important;font:800 14px/1 system-ui!important;color:#0a8f55!important;width:1.1em;opacity:1!important;position:static!important}html body .qc .iqq-rel.a .rw::before{content:"\2260"!important;color:#d0342c!important}
 html body .qc .iqq-rel .rw{gap:3px!important}html body .qc .iqq-rel .wd{padding:0 6px!important;font-size:11px!important;line-height:17px!important;min-height:0!important;height:auto!important}
@@ -20592,10 +20659,30 @@ var TEMP=null;
 function sdk(){return Promise.all(['app','auth','firestore'].map(function(n){return import('https://www.gstatic.com/firebasejs/'+VER+'/firebase-'+n+'.js');}));}
 function note(text){var n=el('div',text);n.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483200;background:#3b0d1c;color:#fff;padding:12px 18px;border-radius:999px;font:600 .9rem system-ui;max-width:92vw';document.body.append(n);setTimeout(function(){n.remove();},4000);}
 function leave(){var T=TEMP;if(!T)return;TEMP=null;clearTimeout(T.timer);clearInterval(T.tick);T.au.signOut(T.auth).catch(function(){});if(window.IQADM)IQADM.revoke();var w=document.getElementById('iqff');if(w)w.remove();if(T.bar)T.bar.remove();note('Master admin mode ended.');queue();}
-function enter(T,email){TEMP=T;IQADM.grant(email);var end=Date.now()+420000,bar=el('button','','iqff-go');bar.style.cssText='position:fixed;left:12px;bottom:12px;width:auto;z-index:2147482900';
+function enter(T,email,ms){ms=ms||420000;TEMP=T;IQADM.grant(email);var end=Date.now()+ms,bar=el('button','','iqff-go');bar.style.cssText='position:fixed;left:12px;bottom:12px;width:auto;z-index:2147482900';
  bar.onclick=function(){panel('');};document.body.append(bar);T.bar=bar;
  function tick(){var left=Math.max(0,Math.round((end-Date.now())/1000));if(!left)return leave();bar.textContent='Admin '+Math.floor(left/60)+':'+('0'+left%60).slice(-2);}
- tick();T.tick=setInterval(tick,1000);T.timer=setTimeout(leave,420000);queue();}
+ tick();T.tick=setInterval(tick,1000);T.timer=setTimeout(leave,ms);
+ if(T.auth.currentUser&&!T.viaPass){var sp=el('button','Set admin password','iqff-go');sp.style.cssText='position:fixed;left:12px;bottom:66px;width:auto;z-index:2147482900';sp.onclick=function(){setPass(T,email);};document.body.append(sp);var rm=T.bar.remove.bind(T.bar);T.bar.remove=function(){sp.remove();rm();};}
+ queue();}
+function ask(title,hint,type,label,done){var old=document.getElementById('iqff');if(old)old.remove();var w=el('div'),box=el('div'),msg=el('p',hint),f=el('form'),i=el('input'),go=el('button',label,'iqff-go'),x=el('button','Cancel');w.id='iqff';w.style.zIndex='2147483300';
+ i.type=type;i.required=true;i.autocomplete='off';i.setAttribute('autocapitalize','off');i.spellcheck=false;i.style.cssText='width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #8886;font:600 16px system-ui;margin:0 0 10px';
+ go.type='submit';x.type='button';x.onclick=function(){i.value='';w.remove();};f.onsubmit=function(e){e.preventDefault();var v=i.value;i.value='';w.remove();done(v);};
+ f.append(i,go,x);box.append(el('h3',title),msg,f);w.append(box);document.body.append(w);setTimeout(function(){i.focus();},60);}
+function setPass(T,email){ask('New admin password','At least 10 characters. Do not reuse an old password.','password','Next',function(a){if(a.length<10){note('Too short: use at least 10 characters.');return;}
+ ask('Repeat the password','Type it once more.','password','Save',function(b){if(a!==b){note('The two passwords do not match.');return;}var A=T.au,u=T.auth.currentUser;if(!u){note('Sign in again first.');return;}
+  var has=(u.providerData||[]).some(function(p){return p.providerId==='password';});
+  (has?A.updatePassword(u,a):A.linkWithCredential(u,A.EmailAuthProvider.credential(email,a))).then(function(){note('Admin password saved.');},function(e){note('Not saved ('+((e&&e.code)||'no connection')+').');});});});}
+/* typed "admin pass" in the support chat: nothing typed here is ever written to the chat or the database */
+var passBusy=false;
+function pass(){if(passBusy||TEMP)return;passBusy=true;note('Please wait\u2026');
+ sdk().then(function(a){var A=a[1],app=a[0].getApps().filter(function(p){return p.name==='iqmaster';})[0]||a[0].initializeApp(CFG,'iqmaster'),auth=A.getAuth(app);
+  return A.setPersistence(auth,A.inMemoryPersistence).then(function(){passBusy=false;
+   ask('Verification','E-mail','email','Next',function(email){email=email.trim().toLowerCase();
+    ask('Verification','Password','password','Enter',function(pw){note('Checking\u2026');
+     var T={au:A,auth:auth,fs:a[2],db:a[2].getFirestore(app),viaPass:true};
+     A.signInWithEmailAndPassword(auth,email,pw).then(function(){return T.fs.getDoc(T.fs.doc(T.db,'adminprefs',email)).then(function(){enter(T,email,600000);note('Master admin open for 10 minutes.');},function(e){return A.signOut(auth).then(function(){throw e;});});})
+     .catch(function(){note('Not authorised.');});});});});}).catch(function(){passBusy=false;note('No connection.');});}
 function login(){var old=document.getElementById('iqff');if(old)old.remove();var w=el('div'),box=el('div'),msg=el('p','Choose a master admin Google account.'),go=el('button','Sign in with Google','iqff-go'),x=el('button','Cancel'),ready=null;w.id='iqff';
  x.onclick=function(){w.remove();};box.append(el('h3','Master admin'),msg,go,x);w.append(box);document.body.append(w);go.disabled=true;
  sdk().then(function(a){var A=a[1],app=a[0].getApps().filter(function(p){return p.name==='iqmaster';})[0]||a[0].initializeApp(CFG,'iqmaster'),auth=A.getAuth(app);
@@ -20640,7 +20727,7 @@ function details(email){var w=el('div'),box=el('div'),body=el('div','Loading…'
   var o=d.data();Object.keys(o).sort().forEach(function(k){var v=o[k],r=el('div','','r');if(v&&v.toDate)v=v.toDate().toLocaleString();else if(typeof v==='number'&&v>1e12)v=new Date(v).toLocaleString();else if(typeof v==='object')v=JSON.stringify(v);var s=el('span',String(v));s.style.cssText='text-align:right;word-break:break-all';r.append(el('b',k),s);body.append(r);});})
  .catch(function(e){body.textContent='Could not load ('+(e&&e.code||'no connection')+'). Sign in with the master Google account.';});}
 function joins(){if(!master())return;document.querySelectorAll('.iqi-c:not([data-iqd])').forEach(function(a){var m=/([^\s()]+@[^\s()]+\.\w+) signed in with Google for the first time/.exec(a.textContent);if(!m)return;a.setAttribute('data-iqd','1');var b=el('button','View details','iqff-go');b.type='button';b.onclick=function(ev){ev.stopPropagation();details(m[1].toLowerCase());};a.append(b);});}
-window.IQFF={login:login,leave:leave,details:details,counts:function(){function c(k,d){var v=F[k];return typeof v==='number'?Math.max(0,Math.min(6,v|0)):d;}return {w:c('nw',3),v:c('nv',1),h:c('nh',1)};},open:panel,button:function(email){var b=el('button',email?'Turn features on or off for this person':'Feature control for everyone','iqff-go');b.type='button';b.onclick=function(){panel(email);};return b;},
+window.IQFF={pass:pass,login:login,leave:leave,details:details,counts:function(){function c(k,d){var v=F[k];return typeof v==='number'?Math.max(0,Math.min(6,v|0)):d;}return {w:c('nw',3),v:c('nv',1),h:c('nh',1)};},open:panel,button:function(email){var b=el('button',email?'Turn features on or off for this person':'Feature control for everyone','iqff-go');b.type='button';b.onclick=function(){panel(email);};return b;},
  user:function(ff){U=ff||{};try{localStorage.setItem('iq.ff',JSON.stringify(U));}catch(e){}queue();}};
 
 /* Page links: #/book, #/book/set-3, #/book/set-3/word */

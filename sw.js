@@ -115,6 +115,11 @@ self.addEventListener('fetch',function(e){
   var same=u.origin===self.location.origin;
   var font=FONT_HOSTS.indexOf(u.hostname)>-1;
   if(!same&&!font)return;                                   /* Firebase, APIs, auth: never touched */
+  if(!same&&r.method==='GET'&&r.destination==='image'&&/iqra-media/.test(u.href)){   /* word pictures: network first, saved small copy when offline */
+    e.respondWith(fetch(r).catch(function(){return caches.open('iqpics').then(function(c){return c.match(u.href).then(function(h){
+      var a=h&&h.headers.get('x-iq-alias');return a?c.match(a):h;}).then(function(h){return h||Response.error();});});}));
+    return;
+  }
   if(same&&/(^|\/)(firebase-messaging-sw|sw)\.js$/.test(u.pathname))return;   /* worker scripts: always straight from the network */
   if(same&&/\/(data\/(pack\d\.js|d\/[\w-]+\.json)|code\/[\w-]+\.js)$/.test(u.pathname)){   /* code and data: saved copy first */
     e.respondWith(caches.open(DATA).then(function(c){return c.match(r).then(function(h){
