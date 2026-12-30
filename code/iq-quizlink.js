@@ -10,7 +10,7 @@
    ============================================================================================ */
 (function(){'use strict';
 if(window.IQQL)return;
-var BASE='https://iqravocab.pages.dev/',SS='iq.ql',PWA='iq.pwa';
+var BASE='https://iqraquiz.pages.dev/',SS='iq.ql',PWA='iq.pwa';
 var TY={g:'gap',m:'mean',s:'syn',a:'ant',d:'dw',b:'bw',w:'wb',c:'sm',r:'rep',o:'opp',x:'db',y:'bd'},PACES={relaxed:1,standard:1,fast:1};
 function ls(){try{return localStorage}catch(e){return null}}
 function ss(){try{return sessionStorage}catch(e){return null}}
