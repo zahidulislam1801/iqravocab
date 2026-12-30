@@ -90,9 +90,10 @@ function recap(words,d){var c=d.ink?INK[OPT.ink]:d.c;return OPT.show.recap?chunk
 /* pictures (largest file of the chosen version), app logo, Iqra ghost letters */
 var LG={o:'M407 65V90M298 114L316 132M516 114L498 132M258 212H282M556 212H532',b:'M376 322V298C376 268 328 252 328 207A79 79 0 0 1 486 207C486 252 438 268 438 298V322Z',g:'M368 190C368 174 376 162 390 156',c:'M387 360H427L421 374Q407 383 393 374Z',k:'M214 332C280 312 360 335 407 392L407 408C350 355 290 340 214 346Z M165 432C190 395 230 372 280 372C335 372 380 405 407 440L407 458C340 418 240 415 165 432Z'};
 var PC={},BR=null;
+window.addEventListener('iqrablur',function(){PC={}});
 async function hd(w,v){var k=w+'|'+v;if(PC[k]!==undefined)return PC[k];var P=window.IqraPics,M=window.IqraMedia,out=null;
   try{var it=await P.lookup(w,'');if(it&&String(it.w||'').toLowerCase()===w){if(v>1&&P.version)it=await P.version(it,v)||it;var urls=[];['f','m'].forEach(function(t){try{urls=urls.concat(M.urls(it,t)||[])}catch(e){}});
-    for(var i=0;i<urls.length&&!out;i++){try{var rs=await fetch(urls[i],{mode:'cors'}),bl=rs.ok&&await rs.blob();if(bl&&bl.size>500){var u=URL.createObjectURL(bl);out=await bake(u,{w:Math.min(1100,(await img(u)).width),matte:'ffffff'});URL.revokeObjectURL(u)}}catch(e){}}}}catch(e){}
+    for(var i=0;i<urls.length&&!out;i++){try{var rs=await fetch(urls[i],{mode:'cors'}),bl=rs.ok&&await rs.blob();if(bl&&bl.size>500){var u0=URL.createObjectURL(bl),u=window.IqraBlur?await IqraBlur.src(u0,it):u0;if(u!==u0)URL.revokeObjectURL(u0);out=await bake(u,{w:Math.min(1100,(await img(u)).width),matte:'ffffff'});URL.revokeObjectURL(u)}}catch(e){}}}}catch(e){}
   if(!out){try{out=await E().pic(w,v)}catch(e){}}if(out)PC[k]=out;return out}
 async function pics(w,d){var br=await brand(d),k=w.w.toLowerCase(),side=null,right=null,main=null;try{side=await E().pic(k,OPT.side)}catch(e){}try{right=await hd(k,OPT.right)}catch(e){}main=await hd(k,1);var wide=null;if(d.lay==='wide')try{wide=await hd(k,2)}catch(e){}return{wide:wide,main:main||right,right:right||main,v3:side,logo:br.logo,gh:br.gh}}
 function adm(){try{return !!(window.IQADM&&IQADM.isMaster&&IQADM.isMaster())}catch(e){return false}}

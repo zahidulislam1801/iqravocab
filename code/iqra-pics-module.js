@@ -428,6 +428,7 @@
     image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/>',
     zoom: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/>',
     down: '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>',
+    blur: '<circle cx="12" cy="8" r="4" stroke-dasharray="2 3"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
   };
   function ic(n) { return '<span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + '</svg></span>'; }
@@ -446,6 +447,11 @@
     });
     return b;
   }
+  function blurRow() {
+    var B = window.IqraBlur, b = el('button', { class: 'mrow', role: 'switch', 'aria-checked': String(!!(B && B.isOn())), type: 'button' }, ic('blur') + '<span class="mt"><b>Blur female characters</b><small style="font-weight:300">Also removes female characters from conversation cards</small></span><span class="msw"></span>');
+    b.addEventListener('click', function () { if (window.IqraBlur) b.setAttribute('aria-checked', String(window.IqraBlur.toggle())); });
+    return b;
+  }
   function buildMenu(body) {
     if ($('#iqpic-menu', body)) return;
     var secs = $$('.msec', body), re = new RegExp('^' + A.menuAfter + '$', 'i'), learn = secs.filter(function (s) { return re.test(s.textContent.trim()); })[0];
@@ -456,6 +462,7 @@
     grp.appendChild(row('Show word pictures', 'A picture at the top right of every word card', 'on', 'image', function (v) { v ? scan() : clearAll(); }));
     grp.appendChild(row('Tap for a big picture', 'Tap the picture on a card to see it larger', 'big', 'zoom'));
     grp.appendChild(galleryRow());
+    grp.appendChild(blurRow());
     if(!/Electron/.test(navigator.userAgent))grp.appendChild(row('All pictures (small, 15 KB each)', 'About 52 MB, one time', 'pre', 'down', function (v) { preload(v); }));
     barEl = el('div', { class: 'iqpic-bar', hidden: '' }, '<i></i>'); grp.appendChild(barEl);
     var note=el('div',{class:'iqpic-status'});note.innerHTML='<b>Word data:</b> already inside the app.<br><b>Pictures by folder</b> ('+(/Electron/.test(navigator.userAgent)?'clear, about 90 KB':'small, about 15 KB')+'):';grp.appendChild(note);

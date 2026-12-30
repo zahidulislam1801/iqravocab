@@ -170,10 +170,10 @@ function openEditor(){
     const v={name:d.name.trim(),nick:d.nick.trim(),email:d.email.trim(),inst:d.inst.trim(),photo:d.photo};
     if(!v.name&&!v.nick){err.textContent='Please tell us your name, or what we should call you.';return;}
     if(v.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)){err.textContent='That email address does not look right.';return;}
-    v.created=old.created||Date.now();
+    v.created=old.created||Date.now();v.edited=Date.now();
     if(!lsSet(KEY,v)){err.textContent='This browser would not let us save the profile (storage is full or blocked).';return;}
-    close();repaintApp();toast('Profile saved. Your certificates and reports will now be filled in for you.');}},el('span',{html:IC.check,style:'display:inline-flex;width:18px'}),'Save profile');
-  const del=el('button',{class:'pf-del',type:'button',onclick:()=>{if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='Tap again to erase';setTimeout(()=>{if(del.isConnected){del.classList.remove('arm');del.textContent='Erase';}},3000);return;}try{localStorage.removeItem(KEY);}catch(e){}close();repaintApp();toast('Profile erased from this device.');}},'Erase');
+    try{window.dispatchEvent(new Event('iq:profilesaved'));}catch(e){}close();repaintApp();toast('Profile saved. Your certificates and reports will now be filled in for you.');}},el('span',{html:IC.check,style:'display:inline-flex;width:18px'}),'Save profile');
+  const del=el('button',{class:'pf-del',type:'button',onclick:()=>{if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='Tap again to erase';setTimeout(()=>{if(del.isConnected){del.classList.remove('arm');del.textContent='Erase';}},3000);return;}try{localStorage.removeItem('gsync.prof.'+localStorage.getItem('gsync.mail'));localStorage.removeItem(KEY);}catch(e){}close();repaintApp();toast('Profile erased from this device.');}},'Erase');
   const sheet=el('div',{class:'pf-sheet',role:'dialog','aria-modal':'true','aria-label':'Your profile'},
     el('div',{class:'pf-hd'},el('div',null,el('h3',null,old.name||old.nick?'Edit your profile':'Create your profile'),el('small',null,'Private to this device')),el('button',{class:'pf-x',type:'button','aria-label':'Close',html:IC.x,onclick:()=>close()})),
     el('div',{class:'pf-bd'},
