@@ -330,20 +330,20 @@ function drawArch(c,BW,BH,d,o,img){
   const pos=({v:'verb',n:'noun',adj:'adjective',adv:'adverb',prep:'preposition'})[W.t]||W.t||'word';
   const ex=(d.example!=null&&W.x&&W.x[d.example])||(W.x&&W.x[0]),sent=ex?ex.s.map(g=>g[1]).join('').trim():'';
   const t0=PI&&!wide?top+ah+18:top,room=bot-t0;
-  const build=s=>{const L=[],add=(t,size,font,col,gap,o2={})=>{if(!t)return;let z=size*s,ln;for(;;){c.font=font.replace('#',z);ln=o2.one?[t]:wrap(c,t,w-(o2.bar?24:0));if(z<=9||ln.every(l=>c.measureText(l).width<=w))break;z--;}L.push({ln,z,font,col,gap:gap*s,lh:z*(o2.lh||1.36),bar:o2.bar,pill:o2.pill});};
+  const build=s=>{const L=[],add=(t,size,font,col,gap,o2={})=>{if(!t)return;let z=size*s,ln;for(;;){c.font=font.replace('#',z);ln=o2.one?[t]:wrap(c,t,w-(o2.bar?24:0));if(z<=9||ln.every(l=>c.measureText(l).width<=w))break;z--;}L.push({ln,z,font,col,gap:gap*s,lh:z*(o2.lh||1.36),bar:o2.bar,pill:o2.pill,hl:o2.hl&&acc});};
     add(pos.toUpperCase(),20,`700 #px ${F.ui}`,FX.c('tag',acc),0,{one:true,pill:true,lh:2});
-    add(W.w.charAt(0).toUpperCase()+W.w.slice(1),96,`700 #px ${o.fw||DF.pf}`,FX.c('word',head),10,{one:true,lh:1.2});
+    add(W.w.toLowerCase(),96,`700 #px ${o.fw||DF.pf}`,FX.c('word',head),10,{one:true,lh:1.2});
     if(o.pron&&W.p)add('/ '+W.p+' /',25,`500 #px ${DF.in}`,FX.c('pron',acc),2,{one:true});
     if(o.bn!==false)add(W.b,38,`700 #px ${o.fb||DF.bs}`,FX.c('bn',head),18,{lh:1.5});
     add(W.d,31,`600 #px ${o.fs||DF.in}`,FX.c('en',dark),12);
-    if(sent)add('“'+sent+'”',29,`italic 400 #px ${DF.pf}`,FX.c('ex',dark),26,{bar:true,lh:1.45});
+    if(sent)add('“'+sent+'”',29,`italic 400 #px ${DF.pf}`,FX.c('ex',dark),26,{bar:true,lh:1.45,hl:true});
     return{L,h:L.reduce((a,b)=>a+b.gap+b.ln.length*b.lh,0)};};
   let s=BH>BW*1.3?1.25:1.15,P=build(s);while(P.h>room&&s>.4){s-=.03;P=build(s);}window.__ovf=P.h>room+1;
   let y=t0+Math.max(0,(room-P.h)/2);
   P.L.forEach(b=>{y+=b.gap;const h=b.ln.length*b.lh;
     if(b.pill){c.font=b.font.replace('#',b.z);const pw=c.measureText(b.ln[0]).width+40;c.fillStyle=soft;rr(c,cen?x+(w-pw)/2:x,y+2,pw,b.lh-4,9);c.fill();}
     if(b.bar){c.fillStyle=gold;if(cen)c.fillRect(x+w/2-55,y-13*s,110,3);else c.fillRect(x,y+6,4,h-12);}
-    b.ln.forEach((l,i)=>one(l,cen?x+w/2:x+(b.bar?24:b.pill?20:0),y+b.lh*i+b.lh/2,b.font.replace('#',b.z),b.col,cen?'center':'left'));y+=h;});
+    b.ln.forEach((l,i)=>{const F1=b.font.replace('#',b.z),Y=y+b.lh*i+b.lh/2;let X=cen?x+w/2:x+(b.bar?24:b.pill?20:0);if(!b.hl){one(l,X,Y,F1,b.col,cen?'center':'left');return;}c.font=F1;if(cen)X-=c.measureText(l).width/2;const w0=W.w.toLowerCase(),st=w0.slice(0,Math.max(4,w0.length-2));l.split(/(\s+)/).forEach(p=>{one(p,X,Y,F1,p.toLowerCase().includes(st)?b.hl:b.col,'left');c.font=F1;X+=c.measureText(p).width;});});y+=h;});
   if(o.border){c.strokeStyle=head;c.lineWidth=3;rr(c,16,16,BW-32,BH-32,32);c.stroke();}
   bookMark(c,pad,BH-106,40,'#0a5560');one('IQRA VOCAB',pad+54,BH-84,`700 17px ${DF.in}`,acc,'left',3);
 }
@@ -385,7 +385,7 @@ function drawDesign(c,BW,BH,d,o,img){
   const build=(s,e)=>{
     const K=a=>a.filter(Boolean);
     const T=(t,size,font,col,opt,x=L,w=gw,a=al)=>text(t,size,font,col,x,w,a,opt);
-    const wordB=(fam,wt)=>hm(T(word,116*s*FX.z('word'),`${wt} #px ${o.fw||fam}`,FX.c('word',ink),{one:true,lh:1.18},L,hw));
+    const wordB=(fam,wt)=>{fam=DF.pf;wt=700;return hm(T(word,116*s*FX.z('word'),`${wt} #px ${o.fw||fam}`,FX.c('word',ink),{one:true,lh:1.18},L,hw))};
     const meta=col=>hm(T([pos,pron].filter(Boolean).join('  ·  '),25*s,`500 #px ${DF.mo}`,FX.c('pron',col),{one:true,mark:pos&&FX.c('tag',col),hit:p=>p===pos},L,hw));
     const en=(x,w,a)=>T(W.d,37*s*FX.z('en'),`600 #px ${o.fs||DF.in}`,FX.c('en',ink),{},x,w,a);
     const bn=(col,x,w,a)=>o.bn!==false?T(W.b,38*s*FX.z('bn'),`600 #px ${o.fb||(['minimal','sage','quote','revision','scholar'].includes(id)?DF.bn:DF.bs)}`,FX.c('bn',col),{lh:1.55},x,w,a):null;
@@ -408,7 +408,7 @@ function drawDesign(c,BW,BH,d,o,img){
     else if(id==='duo'){const two=o.bn!==false,cw=two?(gw-56)/2:gw,a=en(L,cw,'center'),b=two?bn(ink,L+cw+56,cw,'center'):null,h=Math.max(a.h,b?b.h:0);
       A=K([wordB(DF.pf,700),meta(soft),gap(22*s),rl(gw,2,rule,L),gap(26*s),{h,draw:y=>{a.draw(y+(h-a.h)/2);if(b){b.draw(y+(h-b.h)/2);c.fillStyle=rule;c.fillRect(L+cw+27,y,2,h);}}},gap(26*s),rl(gw,2,rule,L)]);E=K([sen(soft)]);}
     else if(id==='scholar'){A=K([wordB(DF.pf,700),meta(soft),gap(18*s),rl(90,5,rule,L),gap(22*s),...mean(acc)]);const q=sen(ink,ex0+34,ew-68,'center');if(q)E=[panel([q],ex0,ew,26*s,T0?T0.box:'#FFFFFF')];}
-    else if(id==='minimal'){A=K([hm(T(word,100*s*FX.z('word'),`900 #px ${o.fw||DF.pf}`,FX.c('word',ink),{one:true,lh:1.2},L,hw)),hm(T([pos,pron].filter(Boolean).join('  ·  '),25*s,`500 #px ${DF.mo}`,soft,{},L,hw)),gap(24*s),rl(gw,2,rule,L),gap(24*s),...mean(acc)]);E=K([sen(soft)]);if(!wide&&E.length)E.unshift(rl(gw,2,rule,L),gap(16*s));}
+    else if(id==='minimal'){A=K([hm(T(word,100*s*FX.z('word'),`700 #px ${o.fw||DF.pf}`,FX.c('word',ink),{one:true,lh:1.2},L,hw)),hm(T([pos,pron].filter(Boolean).join('  ·  '),25*s,`500 #px ${DF.mo}`,soft,{},L,hw)),gap(24*s),rl(gw,2,rule,L),gap(24*s),...mean(acc)]);E=K([sen(soft)]);if(!wide&&E.length)E.unshift(rl(gw,2,rule,L),gap(16*s));}
     else{const box=(a)=>panel(a,a.x,a.w,20*s,'rgba(255,255,255,.88)',acc);const m=K([en(L+32,gw-56,'left'),gap(6*s),bn(acc,L+32,gw-56,'left')]);m.x=L;m.w=gw;A=K([wordB(DF.in,700),meta(soft),gap(24*s),box(m)]);const q=sen(ink,ex0+32,ew-56,'left');if(q){const a=[q];a.x=ex0;a.w=ew;E=[box(a)];}}
     if(id==='polaroid'&&PI){const q=Math.min(250,gw*.32,BH*.17)*Math.min(1,s);A.unshift({h:q+64,draw:y=>{const x=L+(gw-q)/2;c.save();c.shadowColor='rgba(60,40,20,.2)';c.shadowBlur=22;c.shadowOffsetY=8;c.fillStyle='#fff';c.fillRect(x-14,y,q+28,q+46);c.restore();c.save();const col=PI.iqV===5;c.filter=col?'none':'grayscale(1) contrast(1.5) brightness(1.08)';c.globalCompositeOperation='multiply';const k=Math.min(q/PI.width,q/PI.height);c.drawImage(PI,x+(q-PI.width*k)/2,y+14+(q-PI.height*k)/2,PI.width*k,PI.height*k);c.restore();}});}else A=addPic(A);return{A,E};
   };
@@ -442,7 +442,7 @@ function drawCard(cv,N,d,o,bg){
   const c=cv.getContext('2d');
   c.setTransform(N/BASE,0,0,N/BASE,0,0);
   c.textBaseline='alphabetic';
-  if(o.theme&&o.theme.wf)o=Object.assign({},o,{fw:o.theme.wf});
+  
   drawDesign(c,BW,BH,d,Object.assign({},o,{design:DP[o.design]?o.design:'exlibris',pdf:PDFC[o.pdf]?o.pdf:'Emerald'}),bg);
 }
 const LG_ORG=new Path2D('M407 65V90M298 114L316 132M516 114L498 132M258 212H282M556 212H532'),
