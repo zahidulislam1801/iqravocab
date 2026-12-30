@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1058920337301",
+    "project_id": "iqravocab-c3e63",
+    "storage_bucket": "iqravocab-c3e63.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1058920337301:android:d177f8677f32e88141309c",
+        "android_client_info": {
+          "package_name": "com.iqravocab.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1058920337301-02tc5colkeardmu64fpm3df98ie05vio.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.iqravocab.app",
+            "certificate_hash": "89d8cf7cdb1f6b57e13fc51d1bd4aa89a4335907"
+          }
+        },
+        {
+          "client_id": "1058920337301-62hkvpkovuf669kdvv6q3h4sjkfbq0or.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkDMaIY4BOjcqA1QGoqYuYTbwX5-dunTk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1058920337301-62hkvpkovuf669kdvv6q3h4sjkfbq0or.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
