@@ -142,7 +142,7 @@ function setsText(P,f){if(P.all||!P.sets.length)return 'All sets';var s=P.sets.m
   return (f&&f.custom?'Week':'Set')+(s.length>1?'s ':' ')+rangesOf(P.sets)}
 function cleanUrl(){try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}}
 function begin(P){var B=window.__IQQLB;if(!B)return {ok:false,why:'app'};
-  var r=B.start(P.fid,P.all?null:P.sets,{n:P.n,pace:P.pace,types:P.types,total:P.total});if(r.ok)cleanUrl();return r}
+  var r=B.start(P.fid,P.all?null:P.sets,{n:P.n,pace:P.pace,types:P.types,total:P.total,first:P.first,elapsed:P.elapsed});if(r.ok)cleanUrl();return r}
 function failSheet(why){var s=sheet('This quiz link cannot be opened',why==='sets'?'The sets in this link are locked or no longer exist.':(why==='empty'?'There are no questions in these sets yet.':'The link is not valid or the book is no longer available.'));
   s.add(btn('Open IQRA VOCAB',null,'p',function(){s.close();cleanUrl()}))}
 function startNow(P,done){var r=begin(P);if(!r.ok)failSheet(r.why);if(done)done(r)}
@@ -166,6 +166,10 @@ function land(P){
   if(P.bad){failSheet('link');return}
   var f=folderOf(P.fid);if(!f){failSheet('link');return}
   try{ss()&&ss().setItem(SS,'1')}catch(e){}
+  /* quiz site quick start: the light page outside this frame has already asked the first questions */
+  var L=null;try{L=window.parent!==window&&window.parent.__IQLITE}catch(e){}
+  if(L&&!P.mx){L.ready({signed:signed,connect:function(){var g=gd();return g&&g.connect?g.connect():Promise.reject()},
+    start:function(first,sec){P.n=P.n||25;P.total=P.n===25?720:P.n>=40?1200:P.n*29;P.first=first;P.elapsed=sec;return !!begin(P).ok}});return}
   var chip=function(){return E('div',{class:'ql-chip'},[E('b',{text:f.name||'Quiz'}),E('span',{text:setsText(P,f)+(P.n?' \u00b7 '+P.n+' questions':'')})])};
   var pick=function(){P.n=P.n||25;P.total=P.n>=40?1200:P.n*29;if(P.n===25)P.total=720;startNow(P)};   /* the link decides the size */
   var go=function(){if(P.mx){var B=window.__IQQLB;cleanUrl();if(!B||!B.mastery(P.fid,P.sets).ok)failSheet('sets');return}appChoice(P,pick)};

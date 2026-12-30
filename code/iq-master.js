@@ -22,7 +22,19 @@ function links(){
     if(mx)B.mastery(f.id,sets);else B.start(f.id,sets,{n:+cnt.value});}
   function row(f,label,sets,main){var u=Q.link(f.id,sets,{n:+cnt.value})+(mx?'&x=m':''),r=el('div',ROW+(main?';background:#0d5560;color:#fff':';color:#222')),
       c=el('button',BTN+(main?';color:#fff;border-color:#fff':''),'Copy'),o=el('button',c.style.cssText,'Open');c.type=o.type='button';c.onclick=function(){copy(c,u);};o.onclick=function(){open(f,sets);};
-    r.append(el('span','flex:1;font-weight:600',label),o,c);out.append(r);}
+    r.append(el('span','flex:1;font-weight:600',label),o,c);out.append(r);
+    if(sets&&!f.custom){var k=el('button',c.style.cssText,'Answers'),box=el('div');k.type='button';k.setAttribute('aria-expanded','false');r.insertBefore(k,o);out.append(box);
+      k.onclick=function(){var on=!box.firstChild;k.setAttribute('aria-expanded',String(on));if(on)answers(box,f,sets[0]);else box.replaceChildren();};}}
+  /* answer key of one set: a quiz draws its questions from these words, newly shuffled every time */
+  function answers(box,f,s){var words=f.words.slice(s*25,s*25+25),all=['Set '+(s+1)+' \u00b7 '+(f.name||f.id)];
+    var rel=function(w,k){return (((f.rel||{})[w.i]||{})[k]||[]).map(function(x){return typeof x==='number'?(f.words[x]&&f.words[x].w):(x&&x.w)||x;}).filter(function(x){return typeof x==='string'&&x;}).map(function(x){return x.toLowerCase();}).join(', ');};
+    var cp=el('button',BTN+';margin:0 0 8px','Copy list');cp.type='button';box.append(el('small','display:block;margin:0 4px 8px;opacity:.75','Each attempt picks and shuffles questions from these words.'),cp);
+    words.forEach(function(w,i){var d=el('div','border:1px solid #0002;background:#fff;color:#222;border-radius:12px;padding:8px 12px;margin:0 0 6px;font-size:13px;line-height:1.5'),syn=rel(w,'s'),ant=rel(w,'a');
+      d.append(el('b','font-size:15px',(i+1)+'. '+String(w.w).toLowerCase()),el('div','',w.d||''),el('div','color:#0d5560',w.b||''));
+      if(syn)d.append(el('div','color:#0a7a4c','Closest: '+syn));if(ant)d.append(el('div','color:#a3243b','Opposite: '+ant));box.append(d);
+      all.push((i+1)+'. '+String(w.w).toLowerCase()+' = '+(w.d||'')+(w.b?' | '+w.b:'')+(syn?' | Closest: '+syn:'')+(ant?' | Opposite: '+ant:''));});
+    cp.onclick=function(){var t=all.join('\n'),done=function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy list';},1500);};
+      try{navigator.clipboard.writeText(t).then(done,function(){prompt('Copy the list',t);});}catch(e){prompt('Copy the list',t);}};}
   function draw(){var f=F[+pick.value];out.replaceChildren();cnt.style.display=mx?'none':'';
     T.forEach(function(b,i){var on=mx===!!i;b.style.background=on?'#0d5560':'none';b.style.color=on?'#fff':'#0d5560';});
     row(f,mx?'Common link (a random set)':'Common link (shuffled questions)',null,true);

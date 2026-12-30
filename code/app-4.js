@@ -1650,6 +1650,10 @@ function exRun(words,cfg){
   clearInterval(EX_ID);
   EX={cfg,qs,pos:0,done:false,refs:{},onlyWrong:false,last:Date.now(),qStart:Date.now(),vf:exVfOn()};
   if(cfg.total){EX.qs.forEach(q=>{q.limit=cfg.total;});EX.tend=EX.qStart+cfg.total*1000;}
+  if(cfg.first){const got=cfg.first.map(a=>a.i);
+    const head=cfg.first.map(a=>({wid:a.i,type:'mean',limit:cfg.total||PACE[cfg.pace].w,hintAt:1e9,sel:a.sel,spent:a.spent,hint:false,timedOut:false,ans:a.i,opts:a.opts}));
+    EX.qs=head.concat(EX.qs.filter(q=>got.indexOf(q.wid)<0)).slice(0,Math.max(qs.length,head.length+1));
+    EX.pos=Math.min(head.length,EX.qs.length-1);if(EX.tend)EX.tend-=cfg.elapsed*1000;delete cfg.first;delete cfg.elapsed;}
   EX_ID=setInterval(exTick,100);
   go('exam');
 }
@@ -4510,6 +4514,10 @@ window.__IQQLB={mastery:function(fid,sets){var k=-1,i;for(i=0;i<FOLDERS.length;i
   var r=(m._r||0)+1,paper=shuffle(pool).sort(function(a,b){return(m[a.i]||0)-(m[b.i]||0);}).slice(0,n);
   var more=shuffle(pool).sort(function(a,b){return exAvail(b,cfg.types).length-exAvail(a,cfg.types).length;});
   while(paper.length<n)paper=paper.concat(more.slice(0,n-paper.length));
+  /* questions already answered on the quiz site's quick-start page */
+  var first=(o.first||[]).filter(function(a){return W[a.i]&&W[a.i].w===a.w&&a.opts.every(function(x){return W[x];});}).slice(0,n-1);
+  if(first.length){cfg.first=first;cfg.elapsed=o.elapsed||0;var got=first.map(function(a){return a.i;});
+    paper=paper.filter(function(w){return got.indexOf(w.i)<0;}).slice(0,n-first.length).concat(first.map(function(a){return W[a.i];}));}
   paper.forEach(function(w){m[w.i]=r;});m._r=r;try{localStorage.setItem(key,JSON.stringify(m));}catch(e){}
   exRun(shuffle(paper),cfg);return{ok:true,n:n};}};
 window.__IQGD={C:C,P:function(){return P;},serialize:serialize,mergeP:mergeP,migrate:migrate,plainOf:plainOf,adopt:adopt,persist:persist,render:render,toast:toast,refreshChip:refreshChip,pausedOk:true};
