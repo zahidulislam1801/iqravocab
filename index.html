@@ -65,7 +65,7 @@ addEventListener('popstate',function(ev){
 4. বাকি কাজ: ওয়েব ও APK-তে বই ধরে পরে ডেটা নামানো (এখন সব ডেটা বান্ডেলে)। উইন্ডোজ: সব ডেটা ও ছোট ছবি ইনস্টলারে, সাইডবারে শুধু ৯০ KB ছবি।
 5. রিপো: github.com/zahidulislam1801/iqravocab, সাইট iqravocab.pages.dev, প্রতি ফাইল < 25 MiB। মালিক প্রোগ্রামার নন: সহজ বাংলায় ধাপে ধাপে বলবে। পুরো ডেটা লাগলে আগে জানাবে।
 -->
-<meta charset=utf8><script id="iqf-shim">/* IQF-0 · calm no-op classList writes (they fired DOM mutation records every frame and made the layers re-run forever) */
+<meta charset=utf8><link rel="preload" as="script" href="data/pack1.js?v=fbb3272a"><link rel="preload" as="script" href="data/pack2.js?v=c9855d7e"><script id="iqf-shim">/* IQF-0 · calm no-op classList writes (they fired DOM mutation records every frame and made the layers re-run forever) */
 (function(){try{var P=DOMTokenList.prototype,A=P.add,R=P.remove;
 P.add=function(){for(var i=0;i<arguments.length;i++){if(!this.contains(arguments[i]))return A.apply(this,arguments);}};
 P.remove=function(){for(var i=0;i<arguments.length;i++){if(this.contains(arguments[i]))return R.apply(this,arguments);}};}catch(e){}})();
@@ -1636,12 +1636,15 @@ span.ghost.sm{--gs:150px;right:-.02em;bottom:-.3em}
 <script id="mn-core">window.__MN={id:'manhattan-500',name:"Manhattan's 500",ref:'manhattan500',dom:'data6',fi:function(){try{var a=window.__IQAPP;return a&&a.FOLDERS?a.FOLDERS.findIndex(function(f){return f.id==='manhattan-500';}):-1;}catch(e){return -1;}},prox:function(o,v){return new Proxy(o,{get:function(t,k){if(typeof k==='string'&&!(k in t)&&/^\d+$/.test(k)&&+k===window.__MN.fi())return v;return t[k];}});}};</script>
 <script id="b8-core">window.__B8={id:'barrons-800',name:"Barron's 800",ref:'barrons800',dom:'data7',fi:function(){try{var a=window.__IQAPP;return a&&a.FOLDERS?a.FOLDERS.findIndex(function(f){return f.id==='barrons-800';}):-1;}catch(e){return -1;}},prox:function(o,v){return new Proxy(o,{get:function(t,k){if(typeof k==='string'&&!(k in t)&&/^\d+$/.test(k)&&+k===window.__B8.fi())return v;return t[k];}});}};</script>
 <script id="iq-ondemand">/* big data that the first screen does not need: the element exists, its text is read from data/d/ only when a screen asks for it, and is not kept in memory */
-(function(){var U=window.IQD_URLS=[],MEM={},warming=0;
-/* the synchronous read below cannot see the service worker's saved files, so without internet they are first copied into memory */
-function warm(){if(warming||!window.caches)return;warming=1;Promise.all(U.map(function(u){return caches.match(u).then(function(r){return r?r.text():'';}).then(function(t){if(t)MEM[u]=t;}).catch(function(){});})).then(function(){warming=0;});}
-addEventListener('offline',warm);addEventListener('online',function(){MEM={};});document.addEventListener('DOMContentLoaded',function(){if(navigator.onLine===false)warm();});
+(function(){var U=window.IQD_URLS=[],MEM={},P=null;
+/* ফোনে সেভ থাকা ডেটা আগেই স্মৃতিতে তুলে রাখা: পরে পড়তে নেটওয়ার্কের অপেক্ষা লাগে না, ইন্টারনেট ছাড়াও মেলে */
+function warm(){if(P)return P;if(!window.caches)return Promise.resolve();P=Promise.all(U.filter(function(u){return !MEM[u];}).map(function(u){return caches.match(u).then(function(r){return r?r.text():'';}).then(function(t){if(t)MEM[u]=t;}).catch(function(){});})).then(function(){P=null;});return P;}
+var low=navigator.deviceMemory&&navigator.deviceMemory<=2;
+addEventListener('offline',warm);document.addEventListener('DOMContentLoaded',function(){if(!low||navigator.onLine===false)warm();});
+addEventListener('load',function(){if(!low)setTimeout(warm,4000);});
+function miss(url){warm().then(function(){if(!MEM[url]){if(window.__iqNet)window.__iqNet.soft();return;}var i=document.createElement('i');i.hidden=true;document.body.appendChild(i);i.remove();});}
 window.IQD=function(id,url){U.push(url);var s=document.createElement('script');s.type='application/json';s.id=id;
-Object.defineProperty(s,'textContent',{configurable:true,get:function(){if(MEM[url])return MEM[url];var x=new XMLHttpRequest();try{x.open('GET',url,false);x.send();if(x.status===200||x.status===0)return x.responseText;}catch(e){}try{x=new XMLHttpRequest();x.open('GET',url,false);x.send();if(x.status===200)return x.responseText;}catch(e){}warm();if(window.__iqNet)window.__iqNet.soft();return 'null';}});document.head.appendChild(s);};
+Object.defineProperty(s,'textContent',{configurable:true,get:function(){if(MEM[url])return MEM[url];var x=new XMLHttpRequest();try{x.open('GET',url,false);x.send();if(x.status===200||x.status===0)return x.responseText;}catch(e){}try{x=new XMLHttpRequest();x.open('GET',url,false);x.send();if(x.status===200)return x.responseText;}catch(e){}miss(url);return 'null';}});document.head.appendChild(s);};
 /* quietly save the files for offline use, one at a time, without keeping them in the page */
 addEventListener('load',function(){setTimeout(function(){var i=0;(function next(){if(i>=U.length||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;fetch(U[i++]).then(function(r){return r.blob()}).then(function(){setTimeout(next,1500)},function(){});})();},25000);});})();</script>
 <script src="data/pack1.js?v=fbb3272a"></script><!--iqra:txf-data--><script id="txf-core">window.IQTXF=function(F){try{if(F.some(function(f){return f.id==='toefl-sat-extra';}))return;var D=JSON.parse(document.getElementById('txf-data').textContent);F.push({id:'toefl-sat-extra',name:'TOEFL/SAT Extra',words:D.words,quizzes:[],rel:D.rel});}catch(e){console.warn('txf',e);}};</script><!-- MISC:POP:BEGIN -->
@@ -2471,7 +2474,7 @@ window.__IQREORD=function(FOLDERS){
 })();
 </script>
 <script src="code/iq-exfix.js?v=ab401440" data-code></script>
-<script src="code/app-4.js?v=126998e3" data-code></script>
+<script src="code/app-4.js?v=81d748df" data-code></script>
 <style id="iq-home-tweaks">
 /* review bar: smaller orb, a little taller */
 .mktk.rvtk.rvpm{height:66px}
@@ -4552,7 +4555,7 @@ function decorate(){
    card.append(sec);}
  });}
 /* ---------- the big word: a little larger, but never on two lines ---------- */
-function lines(el){try{var r=document.createRange();r.selectNodeContents(el);var rs=[].slice.call(r.getClientRects()),tops=[];
+function lines(el){try{var r=document.createRange(),tx=[].filter.call(el.childNodes,function(n){return !(n.classList&&n.classList.contains('iq-ws'));});r.setStartBefore(tx[0]);r.setEndAfter(tx[tx.length-1]);var rs=[].slice.call(r.getClientRects()),tops=[];
  rs.forEach(function(q){if(!q.height)return;if(!tops.some(function(t){return Math.abs(t-q.top)<q.height*.6;}))tops.push(q.top);});return tops.length||1;}catch(e){return 1;}}
 function fit(el){
  if(el.closest('.wbc-root,.iqx-ov,.mgn-ov'))return;
@@ -20091,7 +20094,7 @@ SMALL FIXES ALREADY APPLIED DURING THE FIRST INJECTION INTO THIS APP
 <style id="iqra-pics-css">
 /* IQRA PICS: সব নিয়ম .iqpic- দিয়ে শুরু, মূল অ্যাপের স্টাইলে হাত দেয় না। */
 /* লেসন কার্ড: .head আগে থেকেই flex। ছবি ডানের flex-আইটেম, হেডওয়ার্ড বামে ছবির মাঝ বরাবর, কিছুই একটার উপর আরেকটা চড়ে না */
-.iqpic-head{display:flex;align-items:center;column-gap:14px}
+.iqpic-head{display:flex;align-items:center;column-gap:14px}.iqpic-head.iqpic-stack{flex-direction:column;row-gap:8px}html body .iqpic-head.iqpic-stack>.stack{width:100%!important;max-width:100%!important;flex:none}html body .iqpic-head.iqpic-stack>.stack>*{max-width:100%!important}html body .iqpic-head.iqpic-stack>.iqpic-slot{order:-1!important;align-self:center}article.wcard.lw:not(.iqpic-abs-host) .head .word.iqpic-word{white-space:nowrap}
 .iqpic-head>:not(.iqpic-slot):first-child{flex:1 1 0;min-width:0;align-self:center}
 .iqpic-head>:not(.iqpic-slot):not(:first-child){flex:none}
 .iqpic-slot{position:relative;flex:none;align-self:center;order:9;display:block;width:var(--iqpic-px,116px);height:var(--iqpic-px,116px);padding:0;border:2px solid rgba(255,255,255,.9);border-radius:18px;overflow:hidden;background:#d9cdb8;box-shadow:0 3px 12px rgba(60,40,20,.28);cursor:zoom-in;-webkit-tap-highlight-color:transparent}
@@ -20222,7 +20225,7 @@ window.IQRA_PICS_CONFIG = {
 };
 
 </script>
-<script id="iqra-pics-module" src="code/iqra-pics-module.js?v=e79949a3" data-code></script>
+<script id="iqra-pics-module" src="code/iqra-pics-module.js?v=2cd67e2e" data-code></script>
 <!-- IQRA-PICS:END -->
 
 <!-- IQRA-SF:START -->
@@ -21346,11 +21349,17 @@ b[1].onclick=function(){var h=root.querySelector('header.top .brand');if(h)h.cli
 var seen=new WeakSet();function hook(){['gra-root','sc5-root','gsc5-root'].forEach(function(id){var r=document.getElementById(id);if(!r||seen.has(r))return;seen.add(r);new MutationObserver(function(){add(r)}).observe(r,{childList:true});add(r)})}
 hook();new MutationObserver(hook).observe(document.body,{childList:true})});</script>
 
+<script id="iq-calm-js">/* দুর্বল ফোনে সাজানোর অবিরাম অ্যানিমেশন কয়েক সেকেন্ড চলে থেমে যায় (লোডিং চিহ্ন থামে না) */
+(function(){var n=navigator;if(!(n.deviceMemory&&n.deviceMemory<=4||n.hardwareConcurrency&&n.hardwareConcurrency<=4)||!document.getAnimations)return;var t=0;
+function calm(){t=0;document.getAnimations().forEach(function(a){var e=a.effect&&a.effect.target;if(!e||a.effect.getTiming().iterations!==Infinity)return;var c=String(e.getAttribute('class')||'')+' '+(a.animationName||'');if(!/spin|load|skel|busy|wait|progress/i.test(c))a.pause();});}
+function later(){clearTimeout(t);t=setTimeout(calm,6000);}
+later();addEventListener('click',later,true);addEventListener('popstate',later);addEventListener('hashchange',later);})();
+</script>
 <script id="iq-wshare">(function(){'use strict';
 var st=document.createElement('style');st.textContent='.iq-ws{display:inline-grid;place-items:center;width:27px;height:27px;margin-left:5px;vertical-align:middle;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;padding:0;cursor:pointer}.iq-ws svg{width:14px;height:14px}';document.head.appendChild(st);
 var I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 function find(t){var A=window.__IQAPP,F=A&&A.FOLDERS||[],c=A&&A.CUR,o=F[c]?[F[c]].concat(F):F;for(var i=0;i<o.length;i++){var w=(o[i].words||[]).find(function(x){return String(x.w).toLowerCase()===t});if(w)return[w,o[i].name]}}
-function scan(){document.querySelectorAll('article.wcard.lw .head .word').forEach(function(e){if(e.querySelector('.iq-ws'))return;var t=e.textContent.trim().toLowerCase();if(!find(t))return;var b=document.createElement('button');b.type='button';b.className='iq-ws';b.innerHTML=I;b.setAttribute('aria-label','Share '+t+' as a V-card');b.onclick=function(ev){ev.stopPropagation();var r=find(t);if(window.VCard&&r)VCard.open(r[0],{folder:r[1]});};e.appendChild(b);});}
+function scan(){document.querySelectorAll('article.wcard.lw .head .word').forEach(function(e){if(e.querySelector('.iq-ws'))return;var t=e.textContent.trim().toLowerCase();if(!find(t))return;var b=document.createElement('button');b.type='button';b.className='iq-ws';b.innerHTML=I;b.setAttribute('aria-label','Share '+t+' as a V-card');b.onclick=function(ev){ev.stopPropagation();var r=find(t);if(window.VCard&&r)VCard.open(r[0],{folder:r[1]});};e.appendChild(b);if(window.IQPicFit)IQPicFit(e.closest('article'));});}
 var q=0;new MutationObserver(function(){if(!q)q=requestAnimationFrame(function(){q=0;scan();});}).observe(document.body,{childList:true,subtree:true});scan();})();</script>
 <script id="iq-vc-cream">(function(){var V=window.VCard;if(!V||!V.themes)return;var T=V.themes;
 var base=T.filter(function(t){return t.id==='sand'})[0];if(!base)return;
