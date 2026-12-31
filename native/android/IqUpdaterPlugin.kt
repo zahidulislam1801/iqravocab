@@ -17,13 +17,25 @@ import kotlin.concurrent.thread
 
 @CapacitorPlugin(name = "IqUpdater")
 class IqUpdaterPlugin : Plugin() {
+    @Volatile
+    private var busy = false
+
+    private fun apk() = File(File(context.cacheDir, "updates"), "IQRA-Vocab.apk")
+
+    @Suppress("DEPRECATION")
+    private fun apkBuild(f: File): Int =
+        if (f.exists()) context.packageManager.getPackageArchiveInfo(f.path, 0)?.versionCode ?: 0 else 0
+
+    /* is a finished download waiting? */
     @PluginMethod
-    fun downloadAndInstall(call: PluginCall) {
-        val link: String? = call.getString("url")
-        if (link == null || !link.startsWith("https://github.com/")) {
-            call.reject("bad-url")
-            return
-        }
+    fun status(call: PluginCall) {
+        call.resolve(JSObject().put("build", apkBuild(apk())))
+    }
+
+    @PluginMethod
+    fun install(call: PluginCall) {
+        val out = apk()
+        if (apkBuild(out) == 0) return call.reject("no-file")
         val ctx = context
         if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
             try {
@@ -34,11 +46,30 @@ class IqUpdaterPlugin : Plugin() {
             call.resolve(JSObject().put("status", "needs-permission"))
             return
         }
+        val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", out)
+        ctx.startActivity(Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+        call.resolve(JSObject().put("status", "installing"))
+    }
+
+    @PluginMethod
+    fun downloadAndInstall(call: PluginCall) {
+        val link: String? = call.getString("url")
+        if (link == null || !link.startsWith("https://github.com/")) {
+            call.reject("bad-url")
+            return
+        }
+        val ctx = context
+        if (busy) return call.reject("busy")
+        busy = true
+        val ctx = context
         thread {
             var c: HttpURLConnection? = null
             try {
                 val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
                 val out = File(dir, "IQRA-Vocab.apk").apply { delete() }
+                val part = File(dir, "IQRA-Vocab.part").apply { delete() }
                 val con = URL(link).openConnection() as HttpURLConnection
                 c = con
                 con.instanceFollowRedirects = true
@@ -52,7 +83,7 @@ class IqUpdaterPlugin : Plugin() {
                     var done = 0L
                     var last = -1
                     con.inputStream.use { input ->
-                        out.outputStream().use { fo ->
+                        part.outputStream().use { fo ->
                             val buf = ByteArray(65536)
                             while (true) {
                                 val n = input.read(buf)
@@ -67,21 +98,18 @@ class IqUpdaterPlugin : Plugin() {
                             }
                         }
                     }
-                    if (done < 1000000) {
-                        out.delete()
-                        call.reject("too-small")
+                    if (done < 1000000 || (total > 0 && done != total.toLong()) || !part.renameTo(out)) {
+                        part.delete()
+                        call.reject("incomplete")
                     } else {
-                        val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", out)
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW)
-                            .setDataAndType(uri, "application/vnd.android.package-archive")
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
-                        call.resolve(JSObject().put("status", "installing"))
+                        call.resolve(JSObject().put("status", "ready").put("build", apkBuild(out)))
                     }
                 }
             } catch (e: Exception) {
                 call.reject("failed")
             } finally {
                 c?.disconnect()
+                busy = false
             }
         }
     }
