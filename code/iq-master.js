@@ -40,7 +40,8 @@ function links(){
     row(f,mx?'Common link (a random set)':'Common link (shuffled questions)',null,true);
     for(var i=0;i<nsets(f);i++)row(f,(f.custom?'Week ':'Set ')+(i+1),[i]);}
   pick.onchange=draw;draw();}
-function fb(){return Promise.all(['app','firestore'].map(function(n){return import(V+'firebase-'+n+'.js');})).then(function(m){
+function fb(){if(window.__IQPASS)return Promise.resolve(window.__IQPASS); /* "admin pass" session: read with the master's own sign-in */
+  return Promise.all(['app','firestore'].map(function(n){return import(V+'firebase-'+n+'.js');})).then(function(m){
   var app=m[0].getApps().filter(function(a){return a.name==='[DEFAULT]';})[0];if(!app)throw 0;return {fs:m[1],db:m[1].getFirestore(app)};});}
 /* ---- Learners: a profile card on tap; "See full profile" reads the rest only when asked, to keep Firebase reads low ---- */
 var LINKS=null;

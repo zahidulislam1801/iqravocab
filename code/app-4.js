@@ -1394,6 +1394,8 @@ function tmInit(){
     TM.depth=Math.max(0,(TM.depth||0)-1);
     if(TM.ask)return;
     if(TM.stat){tmClose();return;}
+    if(document.documentElement.classList.contains('gra-open'))return; /* engine pages step back by themselves */
+    if(window.__iqTour&&window.__iqTour()){tmPush();return;} /* open app tour closes first */
     if(S.panel){S.panel=false;render();return;}
     if(S.screen!=='home'){go(backTarget()||'folder',null,true);return;}
     tmAskExit();
