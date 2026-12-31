@@ -42,23 +42,68 @@ function links(){
   pick.onchange=draw;draw();}
 function fb(){return Promise.all(['app','firestore'].map(function(n){return import(V+'firebase-'+n+'.js');})).then(function(m){
   var app=m[0].getApps().filter(function(a){return a.name==='[DEFAULT]';})[0];if(!app)throw 0;return {fs:m[1],db:m[1].getFirestore(app)};});}
+/* ---- Learners: a profile card on tap; "See full profile" reads the rest only when asked, to keep Firebase reads low ---- */
+var LINKS=null;
+function day(t){return t?new Date(+t).toLocaleDateString():'-';}
+function when(t){return t?new Date(+t).toLocaleString():'-';}
+function snap(s){return s&&s.exists()?s.data():null;}
+function rows(s){var a=[];s.forEach(function(d){var x=d.data()||{};x._id=d.id;a.push(x);});return a;}
+function tiles(list){var g=el('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0');list.forEach(function(a){var t=el('div','border:1px solid #0001;background:#0d55600d;border-radius:10px;padding:7px 4px;text-align:center');t.append(el('b','display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap',String(a[1])),el('small','opacity:.7;font-size:11px',a[0]));g.append(t);});return g;}
+function head(t){return el('b','display:block;margin:10px 0 4px;font-size:13px;color:#0d5560',t);}
+function line(t){return el('div','font-size:13px;line-height:1.5;border-bottom:1px solid #0001;padding:4px 0',t);}
+function note(t){return el('small','display:block;opacity:.7',t);}
+function quizzes(f,id,box){
+  var out=el('div'),btn=el('button',BTN+';margin-top:6px','Check older quizzes');btn.type='button';btn.style.display='none';box.append(out,btn);
+  var at=0,found=0,info=note('Looking through quiz links\u2026');out.append(info);
+  function list(){return LINKS?Promise.resolve(LINKS):f.fs.getDocs(f.fs.collection(f.db,'qlinks')).then(function(s){LINKS=rows(s).sort(function(a,b){return (b.t||0)-(a.t||0);});return LINKS;});}
+  function step(){btn.disabled=true;list().then(function(L){var part=L.slice(at,at+25);
+      return Promise.all(part.map(function(q){return f.fs.getDocs(f.fs.query(f.fs.collection(f.db,'qresp',q._id,'r'),f.fs.where('email','==',id))).then(function(s){return rows(s).map(function(x){x._q=q.title||q._id;return x;});});})).then(function(all){
+        at+=part.length;all.forEach(function(a){a.forEach(function(x){found++;out.insertBefore(line(x._q+' \u2014 '+x.score+'/'+x.total+(x.total?' ('+Math.round(x.score*100/x.total)+'%)':'')+' \u00b7 '+day(x.t)),info);});});
+        info.textContent=found?found+' quiz result'+(found===1?'':'s')+' in the '+at+' newest links.':'No quiz taken in the '+at+' newest links.';
+        btn.style.display=at<L.length?'':'none';btn.disabled=false;});
+    }).catch(function(){info.textContent='Could not load quiz results.';btn.style.display='';btn.textContent='Try again';btn.disabled=false;});}
+  btn.onclick=step;step();}
+function full(f,id,box){
+  box.replaceChildren(note('Loading\u2026'));
+  var days=f.fs.query(f.fs.collection(f.db,'usage',id,'days'),f.fs.orderBy(f.fs.documentId()),f.fs.limitToLast(30));
+  f.fs.getDocs(days).then(rows).catch(function(){return null;}).then(function(D){
+    box.replaceChildren(head('Activity (last 30 active days)'));
+    if(!D)box.append(note('Could not load activity.'));
+    else{var sec=0,taps=0;D.forEach(function(d){sec+=+d.m||0;taps+=+d.n||0;});
+      box.append(tiles([['Active days',D.length],['Minutes',Math.round(sec/60)],['Taps',taps]]));
+      D.slice(-7).reverse().forEach(function(d){box.append(line(d._id+' \u00b7 '+Math.round((+d.m||0)/60)+' min \u00b7 '+(+d.n||0)+' taps'));});
+      if(!D.length)box.append(note('No activity recorded yet.'));}
+    box.append(head('Quiz participation'));quizzes(f,id,box);});}
+function profile(f,id,name,holder){
+  if(holder.firstChild){holder.replaceChildren();return;}
+  var card=el('div','border:1px solid #0d556033;background:#fff;color:#222;border-radius:14px;padding:12px;margin:0 0 10px');card.append(note('Loading\u2026'));holder.append(card);
+  Promise.all([f.fs.getDoc(f.fs.doc(f.db,'supportusers',id)).then(snap).catch(function(){return null;}),
+    f.fs.getDocs(f.fs.query(f.fs.collection(f.db,'activity'),f.fs.where('e','==',id),f.fs.limit(100))).then(rows).catch(function(){return null;})]).then(function(r){
+    var p=r[0]||{},R=(r[1]||[]).filter(function(x){return x.type==='cert';}).sort(function(a,b){return b.t-a.t;});
+    var top=el('div','display:flex;gap:10px;align-items:center'),av=el('span','width:46px;height:46px;flex:none;border-radius:50%;background:#0d5560;color:#fff;display:flex;align-items:center;justify-content:center;font:700 18px system-ui;overflow:hidden',String(p.n||name).charAt(0).toUpperCase()),who=el('div','min-width:0;flex:1');
+    if(/^https:\/\//.test(p.photo||'')){var im=el('img','width:100%;height:100%;object-fit:cover');im.alt='';im.referrerPolicy='no-referrer';im.onerror=function(){im.remove();};av.textContent='';av.append(im);im.src=p.photo;}
+    who.append(el('b','display:block;font-size:15px',p.n||name),el('small','display:block;word-break:break-all;opacity:.75',id));if(p.inst)who.append(el('small','display:block;opacity:.75',p.inst));top.append(av,who);
+    var avg=R.length?Math.round(R.reduce(function(a,x){return a+(+x.pct||0);},0)/R.length)+'%':'-';
+    card.replaceChildren(top,tiles([['Certificates',r[1]?R.length:'?'],['Average',avg],['Last seen',day(p.last)]]));
+    if(!r[1])card.append(note('Could not load certificate results.'));
+    else if(!R.length)card.append(note('No certificate results recorded.'));
+    R.slice(0,5).forEach(function(x){card.append(line(x.book+(x.set?' \u00b7 Set '+x.set:'')+' \u2014 '+x.pct+'% ('+x.right+'/'+x.nq+'), '+day(x.t)));});
+    var more=el('button',BTN+';width:100%;margin-top:10px','See full profile'),box=el('div');more.type='button';more.setAttribute('aria-expanded','false');card.append(more,box);
+    more.onclick=function(){var open=!box.firstChild;more.setAttribute('aria-expanded',String(open));more.textContent=open?'Hide full profile':'See full profile';
+      if(!open){box.replaceChildren();return;}var w=el('div'),all=el('div');box.append(w,all);
+      w.append(head('Details'),line('First seen: '+when(p.first)),line('Last seen: '+when(p.last)),line('Device: '+(p.ua||'-')));
+      if(R.length>5){w.append(head('Older certificates'));R.slice(5).forEach(function(x){w.append(line(x.book+(x.set?' \u00b7 Set '+x.set:'')+' \u2014 '+x.pct+'%, '+day(x.t)));});}
+      full(f,id,all);};
+  }).catch(function(){card.replaceChildren(note('Could not load.'));});}
 function users(){
-  var l=sheet('Learners'),note=el('p','opacity:.75','Loading\u2026'),box=el('div'),more=el('button',BTN,'Load more'),last=null,total=0;more.type='button';l.append(note,box,more);more.style.display='none';
-  function profile(f,id,name,holder){
-    if(holder.firstChild){holder.replaceChildren();return;}holder.append(el('small','','Loading\u2026'));
-    f.fs.getDocs(f.fs.query(f.fs.collection(f.db,'activity'),f.fs.where('e','==',id),f.fs.limit(100))).then(function(s){
-      var R=[];s.forEach(function(d){var x=d.data();if(x.type==='cert')R.push(x);});R.sort(function(a,b){return b.t-a.t;});
-      holder.replaceChildren(el('small','display:block;margin:0 12px 6px',id));
-      if(!R.length)holder.append(el('small','display:block;margin:0 12px 10px','No certificate results recorded.'));
-      R.forEach(function(x){holder.append(el('div','margin:0 12px 6px;font-size:13px',x.book+(x.set?' \u00b7 Set '+x.set:'')+' \u2014 '+x.pct+'% ('+x.right+'/'+x.nq+'), '+new Date(x.t).toLocaleDateString()));});
-    }).catch(function(){holder.replaceChildren(el('small','','Could not load.'));});}
+  var l=sheet('Learners'),info=el('p','opacity:.75','Loading\u2026'),box=el('div'),more=el('button',BTN,'Load more'),last=null,total=0;more.type='button';l.append(info,box,more);more.style.display='none';
   function page(){more.disabled=true;fb().then(function(f){
     var parts=[f.fs.collection(f.db,'members'),f.fs.orderBy(f.fs.documentId()),f.fs.limit(30)];if(last)parts.splice(2,0,f.fs.startAfter(last));
     return f.fs.getDocs(f.fs.query.apply(null,parts)).then(function(s){
-      s.forEach(function(d){last=d;total++;var x=d.data(),name=String(x.n||x.name||d.id),r=el('button',ROW+';width:100%;text-align:left;font:inherit;color:inherit'),h=el('div');r.type='button';
+      s.forEach(function(d){last=d;total++;var x=d.data(),name=String(x.n||x.name||d.id),r=el('button',ROW+';width:100%;text-align:left;font:inherit;color:#222'),h=el('div');r.type='button';
         r.append(el('b','',name),el('span','','\u203a'));r.onclick=function(){profile(f,d.id,name,h);};box.append(r,h);});
-      note.textContent=total?total+' learners shown. Tap one to see results.':'No learners recorded yet.';more.style.display=s.size===30?'':'none';});
-  }).catch(function(){note.textContent='Could not load. Sign in with the master Google account.';}).then(function(){more.disabled=false;});}
+      info.textContent=total?total+' learners shown. Tap one to see the profile.':'No learners recorded yet.';more.style.display=s.size===30?'':'none';});
+  }).catch(function(){info.textContent='Could not load. Sign in with the master Google account.';}).then(function(){more.disabled=false;});}
   more.onclick=page;page();}
 window.IQMASTER={links:links,users:users};
 })();

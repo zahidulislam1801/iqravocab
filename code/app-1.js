@@ -321,10 +321,12 @@ function drawArch(c,BW,BH,d,o,img){
   const left=['arch','L','polaroid','bleedL','bauhaus','wide'].includes(LY),x=PI&&wide&&left?pad+aw+44:pad,w=PI&&wide?BW-2*pad-aw-44:BW-2*pad,cen=!(PI&&wide);
   const ax=wide?(left?pad:BW-pad-aw):(BW-aw)/2,ay=wide?top+(bot-top-ah)/2:top;
   if(S&&!T0)pptDecor(c,BW,BH,LY,C,{x:PI?ax:pad,y:PI?ay:top,w:PI?aw:BW-2*pad,h:PI?ah:bot-top,left,pic:!!PI},!!PI&&wide);
-  if(PI&&S){const dk=!!S.dark,r=S.sq?4:(S.r||18),pol=LY==='polaroid';c.save();if(pol){c.translate(ax+aw/2,ay+ah/2);c.rotate(-.045);c.translate(-ax-aw/2,-ay-ah/2);}c.fillStyle=dk?'#F7F3EA':pol||LY==='bauhaus'||LY==='center'?'#FFFFFF':S.lay==='parch'||S.lay==='swiss'?C[0]:'#FFFFFF';rr(c,ax,ay,aw,ah,pol?6:r);c.fill();if(LY==='parch'){c.strokeStyle=C[2];c.lineWidth=2;c.stroke();}
+  /* a picture multiplied onto dark paper would vanish, so the box stays there */
+  let mb=false;if(PI&&o.mb){try{const m=c.getTransform(),p=c.getImageData(Math.round((ax+aw*.25)*m.a),Math.round((ay+ah*.25)*m.d),Math.max(1,Math.round(aw*.5*m.a)),Math.max(1,Math.round(ah*.5*m.d))).data;let y=0,n=0;for(let i=0;i<p.length;i+=64){y+=.3*p[i]+.59*p[i+1]+.11*p[i+2];n++;}mb=y/n>150;}catch(e){}}
+  if(PI&&S){const dk=!!S.dark,r=S.sq?4:(S.r||18),pol=LY==='polaroid';c.save();if(pol){c.translate(ax+aw/2,ay+ah/2);c.rotate(-.045);c.translate(-ax-aw/2,-ay-ah/2);}c.fillStyle=dk?'#F7F3EA':pol||LY==='bauhaus'||LY==='center'?'#FFFFFF':S.lay==='parch'||S.lay==='swiss'?C[0]:'#FFFFFF';rr(c,ax,ay,aw,ah,pol?6:r);if(!mb)c.fill();if(LY==='parch'){c.strokeStyle=C[2];c.lineWidth=2;c.stroke();}
     const v5=PI.iqV===5,k=Math.min((aw-32)/PI.width,(ah-(pol?86:32))/PI.height),iw=PI.width*k,ih=PI.height*k;c.filter=v5?'none':'grayscale(1) contrast(1.4) brightness(1.08)';c.globalCompositeOperation='multiply';c.drawImage(PI,ax+(aw-iw)/2,ay+(ah-(pol?54:0)-ih)/2,iw,ih);c.filter='none';c.globalCompositeOperation='source-over';if(pol)one(W.w,ax+aw/2,ay+ah-30,`italic 400 30px ${DF.pf}`,'#55504A','center');c.restore();}
   else if(PI){const arch=(i)=>{const r=aw/2-i;c.beginPath();c.moveTo(ax+i,ay+ah-i);c.lineTo(ax+i,ay+aw/2);c.arc(ax+aw/2,ay+aw/2,r,Math.PI,0);c.lineTo(ax+aw-i,ay+ah-i);c.closePath();};
-    c.fillStyle=soft;arch(0);c.fill();c.strokeStyle=gold;c.lineWidth=2;arch(14);c.stroke();
+    c.fillStyle=soft;arch(0);if(!mb)c.fill();c.strokeStyle=gold;c.lineWidth=2;arch(14);c.stroke();
     c.save();arch(16);c.clip();const v5=PI.iqV===5,bw=aw-44,bh=ah-70,k=Math.min(bw/PI.width,bh/PI.height),iw=PI.width*k,ih=PI.height*k;
     c.filter=v5?'none':'grayscale(1) contrast(1.4) brightness(1.08)';c.globalCompositeOperation='multiply';c.drawImage(PI,ax+(aw-iw)/2,ay+ah-24-ih-(bh-ih)/2,iw,ih);c.restore();}
   const pos=({v:'verb',n:'noun',adj:'adjective',adv:'adverb',prep:'preposition'})[W.t]||W.t||'word';
@@ -528,6 +530,7 @@ function open(word,meta){
     design:(DESIGNS.find(x=>x[0]===store.get('v2design','exlibris'))||DESIGNS[0])[0],
     photo:null,
     pic:store.get('v2pic','1')==='1',
+    mb:store.get('v3mb','0')==='1',
     pdf:store.get('v2pdf','Emerald')
   };
   designFonts().then(()=>redraw());
@@ -569,7 +572,12 @@ function open(word,meta){
   const seg=el('div',{role:'group','aria-label':'Picture style',style:'display:flex;width:max-content;margin:8px auto;padding:3px;gap:3px;border-radius:99px;border:1px solid #d8c9a8;background:#f7f0df'});
   const segB=[[3,'B&W'],[5,'Color']].map(([v,t])=>{const b=el('button',{type:'button',style:'border:0;border-radius:99px;padding:7px 22px;font:600 13px system-ui;cursor:pointer'},t);b.onclick=e=>{e.stopPropagation();st.ver=v;store.set('v3ver',String(v));paintSeg();redraw();};seg.append(b);return[v,b];});
   const paintSeg=()=>segB.forEach(([v,b])=>{const on=st.ver===v;b.style.background=on?'#5c4425':'transparent';b.style.color=on?'#fff8e8':'#5c4425';b.setAttribute('aria-pressed',on);});
-  paintSeg();setTimeout(()=>dl.parentNode.before(seg));
+  paintSeg();
+  /* Multiply background: no white box behind the picture, so the picture's white melts into the card colour (Classic Arch and slide designs) */
+  const mbBtn=el('button',{type:'button',style:'display:block;margin:0 auto 8px;border:1px solid #d8c9a8;border-radius:99px;padding:8px 18px;font:600 13px system-ui;cursor:pointer'},'Multiply background');
+  const paintMb=()=>{mbBtn.style.background=st.mb?'#5c4425':'#f7f0df';mbBtn.style.color=st.mb?'#fff8e8':'#5c4425';mbBtn.setAttribute('aria-pressed',st.mb);mbBtn.style.display=st.design==='arch'||st.design.indexOf('ppt-')===0?'block':'none';};
+  mbBtn.onclick=e=>{e.stopPropagation();st.mb=!st.mb;store.set('v3mb',st.mb?'1':'0');paintMb();redraw();};
+  paintMb();setTimeout(()=>dl.parentNode.before(seg,mbBtn));
   /* background strip: whichever thumbnail rests in the MIDDLE is the one used on the card */
   let lockUntil=0,scrRaf=0;
   const centreOn=(b,smooth)=>{const r=thWrap.getBoundingClientRect(),q=b.getBoundingClientRect();
@@ -660,7 +668,7 @@ function open(word,meta){
   const pdfRow=el('div',{class:'vc-seg',role:'group','aria-label':'Scholar colour'});
   const syncPdf=()=>[...pdfRow.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===st.pdf)));
   Object.keys(PDFC).forEach(n=>pdfRow.append(el('button',{class:'vc-chip sm',type:'button',onclick:()=>{st.pdf=n;store.set('v2pdf',n);syncPdf();redraw();}},n)));syncPdf();
-  function syncDs(){pdfRow.hidden=st.design!=='scholar';const cl=st.design==='classic';[...dsWrap.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(DESIGNS[i][0]===st.design)));photoRow.hidden=st.design!=='minimal';}
+  function syncDs(){pdfRow.hidden=st.design!=='scholar';const cl=st.design==='classic';[...dsWrap.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(DESIGNS[i][0]===st.design)));photoRow.hidden=st.design!=='minimal';paintMb();}
   DESIGNS.forEach(([id,n])=>dsWrap.append(el('button',{class:'vc-chip sm',type:'button',onclick:()=>{st.design=id;store.set('v2design',id);syncDs();redraw();}},n)));
   const panel=el('div',{class:'vc-panel',role:'dialog','aria-modal':'true','aria-label':'Create vocabulary card'},
     el('div',{class:'vc-top'},el('div',null,el('h3',null,'Create V-card'),sub),
