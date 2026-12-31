@@ -101,6 +101,9 @@ function load(){if(st)return;if(have()){flush();return;}st=1;var s=document.crea
 window.IQLZ={later:function(f){if(st===2||have()){if(st!==2){glue();st=2;}try{f();}catch(e){if(window.console)console.warn('IQLZ',e);}return;}Q.push(f);},ready:function(){return new Promise(function(r){if(st===2||have()){glue();st=2;r();return;}Q.push(r);load();});},load:load};
 /* the dictionary pack is fetched when a folder, word or search is first opened, not during start-up */
 function go(){setTimeout(function(){if(!st&&!have())fetch(P).then(function(r){return r.blob()}).catch(function(){});},4000);var f=function(e){var t=e.target;if(!t||!t.closest||!t.closest('.folder,.tile,.wcard,.word,input,[type=search]'))return;removeEventListener('click',f,true);setTimeout(load,400);};addEventListener('click',f,true);}
+/* any lesson card on screen needs this data, however it was opened (Continue, resume, link) */
+function watch(){var mo=new MutationObserver(chk);function chk(){if(st===2){mo.disconnect();return;}if(!st&&document.querySelector('article.wcard')){if(have())window.IQLZ.later(function(){});else load();}}mo.observe(document.body,{childList:true,subtree:true});chk();}
+if(document.body)watch();else addEventListener('DOMContentLoaded',watch);
 if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300);});})();
 </script><script id="iq-quizkit" src="code/iq-quizkit.js?v=fe8c3c0b" data-code></script>
 <!-- IQ-FIRESTORE-RULES
@@ -2462,7 +2465,7 @@ window.__IQREORD=function(FOLDERS){
 })();
 </script>
 <script src="code/iq-exfix.js?v=ab401440" data-code></script>
-<script src="code/app-4.js?v=7d350cdf" data-code></script>
+<script src="code/app-4.js?v=fceb2181" data-code></script>
 <style id="iq-home-tweaks">
 /* review bar: smaller orb, a little taller */
 .mktk.rvtk.rvpm{height:66px}
@@ -13666,7 +13669,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="iq-offline" src="code/iq-offline.js?v=be8ccb25" data-code></script>
 <script id="iq-me" src="code/iq-me.js?v=f6d33093" data-code></script>
 <script id="iq-join" src="code/iq-join.js?v=30684183" data-code></script>
-<script id="iq-master" src="code/iq-master.js?v=c3448776" data-code></script>
+<script id="iq-master" src="code/iq-master.js?v=eb945f1d" data-code></script>
 <script id="iq-quizlink" src="code/iq-quizlink.js?v=d727e100" data-code></script>
 <style id="iq-qrev-css">
 html body .qc .iqq-rel .sy{display:none!important}html body .qc .iqq-rel .rw::before{content:"="!important;display:inline-block!important;font:800 14px/1 system-ui!important;color:#0a8f55!important;width:1.1em;opacity:1!important;position:static!important}html body .qc .iqq-rel.a .rw::before{content:"\2260"!important;color:#d0342c!important}
@@ -18431,7 +18434,7 @@ function qrHub(doc,pages,cls,o,units){
   pages.splice(++at,0,pg)}
  return pages}
 function lockedU(u){try{var A=window.__IQAPP,F=A.FOLDERS||[],m=/^([a-z0-9-]+):(\d+)$/i.exec(u.id||''),fi,si;if(u.sp&&u.sp.k==='bw'){fi=F.findIndex(function(f){return f&&f.id==='barrons-1100'});if(fi<0)fi=2;si=u.sp.i}else if(m){fi=F.findIndex(function(f){return f&&f.id===m[1]});si=+m[2]}else return false;return fi>=0&&!!A.IQC.lockedSet(fi,si)}catch(x){return false}}
-async function build(doc,st,o,units,meta,prog,abort,live){o=Object.assign({},o);var had=units.length;units=units.filter(function(u){return!lockedU(u)});if(had&&!units.length)throw new Error('These sets are locked. Unlock them to make their PDF.');if(window.__IQ_ALBONLY){o.albOnly=1;o.alb=1;o.albn=1}{var PI=+o.picIn||(o.bw?3:PVER[o.st]||1);o.albpv=(window.__IQ_ALBONLY&&window.__IQ_ALBVER)||+o.picAlb||(o.bw||PI===3?4:6);o.albv=o.albpv===2?'w':'s'}if(o.qon===0)o.nQ=0;try{if(window.IQLZ)await window.IQLZ.ready()}catch(x){}try{await attachPics(units,o)}catch(x){}try{await attachAlbum(units,o)}catch(x){}try{await attachWeekPics(units,o)}catch(x){}if(!isAdm()){o.wm=1;o.gh=1;o.dev=0}meta=Object.assign({},meta);if(o.tTitle)meta.title=o.tTitle;if(o.tSub)meta.sub=o.tSub;var S=[],KEYS=[],sz=SIZES[o.size]||SIZES.a4,Wp=Math.round(sz[0]*PX),Hp=Math.round(sz[1]*PX),P=palOf(st,o);
+async function build(doc,st,o,units,meta,prog,abort,live){o=Object.assign({},o);var had=units.length;units=units.filter(function(u){return!lockedU(u)});if(had&&!units.length)throw new Error('These sets are locked. Unlock them to make their PDF.');if(window.__IQ_ALBONLY){o.albOnly=1;o.alb=1;o.albn=1}{var PI=+o.picIn||(o.bw?3:PVER[o.st]||1);o.albpv=(window.__IQ_ALBONLY&&window.__IQ_ALBVER)||+o.picAlb||(o.bw||PI===3?4:6);o.albv=o.albpv===2?'w':'s'}if(o.qon===0)o.nQ=0;try{if(window.IQLZ)await window.IQLZ.ready();for(var n=0;n<80&&window.IQSF&&window.IQSF.rec&&!window.IQSF.rec();n++)await new Promise(function(r){setTimeout(r,100)})}catch(x){}try{await attachPics(units,o)}catch(x){}try{await attachAlbum(units,o)}catch(x){}try{await attachWeekPics(units,o)}catch(x){}if(!isAdm()){o.wm=1;o.gh=1;o.dev=0}meta=Object.assign({},meta);if(o.tTitle)meta.title=o.tTitle;if(o.tSub)meta.sub=o.tSub;var S=[],KEYS=[],sz=SIZES[o.size]||SIZES.a4,Wp=Math.round(sz[0]*PX),Hp=Math.round(sz[1]*PX),P=palOf(st,o);
  CTX.lock=lockup(LP(o,false),7,true);CTX.br=brandSvg(o,Wp,Hp,P.ac);
  if(o.cv){S.push(coverSheet(st,o,meta));titleSheets(st,o,meta).forEach(function(s){S.push(s)})}
  units.forEach(function(u){unitSheets(st,u,o,KEYS).forEach(function(s){S.push(s)})});
@@ -20744,15 +20747,19 @@ function queue(){if(!t)t=setTimeout(apply,120);}
 var TEMP=null;
 function sdk(){return Promise.all(['app','auth','firestore'].map(function(n){return import('https://www.gstatic.com/firebasejs/'+VER+'/firebase-'+n+'.js');}));}
 function note(text){var n=el('div',text);n.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483200;background:#3b0d1c;color:#fff;padding:12px 18px;border-radius:999px;font:600 .9rem system-ui;max-width:92vw';document.body.append(n);setTimeout(function(){n.remove();},4000);}
-function leave(){var T=TEMP;if(!T)return;TEMP=null;clearTimeout(T.timer);clearInterval(T.tick);T.au.signOut(T.auth).catch(function(){});if(window.IQADM)IQADM.revoke();var w=document.getElementById('iqff');if(w)w.remove();if(T.bar)T.bar.remove();note('Master admin mode ended.');queue();}
-function enter(T,email,ms){ms=ms||420000;TEMP=T;IQADM.grant(email);var end=Date.now()+ms,bar=el('button','','iqff-go');bar.style.cssText='position:fixed;left:12px;bottom:12px;width:auto;z-index:2147482900';
+function leave(){var T=TEMP;if(!T)return;TEMP=null;window.__IQPASS=null;clearTimeout(T.timer);clearInterval(T.tick);T.au.signOut(T.auth).catch(function(){});if(window.IQADM)IQADM.revoke();var w=document.getElementById('iqff');if(w)w.remove();if(T.bar)T.bar.remove();note('Master admin mode ended.');queue();
+ if(T.viaPass){var sh=document.getElementById('iqtop');if(sh)sh.remove();}
+ /* an admin screen left open on someone else's phone must not stay behind */
+ if(T.viaPass&&document.querySelector('[class^="adm-"],[class*=" adm-"]'))setTimeout(function(){location.reload();},900);}
+function enter(T,email,ms){ms=ms||420000;TEMP=T;if(T.viaPass)window.__IQPASS={fs:T.fs,db:T.db};IQADM.grant(email);var end=Date.now()+ms,bar=el('button','','iqff-go');bar.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 8px);width:auto;z-index:2147482900';
  bar.onclick=function(){panel('');};document.body.append(bar);T.bar=bar;
  function tick(){var left=Math.max(0,Math.round((end-Date.now())/1000));if(!left)return leave();bar.textContent='Admin '+Math.floor(left/60)+':'+('0'+left%60).slice(-2);}
  tick();T.tick=setInterval(tick,1000);T.timer=setTimeout(leave,ms);
+ if(T.viaPass){var off=el('button','End now','iqff-go');off.style.cssText='position:fixed;left:140px;top:calc(env(safe-area-inset-top,0px) + 8px);width:auto;z-index:2147482900';off.onclick=leave;document.body.append(off);var seen=function(){if(TEMP===T&&Date.now()>=end)leave();};document.addEventListener('visibilitychange',seen);var kill=bar.remove.bind(bar);bar.remove=function(){off.remove();document.removeEventListener('visibilitychange',seen);kill();};}
  if(T.auth.currentUser&&!T.viaPass){var sp=el('button','Set admin password','iqff-go');sp.style.cssText='position:fixed;left:12px;bottom:66px;width:auto;z-index:2147482900';sp.onclick=function(){setPass(T,email);};document.body.append(sp);var rm=T.bar.remove.bind(T.bar);T.bar.remove=function(){sp.remove();rm();};}
  queue();}
 function ask(title,hint,type,label,done){var old=document.getElementById('iqff');if(old)old.remove();var w=el('div'),box=el('div'),msg=el('p',hint),f=el('form'),i=el('input'),go=el('button',label,'iqff-go'),x=el('button','Cancel');w.id='iqff';w.style.zIndex='2147483300';
- i.type=type;i.required=true;i.autocomplete='off';i.setAttribute('autocapitalize','off');i.spellcheck=false;i.style.cssText='width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #8886;font:600 16px system-ui;margin:0 0 10px';
+ var hide=type==='password'&&window.CSS&&CSS.supports('-webkit-text-security','disc');i.type=hide||type==='email'?'text':type;if(hide)i.style.webkitTextSecurity='disc';if(type==='email')i.inputMode='email';i.name='f'+Date.now();i.required=true;i.autocomplete='off';i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','off');i.spellcheck=false;i.style.cssText='width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #8886;font:600 16px system-ui;margin:0 0 10px';if(hide)i.style.webkitTextSecurity='disc';
  go.type='submit';x.type='button';x.onclick=function(){i.value='';w.remove();};f.onsubmit=function(e){e.preventDefault();var v=i.value;i.value='';w.remove();done(v);};
  f.append(i,go,x);box.append(el('h3',title),msg,f);w.append(box);document.body.append(w);setTimeout(function(){i.focus();},60);}
 function setPass(T,email){ask('New admin password','At least 10 characters. Do not reuse an old password.','password','Next',function(a){if(a.length<10){note('Too short: use at least 10 characters.');return;}
@@ -21408,7 +21415,7 @@ function play(words,fid,title){
 window.IQPG={hint:hint,find:find,play:play};
 })();
 </script>
-<script id="iq-tutorial" src="code/iq-tutorial.js?v=ac05595b" data-code></script>
+<script id="iq-tutorial" src="code/iq-tutorial.js?v=ff888e32" data-code></script>
 
 <script id="iq-dec27-small">
 (function(){
