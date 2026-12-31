@@ -816,7 +816,15 @@ html body .mpx-ov .mpx-save,html body .mpx-ov .mpx-ghost{height:36px!important}
 <script id="iq-cardstreak">(function(){var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;var e=document.querySelector('.gra-qc,.rex-qc');if(e&&e.getBoundingClientRect().width&&window.IQG&&IQG.card)IQG.card();},400);}).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 <style id="iq-sres-mobile">@media (max-width:760px){.spanel .sres .sr-set{flex-basis:100%;margin-left:0;text-align:left}}</style>
 <style id="iq-qcard-fix">html .mktk.mkai .axk{box-sizing:border-box;min-width:0;width:calc(100% - 40px)!important;max-width:calc(100% - 40px)!important;overflow:hidden;white-space:nowrap}
-html .mktk.mkai .axk>b{display:inline-block!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}</style></head><body><div id="iq-boot" aria-hidden="true"><svg class="iqb-kalima" viewBox="0 0 840 192" role="img" aria-label="লা ইলাহা ইল্লাল্লাহ মুহাম্মাদুর রাসূলুল্লাহ">
+html .mktk.mkai .axk>b{display:inline-block!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}</style><style id="iq-sp-tight">
+html body #iqsp .sh{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:2px;row-gap:5px}
+html body #iqsp .sh button{padding-top:6px;padding-bottom:6px;min-height:36px}
+html body #iqsp .sb{padding-top:6px}
+html body #iqsp .sp-q{margin-top:0;padding-top:12px;padding-bottom:14px}
+html body #iqsp .fb.has-pic{display:flow-root}
+html body #iqsp .fb .sp-pic{float:right;width:34%;max-width:150px;height:auto;margin:0 0 8px 10px;mix-blend-mode:multiply}
+html[data-theme="dark"] body #iqsp .fb .sp-pic{mix-blend-mode:normal;border-radius:10px}
+</style></head><body><div id="iq-boot" aria-hidden="true"><svg class="iqb-kalima" viewBox="0 0 840 192" role="img" aria-label="লা ইলাহা ইল্লাল্লাহ মুহাম্মাদুর রাসূলুল্লাহ">
   <defs>
     <linearGradient id="kl-gold" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#f1bd4c"/><stop offset=".5" stop-color="#e8a932"/><stop offset="1" stop-color="#d99d2a"/>
@@ -1898,7 +1906,7 @@ html .wcard.bl{padding-top:clamp(74px,10vw,86px)}
 .wcard.bl .vcdl svg{width:14px;height:14px}
 .vc-panel [hidden]{display:none!important}
 </style>
-<script src="code/app-1.js?v=7e688543" data-code></script>
+<script src="code/app-1.js?v=56b7b0cb" data-code></script>
 <script>
 (function(){
 'use strict';
@@ -13472,7 +13480,12 @@ function setAttr(el,k,v){if(el&&el.getAttribute(k)!==v)el.setAttribute(k,v);}
 function native(){try{return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform&&C.getPlatform()==='android');}catch(e){return false;}}
 function plug(n){try{return(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null);}catch(e){return null;}}
 function latest(){var d=MODE==='electron'?ST.info.w:ST.info.a;return(d&&d.build)||0;}
-function avail(){return(MODE==='native'||MODE==='electron')&&ST.cur>0&&latest()>ST.cur;}
+/* what was downloaded last: release build and the APK's own version */
+function dl(){try{return JSON.parse(localStorage.getItem('iq.upd.dl')||'null')||{};}catch(e){return {};}}
+function installed(){var d=dl();return MODE==='native'&&d.rel===latest()&&d.apk>0&&ST.cur>=d.apk;}
+function avail(){return(MODE==='native'||MODE==='electron')&&ST.cur>0&&latest()>ST.cur&&!installed();}
+function refresh(){var U=MODE==='native'&&plug('IqUpdater');if(!U||!U.status)return;
+  try{U.status().then(function(r){ST.ready=!!(r&&r.build>ST.cur&&dl().rel===latest());sched();}).catch(function(){ST.ready=false;});}catch(e){}}
 function ago(ms){if(!ms)return '—';var s=Math.max(0,(Date.now()-ms)/1000);if(s<90)return 'just now';var m=s/60;if(m<60)return Math.round(m)+' min ago';var h=m/60;if(h<36)return Math.round(h)+' h ago';return Math.round(h/24)+' days ago';}
 function mb(n){return n?(n/1048576).toFixed(n>=1.05e7?0:1)+' MB':'';}
 function device(){var u=navigator.userAgent||'';if(/Android/i.test(u))return 'a';if(/Windows/i.test(u))return 'w';if(/iPhone|iPad|iPod/i.test(u))return 'ios';return 'other';}
@@ -13499,7 +13512,7 @@ function check(force){
   }).catch(function(){return false;});}
 function getCur(){
   var A=plug('App');if(!A||!A.getInfo)return Promise.resolve();
-  return A.getInfo().then(function(i){ST.cur=parseInt(i&&i.build,10)||0;sched();}).catch(function(){});}
+  return A.getInfo().then(function(i){ST.cur=parseInt(i&&i.build,10)||0;sched();refresh();}).catch(function(){});}
 
 /* ---------- Android app: download and install ---------- */
 function say(t,ms){ST.msg=t;sched();clearTimeout(msgT);if(ms)msgT=setTimeout(function(){ST.msg='';sched();},ms);}
@@ -13507,6 +13520,10 @@ function fallback(url){var B=plug('Browser');say('Opening the download…',6000)
 function doUpdate(){
   if(ST.busy)return;
   if(MODE==='electron'){goDownload('w');return;}
+  var P=plug('IqUpdater');
+  if(ST.ready&&P&&P.install){P.install().then(function(res){
+      if(res&&res.status==='needs-permission')say('Allow “Install unknown apps”, then tap Install again.',12000);else say('Opening the installer…',8000);
+    }).catch(function(){ST.ready=false;say('Please download the update again.',8000);});return;}
   ST.busy=true;ST.pct=-1;say('Preparing…');
   getReleases().then(function(o){
     if(!o.a)throw 0;
@@ -13515,6 +13532,8 @@ function doUpdate(){
     try{var h=U.addListener('progress',function(e){ST.pct=(e&&e.percent>=0)?e.percent:-1;say('Downloading '+(ST.pct>=0?ST.pct+'%':'…'));});
       if(h&&h.then)h.then(function(x){sub=x;});else sub=h;}catch(e){}
     return U.downloadAndInstall({url:url}).then(function(res){
+      if(res&&res.status==='ready'){try{localStorage.setItem('iq.upd.dl',JSON.stringify({rel:o.a.build,apk:res.build}));}catch(e){}
+        ST.ready=true;say('');return;}
       if(res&&res.status==='needs-permission')say('Allow “Install unknown apps” for IQRA Vocab, then tap Update now again.',12000);
       else say('Opening the installer…',8000);
     }).catch(function(){return fallback(url);}).then(function(){try{if(sub&&sub.remove)sub.remove();}catch(e){}});
@@ -13612,7 +13631,8 @@ function paint(){
         mk('span',{class:'iqup-tx'},mk('b',null,'New update available'),mk('small')),
         mk('span',{class:'iqup-bar'},mk('i')));
         body.insertBefore(cd,body.firstChild);}
-      setText(cd.querySelector('small'),ST.msg||(MODE==='electron'?'Tap to download the new installer':'Tap to download and install'));
+      setText(cd.querySelector('b'),ST.ready?'Install update':'New update available');
+      setText(cd.querySelector('small'),ST.msg||(MODE==='electron'?'Tap to download the new installer':ST.ready?'Downloaded. Tap to install.':'Tap to download and install'));
       var w2=ST.busy&&ST.pct>=0?ST.pct+'%':'0%';
       if(cd.querySelector('.iqup-bar i').style.width!==w2)cd.querySelector('.iqup-bar i').style.width=w2;
       cd.classList.toggle('busy',ST.busy);
@@ -13683,7 +13703,7 @@ function start(){
   if(MODE!=='web'){
     if(MODE==='electron')ST.cur=WINBUILD;else getCur().then(sched);
     setTimeout(function(){check(false);},3500);
-    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(false);});}
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){check(false);refresh();}});}
   sched();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
@@ -14175,7 +14195,10 @@ function settle(ok){var o=cur.o,w=o.w,k=low(w),x=exs(w)[0],first=!seen[k];seen[k
   head();var f=el('div','fb qrc '+(ok?'ok':'no'));f.append(el('div','qrbadge',ok?'✓ Correct'+(combo>2?' · '+combo+' in a row':''):'Look at it once more'));
   var hh=el('div','qrh');hh.append(el('span','qrw',k));if(w.t)hh.append(el('span','qrt',w.t));f.append(hh);if(w.p)f.append(el('div','qrpn',w.p));f.append(el('div','qre',w.d||''));if(w.b)f.append(el('div','qrb',w.b));
   if(x){var d=el('div','qrx');x.s.forEach(function(g){if(g[0]==='h')d.append(el('b',null,g[1]));else d.append(D.createTextNode(g[1]))});f.append(d)}
-  var n=el('button','go',queue.length?'Next':'Finish');n.type='button';n.onclick=next;body.append(f,n);n.focus({preventScroll:true});f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  var n=el('button','go',queue.length?'Next':'Finish');n.type='button';n.onclick=next;body.append(f,n);
+  if(window.IQVPIC)window.IQVPIC(w,3).then(function(im){if(!im||!f.isConnected)return;var p=el('img','sp-pic');p.alt='';p.src=im.src;f.classList.add('has-pic');f.prepend(p)},function(){});
+  setTimeout(function(){if(f.isConnected)f.scrollIntoView({block:'nearest',behavior:'smooth'})},60);
+  n.focus({preventScroll:true});f.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function finish(){screen();bar.firstChild.style.width='100%';var pc=total?Math.min(100,Math.round(right/total*100)):0;
   var ring=el('div','sp-ring');ring.style.setProperty('--p',pc);ring.append(el('b',null,pc+'%'));
   body.append(el('div','sp-h','Practice complete'),ring,el('div','sp-sub',right+' right first time · best streak '+best));
@@ -18768,7 +18791,11 @@ function currentUnits(){init();BS=books();var o=OPT;
  return{u:unitsOf(P,BS),title:all?'The IQRA VOCAB Library':P.length===1?BS[P[0][0]].name:'Selected Vocabulary Books',sub:all?'The complete vocabulary collection':(window.__IQ_ALBONLY?'A visual gallery of word pictures':'A Bangla\u2013English vocabulary edition')}}
 function metaOf(r,u){return{title:r.title,sub:r.sub,words:words(u),units:u.length,sp:(u.filter(function(x){return x.sp})[0]||{sp:{}}).sp.k||''}}
 function fname(r){return('IQRA_'+r.title+'_'+ST[OPT.st].n+(OPT.bw?'_BW':'')).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.pdf'}
-function close(){if(!ROOT)return;if(PRE){Object.assign(OPT,PRE);PRE=null;saveO()}SHEET=null;D.removeEventListener('keydown',onk,true);if(JOB)JOB.abort=true;if(PV)PV.abort=true;ROOT.remove();ROOT=null;if(hid){hid.remove();hid=null}if(xf){xf.remove();xf=null}D.body.style.overflow=OVS}
+/* a PDF the person asked for keeps building after the engine is closed */
+ var BGJ=null,bgChip=null;
+ function bgShow(t){if(!bgChip){bgChip=D.createElement('div');bgChip.id='mpx-bg';bgChip.setAttribute('role','status');bgChip.style.cssText='position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483000;padding:9px 14px;border-radius:999px;background:#2a1a12;color:#fbf6ea;font:700 13px system-ui;pointer-events:none';D.body.append(bgChip)}bgChip.textContent=t}
+ function bgEnd(){var j=BGJ;if(!j)return;BGJ=null;if(xf){xf.remove();xf=null}bgShow(j.done?'PDF downloaded':'Could not create the PDF. Please try again.');var c=bgChip;bgChip=null;setTimeout(function(){c.remove()},5000)}
+ function close(){if(!ROOT)return;var keep=!!(JOB&&JOB.want&&!JOB.done&&!JOB.abort);if(keep){BGJ=JOB;bgShow('Creating PDF\u2026')}if(PRE){Object.assign(OPT,PRE);PRE=null;saveO()}SHEET=null;D.removeEventListener('keydown',onk,true);if(JOB&&!keep)JOB.abort=true;if(PV)PV.abort=true;ROOT.remove();ROOT=null;if(hid){hid.remove();hid=null}if(xf&&!keep){xf.remove();xf=null}D.body.style.overflow=OVS}
 function onk(e){if(ROOT&&e.key==='Escape'){e.stopPropagation();if(SHEET){closeSheet();return}back()}}
 function back(){if(PUSHED){PUSHED=false;try{history.back();return}catch(e){}}close()}
 window.__mpdfPop=function(){if(!ROOT)return false;if(SHEET){closeSheet();try{history.pushState({mpdf:1},'');PUSHED=true}catch(e){}return true}PUSHED=false;close();return true};
@@ -18789,7 +18816,7 @@ function openSheet(o){closeSheet();if(!ROOT)return;var vs=String(o.value==null?'
  ROOT.append(sh);SHEET=sh;setTimeout(function(){var a=list.querySelector('[aria-selected=true]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'})},30)}
 function picker(o){var vs=String(o.value==null?'':o.value),cur=null;o.items.forEach(function(it){if(String(it[0])===vs)cur=it});
  return h('button',{class:'mpx-pk'+(cur?'':' ph'),type:'button','aria-haspopup':'dialog','aria-label':o.label,onclick:function(){openSheet(o)}},h('span',{class:'ic',html:BOOKSVG}),h('span',{class:'tx'},h('b',null,cur?cur[1]:o.ph),cur&&cur[2]?h('small',null,cur[2]):null),h('span',{class:'cv'},'▾'))}
-function open(scope){if(window.__IQ_ALBKEEP){window.__IQ_ALBKEEP=0}else{window.__IQ_ALBONLY=0}init();mkui();if(ROOT)close();BS=books();if(!BS.length)return;if(scope)OPT.scope=scope;var A=window.__IQAPP;
+function open(scope){if(BGJ){bgShow('A PDF is still being created. It will download when ready.');return}if(window.__IQ_ALBKEEP){window.__IQ_ALBKEEP=0}else{window.__IQ_ALBONLY=0}init();mkui();if(ROOT)close();BS=books();if(!BS.length)return;if(scope)OPT.scope=scope;var A=window.__IQAPP;
  OVS=D.body.style.overflow;
  var PVC=null,stat=h('div',{class:'vc-fname'}),bar=h('i'),barw=h('div',{class:'mpx-bar'},bar),pvw=h('div',{class:'mpx-pv'}),ifr=h('iframe',{title:'Preview'}),pgIn=h('input',{class:'pdf3-in mpx-pg',type:'number',min:1,value:1,'aria-label':'Go to page'}),pn=h('span',{class:'pdf-pn'}),info=h('small',{class:'mpx-info'},'Books \u00b7 sets \u00b7 roots \u00b7 collections'),cur=0;var ph=h('div',{class:'mpx-ph'},'Choose a book and a set \u2014 the live preview appears here.'),pvSel=h('select',{class:'pdf3-in',style:'width:100%;margin-top:6px',hidden:true,'aria-label':'Preview chapter'}),pvIdx=0;pvSel.onchange=function(){pvIdx=+pvSel.value;cur=0;startPreview()};loadCustom().then(function(){if(ROOT)buildFonts()});var zp=h('div',{class:'mpx-zp'},ifr);pvw.append(zp,ph);pvw.style.touchAction='pan-y';var nav,stage,Z=1,sx=null,sy=0;pvw.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY});pvw.addEventListener('pointerup',function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Z===1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)show(cur+(dx<0?1:-1))});pvw.addEventListener('pointercancel',function(){sx=null});
  var picBox=h('div'),albBox=h('div',{class:'vc-finebox',hidden:true}),chooser=h('div'),styles=h('div'),optsHost=h('div'),pageHost=h('div'),fontHost=h('div'),pracBox=h('div',{class:'vc-finebox',hidden:true}),exBox=h('div',{class:'vc-finebox',hidden:true}),
@@ -18890,20 +18917,20 @@ function fontOpts(g){var base={word:[['def','Style default'],['rag','Ragnar Goth
   if(!thenPrint&&JOB&&JOB.sig===sig&&JOB.done){JOB.blobs.forEach(function(x){dl(x.b,x.fn)});return}
   var vols=thenPrint?[r.u]:volumes(r.u),est=r.u.reduce(function(a,u){return a+estU(u)},0);
   if(vols.length>1&&!confirm('This is a big book (about '+est+' pages). To keep it fast and safe it will be saved as '+vols.length+' volumes of about '+Math.round(est/vols.length)+' pages each. Continue?'))return;
-  if(JOB)JOB.abort=true;var j=JOB={sig:sig,abort:false,blobs:[],done:false};save.disabled=true;bar.style.width='0';ticker(j);var sz=SIZES[OPT.size]||SIZES.a4;
+  if(JOB)JOB.abort=true;var j=JOB={sig:sig,abort:false,blobs:[],done:false,want:!thenPrint},OPT2=JSON.parse(JSON.stringify(OPT));save.disabled=true;bar.style.width='0';ticker(j);var sz=SIZES[OPT.size]||SIZES.a4;
   try{for(var vi=0;vi<vols.length;vi++){if(j.abort)return;var vl=vols.length>1?'Volume '+(vi+1)+' of '+vols.length+' \u00b7 ':'',meta=metaOf(r,vols[vi]);if(vols.length>1)meta.title=r.title+' \u00b7 Volume '+(vi+1)+' of '+vols.length;
     if(xf)xf.remove();xf=h('iframe',{style:'position:fixed;left:-12000px;top:0;width:'+Math.round(sz[0]*PX)+'px;height:1300px;border:0',title:'pdf'});D.body.append(xf);
-    var pg=await build(xf.contentDocument,ST[OPT.st],OPT,vols[vi],meta,function(f,n){if(j.abort)return;bar.style.width=Math.round((vi+f*.3)/vols.length*100)+'%'},function(){return j.abort});
+    var pg=await build(xf.contentDocument,ST[OPT2.st],OPT2,vols[vi],meta,function(f,n){if(j.abort)return;var p1=Math.round((vi+f*.3)/vols.length*100);bar.style.width=p1+'%';if(BGJ===j)bgShow('Creating PDF '+p1+'%')},function(){return j.abort});
     if(j.abort)return;
     if(pg.length>500&&vols.length===1&&!confirm('This book has '+pg.length+' pages and may take several minutes. Continue?')){save.disabled=false;return}
     if(thenPrint){stat.textContent=pg.length+' pages ready';try{printNamed(xf.contentWindow,fname(r).replace(/\.pdf$/,''))}catch(e){toast('Printing is not available here.')}save.disabled=false;return}
-    var blob;try{blob=await makePdf(pg,OPT,meta.title,function(i,n){bar.style.width=Math.round((vi+.3+.7*i/n)/vols.length*100)+'%'},function(){return j.abort})}
+    var blob;try{blob=await makePdf(pg,OPT2,meta.title,function(i,n){var p2=Math.round((vi+.3+.7*i/n)/vols.length*100);bar.style.width=p2+'%';if(BGJ===j)bgShow('Creating PDF '+p2+'%')},function(){return j.abort})}
     catch(e){if(j.abort)return;stat.textContent='This device cannot save the file directly \u2014 opening the print dialog; choose "Save as PDF".';save.disabled=false;setTimeout(function(){try{printNamed(xf.contentWindow,fname(r).replace(/\.pdf$/,''))}catch(x){}},400);return}
     if(j.abort)return;var fn=vols.length>1?fname(r).replace(/\.pdf$/,'_Vol'+(vi+1)+'of'+vols.length+'.pdf'):fname(r);j.blobs.push({b:blob,fn:fn});xf.remove();xf=null;await tick()}
-   j.done=true;var tot=j.blobs.reduce(function(a,x){return a+x.b.size},0);stat.textContent='PDF ready \u00b7 '+(vols.length>1?vols.length+' volumes \u00b7 ':'')+(tot>1048576?(tot/1048576).toFixed(1)+' MB':Math.round(tot/1024)+' KB')+' \u00b7 searchable text';bar.style.width='100%';save.textContent='Save PDF'}
+   j.done=true;var tot=j.blobs.reduce(function(a,x){return a+x.b.size},0);stat.textContent='PDF ready \u00b7 '+(vols.length>1?vols.length+' volumes \u00b7 ':'')+(tot>1048576?(tot/1048576).toFixed(1)+' MB':Math.round(tot/1024)+' KB')+' \u00b7 searchable text';bar.style.width='100%';save.textContent='Save PDF';j.blobs.forEach(function(x){dl(x.b,x.fn)})}
   catch(e){if(!j.abort){stat.textContent='Could not build the PDF: '+e.message;save.textContent='Generate PDF'}}save.disabled=false}
  function dl(b,fn){var url=URL.createObjectURL(b),a=h('a',{href:url,download:fn});D.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},8000);toast('Saved '+fn)}
- save.onclick=function(){run(false)};prt.onclick=function(){if(!save.disabled)printPdf()};
+ save.onclick=function(){run(false).then(bgEnd,bgEnd)};prt.onclick=function(){if(!save.disabled)printPdf()};
  buildChooser();buildStyles();buildPage();buildFonts();buildOpts();buildPrac();buildAlb();buildEx();buildExtras();buildWx();buildVol();
  function card(tab,title,kids){var c=h('div',{class:'mpx-card','data-t':tab});if(title)c.append(h('h5',null,title));kids.forEach(function(k){if(k)c.append(k)});return c}
  function det(title,box){box.hidden=false;var d=h('details',{class:'mpx-det'},h('summary',null,title),box);return d}
