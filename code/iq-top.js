@@ -45,12 +45,12 @@ function open(){var list=sheet('\ud83c\udfc6 Top scores').list;
   say('Loading\u2026');
   submit().then(fb).then(function(f){
     if(!f){say('Sign in with Google to see top scores.');return;}
-    if(f.master)return f.fs.getDocs(f.fs.query(f.fs.collection(f.db,'tops'),f.fs.limit(300))).then(function(s){
+    if(f.master)return (allT&&Date.now()-allAt<600000?Promise.resolve(allT):f.fs.getDocs(f.fs.query(f.fs.collection(f.db,'tops'),f.fs.limit(300))).then(function(s){allAt=Date.now();return allT=s;})).then(function(s){
       list.replaceChildren();var R=[];s.forEach(function(d){R.push([d.id,d.data()]);});
       if(!R.length){say('No scores yet.');return;}
       R.sort(function(a,b){return b[1].pct-a[1].pct;}).forEach(function(r){var d=r[1],c=card(r[0].replace(/^[msx]_/,'').replace(/_/g,' '),d.n+' \u2014 '+d.pct+'% ('+d.right+'/'+d.nq+')',new Date(d.t).toLocaleDateString());
         var rm=el('button','margin-top:6px;border:1px solid #9a2b2b;color:#9a2b2b;background:none;border-radius:999px;padding:4px 12px','Remove');
-        rm.onclick=function(){if(rm.textContent==='Remove'){rm.textContent='Tap again to remove';return;}f.fs.deleteDoc(f.fs.doc(f.db,'tops',r[0])).then(function(){c.remove();});};c.append(rm);});});
+        rm.onclick=function(){if(rm.textContent==='Remove'){rm.textContent='Tap again to remove';return;}f.fs.deleteDoc(f.fs.doc(f.db,'tops',r[0])).then(function(){allT=null;c.remove();});};c.append(rm);});});
     var A=awards();if(!A.length){say('Earn a certificate on a set to see its top score.');return;}
     return Promise.all(A.map(function(a){return cache[a.id]?Promise.resolve(cache[a.id]):f.fs.getDoc(f.fs.doc(f.db,'tops',a.id)).then(function(s){return (cache[a.id]=s.exists()?s.data():null);});})).then(function(T){
       list.replaceChildren();A.forEach(function(a,i){var d=T[i],me=d&&d.uid===f.u.uid;
@@ -94,6 +94,7 @@ function hidden(){try{return localStorage.getItem('iq.week.hide')==='1';}catch(e
 function pushWeek(f){var p=myPoints(),k='iq.week.sent.'+f.u.uid,v=week()+':'+p;
   if(f.master||hidden()||!p||localStorage.getItem(k)===v)return Promise.resolve();
   return f.fs.setDoc(f.fs.doc(f.db,'weekly','w'+week(),'r',f.u.uid),{n:myName(f.u),pts:p,t:Date.now()}).then(function(){localStorage.setItem(k,v);board.t=0;},function(){});}
+var allT=null,allAt=0;
 function loadWeek(f){var w=week();if(board.w===w&&Date.now()-board.t<600000)return Promise.resolve(board.rows);
   return f.fs.getDocs(f.fs.query(f.fs.collection(f.db,'weekly','w'+w,'r'),f.fs.orderBy('pts','desc'),f.fs.limit(20))).then(function(s){var R=[];s.forEach(function(d){var x=d.data();R.push({id:d.id,n:x.n,pts:x.pts});});board={t:Date.now(),w:w,rows:R};return R;});}
 function openWeek(){

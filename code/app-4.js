@@ -327,7 +327,7 @@ function confetti(){
 /* ---------- theme ---------- */
 function applyTheme(t){const r=document.documentElement;if(t)r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');}
 function isDark(){const a=document.documentElement.getAttribute('data-theme');return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
-const savedTheme=store.get('shobdo.theme'); if(savedTheme) applyTheme(savedTheme);
+const savedTheme=store.get('shobdo.theme'); applyTheme(savedTheme||'light');
 
 /* ---------- cloud sync (per-viewer private data) ---------- */
 const C={state:'local',db:null,ref:null,me:null,timer:null,busy:false,dirty:false,msg:'',last:0};
@@ -2517,6 +2517,7 @@ function newSession(kind,list,label){
   go('practice');
 }
 function startPractice(kind,mode){
+  if(kind==='gap'||kind==='closest')window.__IQPRAC=kind;
   const ws=setWords(S.set);
   let list=mode==='weak'?ws.filter(w=>boxOf(w.i)<2):ws.slice();
   if(!list.length) list=ws.slice();

@@ -262,7 +262,7 @@ function loginModal(){
   var eye=H('button',{type:'button','aria-label':'Show password',onclick:function(){pw.type=pw.type==='password'?'text':'password';}},ic('eye'));
   var err=H('div',{class:'adm-err',role:'alert'});
   var form=H('form',{class:'adm-f',style:'gap:12px',autocomplete:'on',onsubmit:function(ev){ev.preventDefault();attempt();}},
-    field('Email',em),field('Password',H('div',{class:'adm-pw'},pw,eye)),err,
+    H('div',{class:'adm-note'},'For helper admins. The two master accounts sign in with Google in the app.'),field('Email',em),field('Password',H('div',{class:'adm-pw'},pw,eye)),err,
     H('button',{class:'adm-btn primary wide',type:'submit'},ic('key'),'Sign in'));
   var m=modal('Admin sign in','shield',form);
   setTimeout(function(){em.focus();},50);
@@ -388,7 +388,7 @@ function panelOpen(){
   if(can('add'))it('plus','Add new','Books, words, quotes',addMenu);
   if(can('progress'))it('bars','Progress','Edit learner progress',progressModal);
   if(can('cert'))it('shield','Certificate','Certificate studio',certStudio);
-  it('gear','Admin centre','Backup, text changes, admins',hubModal);
+  if(SESSION.role==='master')it('gear','Admin centre','Backup, text changes, admins',hubModal);
   if(SESSION&&SESSION.role==='master'){it('unlock','Unlock sets','Keep sets open on this device',unlockModal);it('gear','Login settings','Change the master email or password',settingsModal);
     if(window.IQSUP&&IQSUP.master)it('shield','Support centre','Chats, blocked list, people',function(){IQSUP.master('new');});}
   kids.push(H('div',{class:'adm-mp-sep'}));
@@ -409,7 +409,7 @@ function barRender(){panelClose();
     can('add')?H('button',{class:'adm-btn',type:'button',onclick:addMenu},ic('plus'),H('span',{class:'lbl'},'Add new')):null,
     can('progress')?H('button',{class:'adm-btn',type:'button',onclick:progressModal},ic('bars'),H('span',{class:'lbl'},'Progress')):null,
     can('cert')?H('button',{class:'adm-btn',type:'button',onclick:certStudio},ic('shield'),H('span',{class:'lbl'},'Certificate')):null,
-    H('button',{class:'adm-btn',type:'button',onclick:hubModal},ic('gear'),H('span',{class:'lbl'},'Admin')),
+    SESSION.role==='master'?H('button',{class:'adm-btn',type:'button',onclick:hubModal},ic('gear'),H('span',{class:'lbl'},'Admin')):null,
     H('button',{class:'adm-btn primary',type:'button',onclick:stopEditing},ic('check'),H('span',{class:'lbl'},'Done')));
   bar.append(H('div',{class:'adm-banner'},EDITMODE==='text'?'Tap any text to change it \u00b7 press \u201cUse app\u201d to move between screens':'You can move around the app now \u00b7 press \u201cEdit text\u201d to change words again'));
   document.body.append(bar);

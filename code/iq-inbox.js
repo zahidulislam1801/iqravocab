@@ -169,7 +169,7 @@ function reviewShown(id){var x=REM.concat(PRIV,LOC).filter(function(y){return y.
 var fb=null,fbP=null,tries=0;
 function load(){if(fb)return Promise.resolve(fb);return fbP||(fbP=Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]).then(function(a){var app=a[0].getApps().length?a[0].getApp():a[0].initializeApp(CFG);fb={au:a[1],fs:a[2],auth:a[1].getAuth(app),db:a[2].getFirestore(app)};return fb;}).catch(function(e){fbP=null;throw e;}));}
 var HOOKS=[];
-function listen(){load().then(function(f){var q=f.fs.query(f.fs.collection(f.db,'notices'),f.fs.orderBy('t','desc'),f.fs.limit(60));
+function listen(){load().then(function(f){var q=f.fs.query(f.fs.collection(f.db,'notices'),f.fs.orderBy('t','desc'),f.fs.limit(20));
   f.fs.onSnapshot(q,function(s){var a=[];s.forEach(function(d){var v=d.data();if(d.id==='current'||!v||v.on===false||!(v.kind||v.html))return;v._id=d.id;if(!exMe(v))a.push(v);});
     if(!s.metadata.fromCache||!REM.length){REM=a;if(!sv(K.r,a))sv(K.r,a.filter(function(x){return x.kind!=='article';}));}
     badge();liveCheck();HOOKS.forEach(function(g){try{g();}catch(e){}});},function(){});}).catch(function(){if(++tries<6)setTimeout(listen,60000);});}

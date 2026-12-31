@@ -204,15 +204,18 @@
       if (wd0) card.classList.add('iqpic-abs-host'); if (back && wide()) card.style.setProperty('--iqpic-px', slotFor(card) + 'px'); var wd = $(A.word, card); if (wd) wd.classList.add('iqpic-word');
       slots.push({ card: card, slot: b, img: img, it: it }); st.shown++;
       b.addEventListener('click', function (e) { e.stopPropagation(); openBig(it); });
-      showPic(img, it).then(function () { wd0 ? layoutWide(card) : fit(card); });
+      showPic(img, it).then(function () { wd0 ? layoutWide(card) : fit(card); }, function () { again(card); });
       if (wd0) {
         layoutWide(card);
         if (window.ResizeObserver) { var ro = card._iqpicRO = new ResizeObserver(function () { if (card._iqpicLay || card._iqpicSz === card.offsetWidth + 'x' + card.offsetHeight) return; card._iqpicLay = requestAnimationFrame(function () { card._iqpicLay = 0; try { layoutWide(card); card._iqpicSz = card.offsetWidth + 'x' + card.offsetHeight; } catch (e) { } }); }); ro.observe(card); }
       } else fit(card);
       warm(card); prefetchNext(card); paintStatus();
     };
-    if (LC[LCK] !== undefined) build(LC[LCK]); else lookup(c.word, c.folder).then(function (it) { LC[LCK] = it || null; build(it); }, function () { });
+    if (LC[LCK] !== undefined) build(LC[LCK]); else lookup(c.word, c.folder).then(function (it) { LC[LCK] = it || null; build(it); }, function () { again(card); });
   }
+  /* a failed picture is tried again (2s, 6s, 15s, 40s) and when the internet returns */
+  function again(card) { var n = card._iqpicN || 0; if (n > 3 || card._iqpicWait) return; card._iqpicN = n + 1; card._iqpicWait = setTimeout(function () { card._iqpicWait = 0; if (card.isConnected) { card._iqpicW = null; scan(); } }, [2000, 6000, 15000, 40000][n]); }
+  addEventListener('online', function () { $$(A.card).forEach(function (c) { c._iqpicN = 0; if (!c._iqpicSlot || !c._iqpicSlot.querySelector('img') || !c._iqpicSlot.querySelector('img').naturalWidth) c._iqpicW = null; }); if (st.state === 'error') boot(); else scan(); });
   function scan() {
     if (st.state !== 'ready' || !cfg.on) return;
     $$(A.card).forEach(function (card) {
@@ -532,12 +535,14 @@
 
   /* ---- শুরু ---- */
   if (C.mockBadge) { var bd = el('div', { class: 'iqpic-badge' }); bd.textContent = 'MOCK'; document.body.appendChild(bd); }
-  IM.init(C.sites).then(function () {
+  var tries = 0;
+  function boot() { IM.init(C.sites).then(function () {
     var s = IM.idx && IM.idx.bases && IM.idx.bases.site;
     if (s) { s = s.filter(function (x) { return /^https?:\/\//.test(x) && !/\.pages\.dev(\/|$)/i.test(x); }); IM.idx.bases.site = s.length ? s : C.sites.slice(); }   // ম্যানিফেস্টে https:// ছাড়া বা Cloudflare (pages.dev) ঠিকানা থাকলে বাদ: ছবি শুধু GitHub-নির্ভর পথ থেকে
     var tot = 0; (IM.idx.folders || []).forEach(function (f) { tot += f.count || 0; });
     st.total = tot; st.state = 'ready'; paintStatus(); tick();
-  }, function () { st.state = 'error'; paintStatus(); });
+  }, function () { st.state = 'error'; paintStatus(); if (tries < 4) setTimeout(boot, 3000 * ++tries); }); }
+  boot();
   function audit() {   // কার্ডের শব্দ বনাম ছবির শব্দ: অমিল থাকলে তালিকা
     return slots.filter(function (s) { var c = ctx(s.card); return !c || !sameWord(s.it, c.word); }).map(function (s) { return [s.it.w, ctx(s.card) && ctx(s.card).word]; });
   }
