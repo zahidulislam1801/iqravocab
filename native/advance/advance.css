@@ -1,1 +1,9 @@
-
+/* Advance app only: touch and motion polish. No colour or font changes. */
+html{-webkit-tap-highlight-color:transparent}
+button,[role=button],.btn{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:not(:disabled):active,[role=button]:active,.btn:active{filter:brightness(.93);scale:.975}
+button,[role=button],.btn{transition-property:scale,filter,background-color,color,border-color,box-shadow,opacity,transform;transition-duration:.12s}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+h1,h2,h3{text-wrap:balance}
+*{overscroll-behavior-x:contain}
+@media (prefers-reduced-motion:reduce){button,[role=button],.btn{transition:none}button:active,[role=button]:active,.btn:active{scale:1}}
