@@ -382,6 +382,26 @@ jobs:
           sed -i "/apply plugin: 'com.android.application'/a apply plugin: 'org.jetbrains.kotlin.android'" android/app/build.gradle
           printf '\nandroid {\n    kotlinOptions { jvmTarget = "17" }\n}\n' >> android/app/build.gradle
 
+      - name: Add the Advance feel layer (haptics, system bar colours, touch polish)
+        run: |
+          set -e
+          D=$(dirname "$(find android/app/src/main/java -name MainActivity.kt | head -1)")
+          PKG=$(sed -n 's/^package \(.*\)/\1/p' "$D/MainActivity.kt")
+          sed "s/__PKG__/$PKG/" native/android/IqFeelPlugin.kt > "$D/IqFeelPlugin.kt"
+          sed -i 's/^\( *\)super.onCreate/\1registerPlugin(IqFeelPlugin::class.java)\n&/' "$D/MainActivity.kt"
+          grep -q 'IqFeelPlugin' "$D/MainActivity.kt"
+          sed "s/__PKG__/$PKG/" native/android/IqPrintPlugin.kt > "$D/IqPrintPlugin.kt"
+          sed -i 's/^\( *\)super.onCreate/\1registerPlugin(IqPrintPlugin::class.java)\n&/' "$D/MainActivity.kt"
+          grep -q 'IqPrintPlugin' "$D/MainActivity.kt"
+          cp native/advance/advance.css native/advance/advance.js android/app/src/main/assets/public/
+          python3 - <<'PY'
+          p='android/app/src/main/assets/public/index.html'
+          s=open(p,encoding='utf-8').read()
+          assert '</head>' in s
+          s=s.replace('</head>','<link rel="stylesheet" href="advance.css"><script defer src="advance.js"></script></head>',1)
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+
       - name: Build APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
