@@ -410,11 +410,28 @@
       it._pos = i; it._set = Math.floor((i || 0) / SETN) + 1;
     });
   }
+  function nearWord(q, w) {
+    var m = q.length > 5 ? 2 : 1; if (w.length < q.length - m) return false;
+    var b = w.slice(0, q.length + m), two = null, prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= q.length; i++) {
+      var c = [i];
+      for (j = 1; j <= b.length; j++) {
+        var v = Math.min(prev[j] + 1, c[j - 1] + 1, prev[j - 1] + (q[i - 1] === b[j - 1] ? 0 : 1));
+        if (two && j > 1 && q[i - 1] === b[j - 2] && q[i - 2] === b[j - 1]) v = Math.min(v, two[j - 2] + 1);
+        c[j] = v;
+      }
+      two = prev; prev = c;
+    }
+    return Math.min.apply(null, prev) <= m;
+  }
   function drawGrid() {
     var g = gallery(), box = $('.iqpic-gg', g.el), q = $('input', g.el).value.trim().toLowerCase();
     var bySet = ($('select', g.el).value || 'set') === 'set';
     styleGrid();
     var list = g.items.filter(function (it) { return !q || String(it.w).toLowerCase().indexOf(q) >= 0; });
+    /* close spelling: only when nothing matches exactly */
+    if (!list.length && q.length > 2) list = g.items.filter(function (it) { return nearWord(q, String(it.w).toLowerCase()); });
     list.sort(bySet ? function (a, b) { return (a._pos - b._pos) || String(a.w).localeCompare(String(b.w)); } : function (a, b) { return String(a.w).localeCompare(String(b.w)); });
     if (galObs) galObs.disconnect();
     if (!list.length) { box.innerHTML = '<p class="iqpic-gm">' + (g.items.length ? 'No word matches.' : (curVer() > 1 ? 'No ' + verSpec(curVer()).name + ' pictures in this folder yet.' : 'No pictures in this folder.')) + '</p>'; return; }
