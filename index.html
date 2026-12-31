@@ -13351,8 +13351,8 @@ function explain(el,e){
   var c=codeOf(e);if(!c||!KNOWN.test(c))return false;
   log('ui',e);
   try{el.replaceChildren();el.append(bn(c));
-    if(/permission-denied|unauthenticated/.test(c))el.append(mk('div',null,mk('button',{class:'adm-btn sm',type:'button',style:'margin-top:8px',onclick:function(){open();}},'ক্লাউড পরীক্ষা')));
-    if(/not-signed-in|NEEDAUTH/.test(c))el.append(mk('div',null,mk('button',{class:'adm-btn sm primary',type:'button',style:'margin-top:8px',onclick:function(){signInUI(el);}},'Google সাইন-ইন')));
+    if(/permission-denied|unauthenticated/.test(c))el.append(mk('div',null,mk('button',{class:'adm-btn sm',type:'button',style:'margin-top:8px',onclick:function(){open();}},'Cloud test')));
+    if(/not-signed-in|NEEDAUTH/.test(c))el.append(mk('div',null,mk('button',{class:'adm-btn sm primary',type:'button',style:'margin-top:8px',onclick:function(){signInUI(el);}},'Sign in with Google')));
   }catch(x){return false;}
   return true;}
 
@@ -13374,7 +13374,7 @@ function started(){lw(CA,'1');try{window.dispatchEvent(new CustomEvent('iq:cloud
   A.signIn=function(){return Promise.resolve(s0.apply(this,arguments)).then(function(r){started();return r;},function(e){log('signin',e);throw e;});};
   A.signOut=function(){lr(CA);return o0.apply(this,arguments);};})();
 function signInUI(el){
-  load().then(function(){return window.IQAUTH.signIn(fb.au,fb.auth);}).then(function(){try{if(el)el.textContent='✓ সাইন-ইন হয়েছে। পেজটি আবার খুলুন।';}catch(e){}banner();})
+  load().then(function(){return window.IQAUTH.signIn(fb.au,fb.auth);}).then(function(){try{if(el)el.textContent='✓ Signed in. Please reopen the page.';}catch(e){}banner();})
   .catch(function(e){try{if(el)el.textContent=bn(codeOf(e)||'network');}catch(x){}});}
 
 /* ---------- styles (theme variables only) ---------- */
@@ -13390,21 +13390,21 @@ function banner(){
 function open(){
   var ov=mk('div',{class:'adm-ui adm-ov iqua-ov',onmousedown:function(e){if(e.target===ov)ov.remove();}}),body=mk('div',{class:'iqua-body',style:'padding:6px 16px 18px;overflow:auto'}),
       card=mk('div',{class:'adm-card big iqua-card',role:'dialog','aria-label':'Cloud check',style:'overflow:auto'},
-        mk('div',{class:'adm-h'},mk('b',null,'ক্লাউড পরীক্ষা'),mk('button',{class:'adm-x',type:'button','aria-label':'Close',onclick:function(){ov.remove();}},'✕')),body);
+        mk('div',{class:'adm-h'},mk('b',null,'Cloud test'),mk('button',{class:'adm-x',type:'button','aria-label':'Close',onclick:function(){ov.remove();}},'✕')),body);
   ov.append(card);document.body.append(ov);
   var rows=[],lines=[];body.className='iqua-body';
   function add(s,t,d){rows.push([s,t,d]);lines.push((s==='ok'?'OK  ':s==='no'?'FAIL':'WARN')+' '+t+(d?' - '+d:''));
     body.replaceChildren.apply(body,rows.map(function(r){return mk('div',{class:'iqdg-r'},mk('i',{class:r[0]},r[0]==='ok'?'✓':r[0]==='no'?'✕':'!'),mk('div',null,r[1],r[2]?mk('small',null,r[2]):null));}));}
   function done(cls,text){body.append(mk('div',{class:cls==='ok'?'adm-note':'adm-err',role:'status'},text),
     mk('div',{class:'iqdg-act'},
-      mk('button',{class:'adm-btn',type:'button',onclick:function(ev){var t=lines.join('\n');try{navigator.clipboard.writeText(t);ev.target.textContent='কপি হয়েছে';}catch(x){}}},'ফলাফল কপি'),
-      mk('button',{class:'adm-btn',type:'button',onclick:function(){ov.remove();open();}},'আবার পরীক্ষা')));}
+      mk('button',{class:'adm-btn',type:'button',onclick:function(ev){var t=lines.join('\n');try{navigator.clipboard.writeText(t);ev.target.textContent='Copied';}catch(x){}}},'Copy result'),
+      mk('button',{class:'adm-btn',type:'button',onclick:function(){ov.remove();open();}},'Test again')));}
   rows=[];lines=[];
   add('ok','ডোমেইন: '+location.hostname,'');
   var U=null,bad=0;
   load().then(function(){return who();}).then(function(u){
     if(!u){add('no','সাইন-ইন নেই',bn('not-signed-in'));bad++;
-      body.append(mk('button',{class:'adm-btn primary',type:'button',style:'margin-top:12px',onclick:function(){signInUI(null);setTimeout(function(){ov.remove();open();},500);}},'Google সাইন-ইন'));
+      body.append(mk('button',{class:'adm-btn primary',type:'button',style:'margin-top:12px',onclick:function(){signInUI(null);setTimeout(function(){ov.remove();open();},500);}},'Sign in with Google'));
       throw {_stop:1};}
     U=u;add('ok','সাইন-ইন আছে: '+u.email,'');
     if(!isMasterMail(u.email)){add('no','এটি মাস্টার অ্যাকাউন্ট নয়',bn('wrong-account'));bad++;throw {_stop:1};}
@@ -13443,7 +13443,7 @@ function sched(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;
   if(m&&!wasM)banner();
   wasM=m;
   if(m){var s=document.querySelector('.adm-slot .iqsup-btn')||document.querySelector('.adm-slot .iqua-btn');
-    if(s&&!document.querySelector('.adm-slot .iqdg-btn'))s.after(mk('button',{class:'adm-btn wide iqdg-btn',type:'button',onclick:function(){try{window.__IQAPP&&window.__IQAPP.menuSet(false);}catch(e){}open();}},'ক্লাউড পরীক্ষা'));}
+    if(s&&!document.querySelector('.adm-slot .iqdg-btn'))s.after(mk('button',{class:'adm-btn wide iqdg-btn',type:'button',onclick:function(){try{window.__IQAPP&&window.__IQAPP.menuSet(false);}catch(e){}open();}},'Cloud test'));}
 });}
 window.IQDIAG={bn:bn,explain:explain,log:log,last:function(){return LOG.slice();},open:open,banner:banner};
 function boot(){new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});sched();}
@@ -20228,7 +20228,7 @@ window.IQRA_PICS_CONFIG = {
 };
 
 </script>
-<script id="iqra-pics-module" src="code/iqra-pics-module.js?v=2cd67e2e" data-code></script>
+<script id="iqra-pics-module" src="code/iqra-pics-module.js?v=39488864" data-code></script>
 <!-- IQRA-PICS:END -->
 
 <!-- IQRA-SF:START -->
