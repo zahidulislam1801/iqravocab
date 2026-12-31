@@ -31,3 +31,19 @@
     P.print().then(done,done);
   };
 })();
+(function(){
+  var S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.IqSpeak;
+  if(!S||window.speechSynthesis) return; /* keep the browser's own voice when it has one */
+  window.SpeechSynthesisUtterance=function(t){this.text=String(t);this.lang='en-US';this.rate=1;this.onend=null;this.onerror=null};
+  window.speechSynthesis={
+    speaking:false,pending:false,paused:false,onvoiceschanged:null,
+    speak:function(u){
+      S.speak({text:u.text,rate:u.rate}).then(function(){
+        setTimeout(function(){if(u.onend)u.onend({})},400+u.text.length*70);
+      },function(e){if(u.onerror)u.onerror(e)});
+    },
+    cancel:function(){S.stop().catch(function(){})},
+    pause:function(){},resume:function(){},getVoices:function(){return []},
+    addEventListener:function(){},removeEventListener:function(){}
+  };
+})();

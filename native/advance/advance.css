@@ -7,3 +7,6 @@ button,[role=button],.btn{transition-property:scale,filter,background-color,colo
 h1,h2,h3{text-wrap:balance}
 *{overscroll-behavior-x:contain}
 @media (prefers-reduced-motion:reduce){button,[role=button],.btn{transition:none}button:active,[role=button]:active,.btn:active{scale:1}}
+/* quote card: keep the title clear of the page dots */
+html .mktk.mkai .axk{box-sizing:border-box;min-width:0;width:calc(100% - 40px)!important;max-width:calc(100% - 40px)!important;overflow:hidden;white-space:nowrap}
+html .mktk.mkai .axk>b{display:inline-block!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
