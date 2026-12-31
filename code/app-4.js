@@ -2809,24 +2809,32 @@ function stem(t){
   r=r.replace(/e$/,'');
   return r.replace(/([^aeiou])\1$/,'$1');
 }
-function lev(a,b,max){
-  if(Math.abs(a.length-b.length)>max)return max+1;
-  let prev=Array.from({length:b.length+1},(_,i)=>i);
+function lev(a,b,max,pre){
+  /* typo distance: swapped neighbours count as one; pre=true compares with the start of a longer word */
+  if(pre?b.length<a.length-max:Math.abs(a.length-b.length)>max)return max+1;
+  const n=pre?Math.min(b.length,a.length+max):b.length;
+  let two=null,prev=Array.from({length:n+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){
     const cur=[i];let mn=i;
-    for(let j=1;j<=b.length;j++){const c=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));cur[j]=c;if(c<mn)mn=c;}
-    if(mn>max)return max+1;prev=cur;
+    for(let j=1;j<=n;j++){
+      let c=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c=Math.min(c,two[j-2]+1);
+      cur[j]=c;if(c<mn)mn=c;
+    }
+    if(mn>max)return max+1;two=prev;prev=cur;
   }
-  return prev[b.length];
+  return pre?Math.min(...prev):prev[n];
 }
 const sentencesOf=w=>w.x.map(x=>x.s.map(sg=>sg[1]).join(''));
 let SIDX=null,EIDX={};
 const bEntries=()=>{const out=[];BD.forEach(Wk=>Wk.days.forEach((D,di)=>D.words.forEach((x,k)=>out.push({fi:2,w:{i:(Wk.n-1)*20+di*5+k,w:x.w,p:x.p||'',t:'',d:x.d||'',b:x.b||'',x:[],o:[],_bw:Wk.n,_bd:di+1,_k:k}}))));return out;};
 const ALLN=()=>FOLDERS.reduce((a,f)=>a+f.words.length,0)+BD.reduce((a,Wk)=>a+Wk.days.reduce((c,D)=>c+D.words.length,0),0);
 const relEntries=()=>{const out=[],seen=new Set();FOLDERS.forEach((fo,fi)=>{const rl=fo.rel||{};Object.keys(rl).forEach(k=>{['s','a'].forEach(t=>(rl[k][t]||[]).forEach(e=>{if(typeof e==='number'||!e||!e.w)return;const key=fi+':'+nzL(e.w);if(seen.has(key))return;seen.add(key);const hi=+k;out.push({fi,w:{i:hi,w:e.w,p:'',t:'',d:e.d||'',b:e.b||'',x:e.x?[{s:[['t',e.x]],n:1,l:0}]:[],o:[],_rel:fo.words[hi]?fo.words[hi].w:''}});}));});});return out;};
-function buildIndex(){
+let WARM=null;
+const idxKey=x=>JSON.stringify([x.fi,x.w]);
+const idxSrc=()=>[].concat(...FOLDERS.map((fo,fi)=>fo.words.map(w=>({fi,w}))),relEntries(),bEntries());
+function idxOne({fi,w}){
   const spl=/[\s;,()\u0964\-]+/;
-  SIDX=[].concat(...FOLDERS.map((fo,fi)=>fo.words.map(w=>{w=w;return{fi,w};})),relEntries(),bEntries()).map(({fi,w})=>{
     const wn=nzL(w.w),forms=new Set(),gb=[];
     w.x.forEach(x=>x.s.forEach(sg=>{if(sg[0]==='h')forms.add(nzL(sg[1]));else if(sg[0]==='g')gb.push(nzL(sg[2]));}));
     forms.delete(wn);
@@ -2836,7 +2844,10 @@ function buildIndex(){
       b:bn,bseg:bn.split(/[;,\u0964]/).map(x=>x.trim()).filter(Boolean),btok:bn.split(spl).filter(Boolean),
       extok,exstem:new Set(extok.map(stem)),gb:gb.join(' | '),ptok:tokE(nzL(w.p)),
       hay:[wn,stem(wn),[...forms].join(' '),dn,dtok.map(stem).join(' '),bn,ex,extok.map(stem).join(' '),gb.join(' | '),nzL(w.p)].join('\n')};
-  });
+}
+function buildIndex(){
+  /* built from the data as it is now; words prepared earlier and unchanged since are reused */
+  SIDX=idxSrc().map(x=>{const c=WARM&&WARM.get(idxKey(x));return c?Object.assign({},c,x):idxOne(x);});WARM=null;
   EIDX={};SIDX.forEach(e=>{if(!e.w._rel)EIDX[e.fi+':'+e.w.i]=e;});
 }
 function scoreTok(e,tk){
@@ -2899,14 +2910,15 @@ function rank(list,q,toks){
   const ord=(a,b)=>b.s-a.s||a.e.wn.length-b.e.wn.length||a.e.fi-b.e.fi||a.e.w.i-b.e.w.i;
   rows.sort(ord);
   let fuzzy=[];
-  if(toks.length===1&&!isBn(toks[0])&&toks[0].length>=4&&!rows.some(r=>r.f==='word'||r.f==='form')){
-    const tk=toks[0],mx=tk.length>=8?2:1,have=new Set(rows.map(r=>r.e));
+  if(toks.length===1&&!isBn(toks[0])&&toks[0].length>=3&&!rows.some(r=>r.f==='word'||r.f==='form')){
+    const tk=toks[0],mx=tk.length>=6?2:1,have=new Set(rows.map(r=>r.e));
     for(const e of list){
-      if(have.has(e))continue;
-      let d=lev(tk,e.wn,mx);for(const fm of e.forms)d=Math.min(d,lev(tk,fm,mx));
-      if(d<=mx)fuzzy.push({e,s:400-d*50,f:'fuzzy',m:e.wn});
+      if(have.has(e)||(tk.length<5&&e.wn[0]!==tk[0]))continue;
+      let d=lev(tk,e.wn,mx),part=0;for(const fm of e.forms)d=Math.min(d,lev(tk,fm,mx));
+      const pd=lev(tk,e.wn,mx,true);if(pd<d){d=pd;part=1;}
+      if(d<=mx)fuzzy.push({e,s:400-d*50-part*20+(e.wn[0]===tk[0]?5:0)+([...e.wn].sort().join('')===[...tk].sort().join('')?10:0),f:'fuzzy',m:e.wn});
     }
-    fuzzy.sort(ord);fuzzy=fuzzy.slice(0,6);
+    fuzzy.sort(ord);const seen=new Set();fuzzy=fuzzy.filter(r=>{seen.add(r.e.wn);return seen.size<=8;}).slice(0,20);
   }
   return{rows,fuzzy};
 }
@@ -2931,13 +2943,30 @@ function searchWorker(){
   }catch(e){SW_.dead=true;SW_.w=null;}
   return SW_.w;
 }
+function sendList(W){
+  if(SW_.sent!==SIDX){W.postMessage({list:SIDX.map((e,n)=>Object.assign({},e,{n,w:{i:e.w.i}}))});SW_.sent=SIDX;}
+}
+/* prepare the search in small slices after the app has opened, so the first search does not freeze the screen */
+function warmSearch(pass){
+  if(SIDX)return;
+  const src=idxSrc();let i=0;WARM=WARM||new Map();
+  const step=()=>{
+    if(SIDX)return;
+    const t=performance.now();while(i<src.length&&performance.now()-t<12){const x=src[i++],k=idxKey(x);if(!WARM.has(k))WARM.set(k,idxOne(x));}
+    if(i<src.length){setTimeout(step,30);return;}
+    searchWorker();
+    /* some word lists arrive later: look again twice and prepare only what is new */
+    if(pass<3)setTimeout(()=>warmSearch(pass+1),8000);
+  };
+  step();
+}
 function searchLater(raw,done){
   if(!SIDX)buildIndex();
   const {q,toks}=parseQuery(raw),W=toks.length&&searchWorker();
   if(!W){done(runSearch(raw));return;}
   const list=SIDX;
   try{
-    if(SW_.sent!==list){W.postMessage({list:list.map((e,n)=>Object.assign({},e,{n,w:{i:e.w.i}}))});SW_.sent=list;}
+    sendList(W);
     const id=++SW_.n,back=r=>({e:list[r[0]],s:r[1],f:r[2],m:r[3]});
     SW_.cb[id]=d=>done(d?{q,toks,rows:d.rows.map(back),fuzzy:d.fuzzy.map(back)}:runSearch(raw));
     W.postMessage({id,q,toks});
@@ -3023,7 +3052,9 @@ function paintSearch(val,R){
     const rowsF=allr.filter(r=>!SB.sc.size||SB.sc.has(r.e.fi));
     rowsF.forEach(r=>{(by[r.f]=by[r.f]||[]).push(r);});
     let shown=0;const total=rowsF.length;
-    GROUPS.forEach(([title,fs])=>{
+    /* no spelling match: show the closest words above the meaning matches */
+    const near=!rowsF.some(r=>r.f==='word'||r.f==='form');
+    (near?[...GROUPS].sort((a,b)=>(b[1][0]==='fuzzy')-(a[1][0]==='fuzzy')):GROUPS).forEach(([title,fs])=>{
       const list=[].concat(...fs.map(f=>by[f]||[]));
       if(fs.length>1)list.sort((a,b)=>b.s-a.s);
       if(!list.length||shown>=MAXSHOW)return;
@@ -3083,6 +3114,7 @@ function openWord(fi,i){
   go('study');
 }
 function initSearch(){
+  setTimeout(()=>warmSearch(1),3500);
   const input=h('input',{type:'search',class:'sinput',placeholder:'Search a word, English or \u09ac\u09be\u0982\u09b2\u09be meaning',autocomplete:'on',autocapitalize:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'search',role:'combobox','aria-label':`Search all ${ALLN()} words in all three folders by spelling, English meaning or Bangla meaning`,'aria-expanded':'false','aria-controls':'sresults','aria-autocomplete':'list'});
   const sico=h('button',{class:'sico','aria-label':'Search a word with English or Bangla meaning',type:'button',onclick:()=>{if(!SB.open)openSearch();input.focus();}},icon('search'));
   const clear=h('button',{class:'sclear','aria-label':'Clear search',type:'button',onclick:()=>{if(input.value){input.value='';input.focus();updateSearch();}else closeSearch(true);}},icon('x'));
@@ -3092,7 +3124,7 @@ function initSearch(){
   document.body.append(panel);
   input.addEventListener('focus',()=>{if(!SB.open)openSearch();});
   let wait=0;const flush=()=>{if(wait){clearTimeout(wait);wait=0;updateSearch();}};
-  input.addEventListener('input',()=>{if(!SB.open){openSearch();return;}clearTimeout(wait);wait=setTimeout(()=>{wait=0;updateSearch();},140);});
+  input.addEventListener('input',()=>{if(!SB.open){openSearch();return;}clearTimeout(wait);wait=setTimeout(()=>{wait=0;updateSearch();},70);});
   input.addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key.indexOf('Arrow')===0)flush();
     if(e.key==='Enter'&&SB.busy){e.preventDefault();SB.enter=true;return;}
