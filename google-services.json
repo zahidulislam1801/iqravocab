@@ -41,6 +41,43 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1058920337301:android:0f16fdebe4aed77041309c",
+        "android_client_info": {
+          "package_name": "com.iqravocab.app.advance"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1058920337301-031dievopv68g315p10rv5l4us8kp5b8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.iqravocab.app.advance",
+            "certificate_hash": "89d8cf7cdb1f6b57e13fc51d1bd4aa89a4335907"
+          }
+        },
+        {
+          "client_id": "1058920337301-62hkvpkovuf669kdvv6q3h4sjkfbq0or.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkDMaIY4BOjcqA1QGoqYuYTbwX5-dunTk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1058920337301-62hkvpkovuf669kdvv6q3h4sjkfbq0or.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
