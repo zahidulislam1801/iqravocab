@@ -343,6 +343,7 @@ jobs:
               buildTypes {
                   debug {
                       signingConfig signingConfigs.iqra
+                      debuggable false
                   }
               }
           }
