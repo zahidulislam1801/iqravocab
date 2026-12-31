@@ -393,6 +393,11 @@ jobs:
           sed "s/__PKG__/$PKG/" native/android/IqPrintPlugin.kt > "$D/IqPrintPlugin.kt"
           sed -i 's/^\( *\)super.onCreate/\1registerPlugin(IqPrintPlugin::class.java)\n&/' "$D/MainActivity.kt"
           grep -q 'IqPrintPlugin' "$D/MainActivity.kt"
+          sed "s/__PKG__/$PKG/" native/android/IqSpeakPlugin.kt > "$D/IqSpeakPlugin.kt"
+          sed -i 's/^\( *\)super.onCreate/\1registerPlugin(IqSpeakPlugin::class.java)\n&/' "$D/MainActivity.kt"
+          grep -q 'IqSpeakPlugin' "$D/MainActivity.kt"
+          sed -i 's|<application|<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    &|' android/app/src/main/AndroidManifest.xml
+          grep -q 'TTS_SERVICE' android/app/src/main/AndroidManifest.xml
           cp native/advance/advance.css native/advance/advance.js android/app/src/main/assets/public/
           python3 - <<'PY'
           p='android/app/src/main/assets/public/index.html'
