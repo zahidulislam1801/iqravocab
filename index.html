@@ -108,7 +108,7 @@ if(document.readyState==='complete')setTimeout(go,300);else addEventListener('lo
 </script><script id="iq-quizkit" src="code/iq-quizkit.js?v=fe8c3c0b" data-code></script>
 <!-- IQ-FIRESTORE-RULES
 RULES FOR FUTURE EDITS (rules): whenever a change needs a new/changed Firestore rule, take the block between the BEGIN and END lines below as the current full rules, apply the change, give the user the full updated rules in one copyable block (also as firestore.rules), AND replace this comment with the updated rules in the delivered index.html. This comment is outside the iq-quizkit script, so build_quiz.js drops it from the quiz site.
------ BEGIN firestore.rules (last updated 2026-12-30: security) -----
+----- BEGIN firestore.rules (last updated 2026-12-31: shared admin data) -----
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -285,6 +285,12 @@ service cloud.firestore {
     }
 
     // each master's own alert settings
+    match /adminshared/{id} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+    }
+
     match /adminprefs/{email} {
       allow read, write: if request.auth != null
         && request.auth.token.email_verified == true
@@ -2102,7 +2108,7 @@ function boot(){const root=document.getElementById('app')||document.body;new Mut
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=d76aaf90" data-code></script>
+<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=54723368" data-code></script>
 <style id="iq-pf-css">
 /* ======================= IQRA VOCAB · profile, welcome bar, share, quote card (additive) ======================= */
 /* toast */
@@ -2465,7 +2471,7 @@ window.__IQREORD=function(FOLDERS){
 })();
 </script>
 <script src="code/iq-exfix.js?v=ab401440" data-code></script>
-<script src="code/app-4.js?v=fceb2181" data-code></script>
+<script src="code/app-4.js?v=300cc6e7" data-code></script>
 <style id="iq-home-tweaks">
 /* review bar: smaller orb, a little taller */
 .mktk.rvtk.rvpm{height:66px}
@@ -3214,7 +3220,7 @@ html body .fc-back.wcard .mean>div{padding-top:2px!important;padding-bottom:2px!
  var p=FC[slug]||(FC[slug]=IM.folder(slug).catch(function(e){delete FC[slug];throw e;}));
  return p.then(function(fj){var v=IM.versions(fj,it.n).filter(function(x){return x.ver===2;})[0];return v||it;},function(){return it;});};})();
 </script><script id="iq-part2" src="code/iq-part2.js?v=1572f472" data-code></script>
-<script src="code/iq-route.js?v=406993f5" data-code></script>
+<script src="code/iq-route.js?v=b2eafc6d" data-code></script>
 <script src="code/iq-flash.js?v=bfe906c2" data-code></script>
 <script id="iq-part3">
 /* =====================================================================
@@ -12667,7 +12673,7 @@ html .adm-card.iqs-card .iqs-foot{flex-wrap:wrap}html .adm-card.iqs-card .iqs-se
 .iqs-list{flex:1;overflow:auto;display:flex;flex-direction:column;padding:4px 8px 12px;gap:2px}.iqs-mp{flex:1;overflow:auto;display:flex;flex-direction:column;padding:10px}
 .iqs-li{display:flex;align-items:center;gap:11px;padding:10px 8px;border:0;border-radius:14px;background:transparent;text-align:left;color:inherit;width:100%}.iqs-li:hover{background:var(--surface-2,#F4F6FC)}.iqs-li.un b{color:var(--brand,#2338C9)}.iqs-li.static{cursor:default}
 .iqs-lt{flex:1;min-width:0;display:flex;flex-direction:column}.iqs-lt b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iqs-lt small{font-size:.76rem;color:var(--ink-2,#47537A);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iqs-lm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:.7rem;color:var(--ink-3,#76809F)}.iqs-badge{color:#e0314b;font-style:normal;font-size:.9rem}
-.iqs-acts{display:flex;gap:6px;align-items:center;padding:8px 10px;overflow:auto;border-bottom:1px solid var(--line,#DCE1EF);flex:none;background:var(--surface,#fff)}.iqs-sel{height:32px;border:1.5px solid var(--line,#DCE1EF);border-radius:99px;padding:0 10px;background:var(--surface,#fff);color:inherit;font:600 .78rem var(--f-ui,sans-serif)}
+.iqs-acts{display:flex;gap:6px;align-items:center;padding:8px 10px;overflow:auto;border-bottom:1px solid var(--line,#DCE1EF);flex:none;background:var(--surface,#fff)}.iqs-box .iqs-acts{flex-wrap:wrap}.iqs-acts>*{flex:none;white-space:nowrap}.iqs-keep{height:32px;border:1.5px solid var(--line,#DCE1EF);border-radius:99px;padding:0 10px;background:var(--surface,#fff);color:inherit;font:600 .78rem var(--f-ui,sans-serif)}
 .iqs-chips{display:flex;flex-wrap:wrap;gap:6px}.iqs-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 11px;border-radius:99px;background:var(--surface-2,#F4F6FC);border:1px solid var(--line,#DCE1EF);font-size:.8rem}.iqs-chip button{width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:inherit;padding:0}.iqs-chip svg{width:12px;height:12px}
 .iqs-add{display:flex;gap:6px}.iqs-sw2{display:flex;align-items:center;gap:8px;font-size:.88rem}
 .iqs-pre{margin:0;max-height:200px;overflow:auto;background:var(--surface-2,#F4F6FC);border:1px solid var(--line,#DCE1EF);border-radius:12px;padding:10px;font:.7rem/1.45 ui-monospace,monospace;white-space:pre-wrap}
@@ -12836,6 +12842,14 @@ function load(){
   return fbP;}
 var D=function(f){var a=Array.prototype.slice.call(arguments,1);return f.fs.doc.apply(null,[f.db].concat(a));};
 var C=function(f){var a=Array.prototype.slice.call(arguments,1);return f.fs.collection.apply(null,[f.db].concat(a));};
+/* "admin pass" mode: support inbox work goes through the master's own session, not the phone user's account */
+var PASS=function(){return window.__IQPASS||null;},passFor=null;
+function aload(){return PASS()?Promise.resolve(PASS()):load();}
+function passWatch(){var P=PASS();if(!P||(passFor===P&&UNSUB.adm))return;stop('adm');passFor=P;ADMTH=[];loadCfg(P);
+  UNSUB.adm=P.fs.onSnapshot(C(P,'support'),function(snap){if(PASS()!==P)return;ADMTH=[];snap.forEach(function(d){var x=d.data()||{};x._k=d.id;ADMTH.push(x);});ADM_CB.forEach(function(cb){try{cb();}catch(e){}});},function(){delete UNSUB.adm;toast('Could not load Support chats.');});}
+function passEnd(){if(!passFor)return;passFor=null;stop('adm');if(ADMOV)ADMOV.close();ADMTH=[];
+  [].forEach.call(document.querySelectorAll('.iqs-cf,.iqs-ov.adm'),function(x){x.remove();});MASOV=null;
+  if(ME&&isAdmin())load().then(watchAdmin).catch(function(){});}
 function signIn(){return load().then(function(f){if(window.IQAUTH&&IQAUTH.signIn)return IQAUTH.signIn(f.au,f.auth).then(function(r){return r.user;});
   var p=new f.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return f.au.signInWithPopup(f.auth,p).then(function(r){return r.user;});});}
 function signOut(){return load().then(function(f){return window.IQAUTH&&IQAUTH.signOut?IQAUTH.signOut(f.au,f.auth):f.au.signOut(f.auth);});}
@@ -12936,7 +12950,7 @@ function delThread(f,key){return f.fs.getDocs(C(f,'support',key,'msgs')).then(fu
 }).then(function(){return f.fs.deleteDoc(D(f,'support',key));});}
 function tms(v){return !v?0:(typeof v==='number'?v:(v.toMillis?v.toMillis():(v.getTime?v.getTime():0)));}
 function expireFor(t,now){var d=t&&t.keepDays!=null?+t.keepDays:(CF.days==null?7:+CF.days);return d>0?new Date(now+d*DAY):null;}   /* a real Timestamp, so a Firestore TTL policy can delete it */
-function retime(k,exp){return load().then(function(f){return f.fs.getDocs(C(f,'support',k,'msgs')).then(function(s){var refs=[];s.forEach(function(d){refs.push(d.ref||D(f,'support',k,'msgs',d.id));});var ch=[];for(var i=0;i<refs.length;i+=400)ch.push(refs.slice(i,i+400));
+function retime(k,exp){return aload().then(function(f){return f.fs.getDocs(C(f,'support',k,'msgs')).then(function(s){var refs=[];s.forEach(function(d){refs.push(d.ref||D(f,'support',k,'msgs',d.id));});var ch=[];for(var i=0;i<refs.length;i+=400)ch.push(refs.slice(i,i+400));
   return ch.reduce(function(q,c){return q.then(function(){var b=f.fs.writeBatch(f.db);c.forEach(function(r){b.set(r,{expireAt:exp},{merge:true});});return b.commit();});},Promise.resolve());});});}
 
 /* ---------- writing messages ---------- */
@@ -12957,13 +12971,13 @@ function sendUser(m){
 function sendBot(text){return load().then(function(f){var now=Date.now(),key=ME.email,b=f.fs.writeBatch(f.db);
     b.set(f.fs.doc(C(f,'support',key,'msgs')),{from:'bot',kind:'text',text:text,at:now,name:'IQRA assistant',expireAt:expireFor(TH||null,now)});return b.commit();});}
 function sendAdmin(key,m,tOld){
-  return load().then(function(f){var now=Date.now(),t=tOld||{};
+  return aload().then(function(f){var now=Date.now(),t=tOld||{};
     var th=threadBase(f,key,t,now,{lastFrom:'admin',lastText:m.kind==='text'?String(m.text).slice(0,90):(m.kind==='image'?'📷 Photo':'🎤 Voice message'),pending:0,unreadAdmin:false,unreadUser:true,status:'open'});
     if(t.name)th.name=t.name;if(t.keepDays!=null)th.keepDays=t.keepDays;if(m.direct)th.direct=true;
     var b=f.fs.writeBatch(f.db);b.set(D(f,'support',key),th,{merge:true});
-    var msg={from:'admin',kind:m.kind,at:now,name:(ME&&ME.name)||'Admin',expireAt:th.expireAt};if(m.text)msg.text=m.text;if(m.data)msg.data=m.data;if(m.dur)msg.dur=m.dur;
+    var msg={from:'admin',kind:m.kind,at:now,name:(!PASS()&&ME&&ME.name)||'Admin',expireAt:th.expireAt};if(m.text)msg.text=m.text;if(m.data)msg.data=m.data;if(m.dur)msg.dur=m.dur;
     b.set(f.fs.doc(C(f,'support',key,'msgs')),msg);return b.commit();});}
-function patchThread(key,o){return load().then(function(f){return f.fs.setDoc(D(f,'support',key),o,{merge:true});});}
+function patchThread(key,o){return aload().then(function(f){return f.fs.setDoc(D(f,'support',key),o,{merge:true});});}
 
 /* ---------- media ---------- */
 function readImage(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=function(){rej(new Error('read'));};fr.onload=function(){var im=new Image();im.onerror=function(){rej(new Error('img'));};
@@ -13041,7 +13055,7 @@ function chatWindow(o){
     tip=mk('div',{class:'iqs-tip'},mk('i',{html:SV.chat}),mk('span',null,'Please write your detailed query precisely in one message. You can send up to '+MAXPEND+' messages until the admin replies.'));tip.addEventListener('click',tipOff);head.append(tip);setTimeout(tipOff,7500);body.classList.add('has-faq');}
   var el=[head,extra,body,faq,note,composer].filter(Boolean);
   var un=null;
-  function listen(){return load().then(function(f){un=f.fs.onSnapshot(C(f,'support',key,'msgs'),function(s){msgs=[];s.forEach(function(d){var x=d.data()||{};x._id=d.id;msgs.push(x);});msgs.sort(function(a,b){return (a.at||0)-(b.at||0);});paint();},function(){});});}
+  function listen(){return (role==='adm'?aload():load()).then(function(f){un=f.fs.onSnapshot(C(f,'support',key,'msgs'),function(s){msgs=[];s.forEach(function(d){var x=d.data()||{};x._id=d.id;msgs.push(x);});msgs.sort(function(a,b){return (a.at||0)-(b.at||0);});paint();},function(){});});}
   listen().catch(function(){});
   return{els:el,refresh:state,destroy:function(){if(un)try{un();}catch(e){}clearInterval(timer);if(rs&&rs.cancel)try{rs.cancel();}catch(e){}}};}
 
@@ -13072,10 +13086,11 @@ function openChat(){
 var ADMOV=null;
 function openInbox(jump){
   try{A()&&A().menuSet(false);}catch(e){}
-  if(!isAdmin()){toast('Sign in with an admin Google account to open Support chats.');return;}
+  if(!PASS()&&!isAdmin()){toast('Sign in with an admin Google account to open Support chats.');return;}
+  passWatch();
   if(ADMOV){if(jump)ADMOV.show(jump);return;}
   var w=overlay('adm'),tab='open',q='',cur=null,cw=null;
-  var api={show:function(k){showThread(k);}};ADMOV=api;
+  var api={show:function(k){showThread(k);},close:function(){close();}};ADMOV=api;
   function close(){if(cw)cw.destroy();ADM_CB=ADM_CB.filter(function(c){return c!==repaint;});w.ov.classList.remove('in');setTimeout(function(){w.ov.remove();},250);ADMOV=null;}
   w.ov.__close=close;
   function threads(){return ADMTH.slice().sort(function(a,b){return (b.lastAt||0)-(a.lastAt||0);});}
@@ -13086,7 +13101,7 @@ function openInbox(jump){
     var tabs=mk('div',{class:'iqs-tabs'},[['open','Open'],['closed','Closed'],['blocked','Blocked'],['all','All']].map(function(x){return mk('button',{class:'iqs-tab'+(tab===x[0]?' on':''),type:'button',onclick:function(){tab=x[0];showList();}},x[1]);}));
     var list=mk('div',{class:'iqs-list'});
     w.box.append(mk('div',{class:'iqs-head'},mk('button',{class:'iqs-x',type:'button','aria-label':'Close',html:SV.x,onclick:close}),mk('div',{class:'iqs-av',html:SV.chat}),mk('div',{class:'iqs-ht'},mk('b',null,'Support chats'),mk('small',null,unread?unread+' waiting for a reply':'All replied')),
-      isMasterSigned()||isMasterUI()?mk('button',{class:'iqs-btn sm',type:'button',onclick:function(){close();openMaster('new');}},'New message'):null),tabs,mk('div',{class:'iqs-swq'},qi),list);
+      !PASS()&&(isMasterSigned()||isMasterUI())?mk('button',{class:'iqs-btn sm',type:'button',onclick:function(){close();openMaster('new');}},'New message'):null),tabs,mk('div',{class:'iqs-swq'},qi),list);
     function paintList(){var rows=threads().filter(function(t){if(tab==='open')return t.status!=='closed'&&t.status!=='blocked';if(tab==='all')return true;return t.status===tab;}).filter(function(t){return !q||((t.name||'')+' '+(t.email||t._k)).toLowerCase().indexOf(q)>-1;});
       list.replaceChildren.apply(list,rows.map(function(t){return mk('button',{class:'iqs-li'+(t.unreadAdmin?' un':''),type:'button',onclick:function(){showThread(t._k);}},
         mk('span',{class:'iqs-av'+(t.photo?' ph':'')},t.photo?mk('img',{src:t.photo,alt:''}):(t.name||t.email||'?').charAt(0).toUpperCase()),
@@ -13097,12 +13112,12 @@ function openInbox(jump){
   function showThread(k){cur=k;if(cw){cw.destroy();cw=null;}w.box.replaceChildren();
     var t=function(){return ADMTH.filter(function(x){return x._k===k;})[0]||{_k:k,email:k};};
     function menu(head){var T=t();
-      var keep=mk('select',{class:'iqs-sel','aria-label':'Keep this chat for',onchange:function(){var v=+keep.value;var exp=v>0?new Date(Date.now()+v*DAY):null;patchThread(k,{keepDays:v,expireAt:exp}).then(function(){return retime(k,exp);}).then(function(){toast(v>0?'Will be kept for '+v+' days':'Will be kept until you delete it');}).catch(function(){toast('Could not save.');});}},
+      var keep=mk('select',{class:'iqs-keep','aria-label':'Keep this chat for',onchange:function(){var v=+keep.value;var exp=v>0?new Date(Date.now()+v*DAY):null;patchThread(k,{keepDays:v,expireAt:exp}).then(function(){return retime(k,exp);}).then(function(){toast(v>0?'Will be kept for '+v+' days':'Will be kept until you delete it');}).catch(function(){toast('Could not save.');});}},
         [[1,'1 day'],[3,'3 days'],[7,'7 days'],[14,'14 days'],[30,'30 days'],[90,'90 days'],[0,'Keep forever']].map(function(x){var o=mk('option',{value:x[0]},'Keep: '+x[1]);return o;}));
       keep.value=String(T.keepDays!=null?T.keepDays:(CF.days==null?7:CF.days));if(keep.selectedIndex<0)keep.selectedIndex=2;
       var closeB=mk('button',{class:'iqs-btn ghost sm',type:'button',onclick:function(){var T2=t();var nx=T2.status==='closed'?'open':'closed';patchThread(k,{status:nx}).then(function(){toast(nx==='closed'?'Chat closed':'Chat reopened');}).catch(function(){toast('Could not save.');});}},t().status==='closed'?'Reopen':'Close chat');
-      var delB=mk('button',{class:'iqs-btn danger sm',type:'button',onclick:function(){confirmBox('Delete this chat?','All messages with '+(t().name||k)+' will be removed from the server now. This cannot be undone.','Delete',function(){load().then(function(f){return delThread(f,k);}).then(function(){toast('Chat deleted');showList();}).catch(function(){toast('Could not delete.');});});}},'Delete');
-      var blk=t().status==='blocked'?(isMasterSigned()?mk('button',{class:'iqs-btn sm',type:'button',onclick:function(){unblock(k).then(function(){toast('Unblocked');}).catch(function(){toast('Could not unblock.');});}},'Unblock'):mk('small',{class:'iqs-mut'},'Blocked - only the master can unblock')):
+      var delB=mk('button',{class:'iqs-btn danger sm',type:'button',onclick:function(){confirmBox('Delete this chat?','All messages with '+(t().name||k)+' will be removed from the server now. This cannot be undone.','Delete',function(){aload().then(function(f){return delThread(f,k);}).then(function(){toast('Chat deleted');showList();}).catch(function(){toast('Could not delete.');});});}},'Delete');
+      var blk=t().status==='blocked'?(isMasterSigned()||PASS()?mk('button',{class:'iqs-btn sm',type:'button',onclick:function(){unblock(k).then(function(){toast('Unblocked');}).catch(function(){toast('Could not unblock.');});}},'Unblock'):mk('small',{class:'iqs-mut'},'Blocked - only the master can unblock')):
         mk('button',{class:'iqs-btn danger sm',type:'button',onclick:function(){blockDialog(k,t());}},'Block user');
       return mk('div',{class:'iqs-acts'},closeB,keep,delB,blk);}
     cw=chatWindow({role:'adm',key:k,title:t().name||t().email||k,sub:(t().name?t().email+' · ':'')+(t().status||'open'),photo:t().photo,onClose:showList,getThread:t,extraHead:menu});
@@ -13115,18 +13130,19 @@ function confirmBox(title,text,okLabel,fn,withReason){
   var ov=mk('div',{class:'iqs-cf'},mk('div',{class:'iqs-cfc'},mk('h3',null,title),mk('p',null,text),reason,mk('div',{class:'iqs-cfb'},mk('button',{class:'iqs-btn ghost',type:'button',onclick:function(){ov.remove();}},'Cancel'),mk('button',{class:'iqs-btn danger',type:'button',onclick:function(){ov.remove();fn(reason?reason.value.trim():'');}},okLabel))));
   document.body.append(ov);}
 function blockDialog(key,t){confirmBox('Block this user?','Blocks '+key+' and the device/network they used. Even if they sign in with another e-mail, the app will refuse them. Only the master admin can unblock.','Block',function(reason){doBlock(key,t,reason).then(function(){toast('User blocked');}).catch(function(){toast('Could not block.');});},true);}
-function doBlock(key,t,reason){return load().then(function(f){var now=Date.now(),dev=t&&t.dev||'',ip=t&&t.ip||'',by=ME&&ME.email||'',links=[];
+function doBlock(key,t,reason){return aload().then(function(f){var now=Date.now(),dev=t&&t.dev||'',ip=t&&t.ip||'',by=(PASS()?PASS().email:ME&&ME.email)||'',links=[];
   var b=f.fs.writeBatch(f.db);
   if(dev){links.push('d_'+dev);b.set(D(f,'blocks','d_'+dev),{kind:'device',email:key,dev:dev,at:now,by:by,reason:reason||''});}
   if(ip&&CF.ipBlock!==false){links.push('ip_'+ipKey(ip));b.set(D(f,'blocks','ip_'+ipKey(ip)),{kind:'ip',email:key,ip:ip,at:now,by:by,reason:reason||''});}
   b.set(D(f,'blocks','e_'+key),{kind:'email',email:key,dev:dev,ip:ip,at:now,by:by,reason:reason||'',links:links});
   b.set(D(f,'support',key),{status:'blocked',email:key},{merge:true});return b.commit();});}
-function unblock(key){return load().then(function(f){return f.fs.getDoc(D(f,'blocks','e_'+key)).then(function(s){var links=s.exists()?((s.data()||{}).links||[]):[];var b=f.fs.writeBatch(f.db);
+function unblock(key){return aload().then(function(f){return f.fs.getDoc(D(f,'blocks','e_'+key)).then(function(s){var links=s.exists()?((s.data()||{}).links||[]):[];var b=f.fs.writeBatch(f.db);
   links.forEach(function(id){b.delete(D(f,'blocks',id));});b.delete(D(f,'blocks','e_'+key));b.set(D(f,'support',key),{status:'closed'},{merge:true});return b.commit();});});}
 
 /* ---------- master: Support centre ---------- */
 var MASOV=null;
 function openMaster(start){
+  if(PASS()){openInbox();return;} /* pass mode: chats only, never ask to sign the phone user's app into the master account */
   if(!(isMasterUI()||isMasterSigned())){toast('Open this from the master Admin centre.');return;}
   if(MASOV)return;
   var w=overlay('adm mas');MASOV=w;var tab=start||'new',pane=mk('div',{class:'iqs-mp'});
@@ -13152,7 +13168,7 @@ function openMaster(start){
     q.addEventListener('input',paint);
     load().then(function(f){return f.fs.getDocs(C(f,'supportusers'));}).then(function(s){s.forEach(function(d){var x=d.data()||{};x.e=x.e||d.id;rows.push(x);});rows.sort(function(a,b){return (b.last||0)-(a.last||0);});paint();}).catch(function(){list.append(mk('p',{class:'iqs-empty'},'Could not load people.'));});}
   function vSet(p){var ad=(CF.admins||[]).slice(),chips=mk('div',{class:'iqs-chips'}),ai=mk('input',{class:'iqs-q',type:'email',placeholder:'Add an admin e-mail',autocapitalize:'off',spellcheck:'false'}),
-    ch=mk('input',{type:'checkbox'}),ipc=mk('input',{type:'checkbox'}),dy=mk('select',{class:'iqs-sel'},[[1,'1 day'],[3,'3 days'],[7,'7 days (default)'],[14,'14 days'],[30,'30 days'],[0,'Never delete automatically']].map(function(x){return mk('option',{value:x[0]},x[1]);})),st=mk('small',{class:'iqs-mut'});
+    ch=mk('input',{type:'checkbox'}),ipc=mk('input',{type:'checkbox'}),dy=mk('select',{class:'iqs-keep'},[[1,'1 day'],[3,'3 days'],[7,'7 days (default)'],[14,'14 days'],[30,'30 days'],[0,'Never delete automatically']].map(function(x){return mk('option',{value:x[0]},x[1]);})),st=mk('small',{class:'iqs-mut'});
     ch.checked=CF.adminChat!==false;ipc.checked=CF.ipBlock!==false;dy.value=String(CF.days==null?7:CF.days);
     function pc(){chips.replaceChildren.apply(chips,ad.map(function(e){return mk('span',{class:'iqs-chip'},e,mk('button',{type:'button','aria-label':'Remove',html:SV.x,onclick:function(){ad=ad.filter(function(x){return x!==e;});pc();}}));}));if(!ad.length)chips.append(mk('small',{class:'iqs-mut'},'No extra admins yet.'));}pc();
     p.append(mk('div',{class:'iqs-pane left'},mk('h3',null,'Admins'),mk('p',null,'These e-mails see the Support chats row and message banners and can reply, close, delete and block - without opening the master panel.'),chips,mk('div',{class:'iqs-add'},ai,mk('button',{class:'iqs-btn sm',type:'button',onclick:function(){var e=ekey(ai.value);if(!okMail(e)){st.textContent='Enter a valid e-mail.';return;}if(ad.indexOf(e)<0)ad.push(e);ai.value='';st.textContent='';pc();}},'Add')),
@@ -13270,7 +13286,7 @@ function boot(){
   new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});sched();
   if(ls(K.blk))setTimeout(function(){blockedView(null);},600);
   load().then(function(f){f.au.onAuthStateChanged(f.auth,function(u){onUser(f,u);});}).catch(function(){});}
-window.IQSUP={open:openChat,inbox:openInbox,master:openMaster,rules:RULES,assistant:assistant,_cfg:function(){return CF;},_blocked:function(){return !!ls(K.blk);}};
+window.IQSUP={passEnd:passEnd,open:openChat,inbox:openInbox,master:openMaster,rules:RULES,assistant:assistant,_cfg:function(){return CF;},_blocked:function(){return !!ls(K.blk);}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
@@ -20748,10 +20764,10 @@ var TEMP=null;
 function sdk(){return Promise.all(['app','auth','firestore'].map(function(n){return import('https://www.gstatic.com/firebasejs/'+VER+'/firebase-'+n+'.js');}));}
 function note(text){var n=el('div',text);n.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483200;background:#3b0d1c;color:#fff;padding:12px 18px;border-radius:999px;font:600 .9rem system-ui;max-width:92vw';document.body.append(n);setTimeout(function(){n.remove();},4000);}
 function leave(){var T=TEMP;if(!T)return;TEMP=null;window.__IQPASS=null;clearTimeout(T.timer);clearInterval(T.tick);T.au.signOut(T.auth).catch(function(){});if(window.IQADM)IQADM.revoke();var w=document.getElementById('iqff');if(w)w.remove();if(T.bar)T.bar.remove();note('Master admin mode ended.');queue();
- if(T.viaPass){var sh=document.getElementById('iqtop');if(sh)sh.remove();}
+ if(T.viaPass){var sh=document.getElementById('iqtop');if(sh)sh.remove();if(window.IQSUP&&IQSUP.passEnd)IQSUP.passEnd();}
  /* an admin screen left open on someone else's phone must not stay behind */
  if(T.viaPass&&document.querySelector('[class^="adm-"],[class*=" adm-"]'))setTimeout(function(){location.reload();},900);}
-function enter(T,email,ms){ms=ms||420000;TEMP=T;if(T.viaPass)window.__IQPASS={fs:T.fs,db:T.db};IQADM.grant(email);var end=Date.now()+ms,bar=el('button','','iqff-go');bar.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 8px);width:auto;z-index:2147482900';
+function enter(T,email,ms){ms=ms||420000;TEMP=T;if(T.viaPass)window.__IQPASS={fs:T.fs,db:T.db,email:email};IQADM.grant(email);var end=Date.now()+ms,bar=el('button','','iqff-go');bar.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 8px);width:auto;z-index:2147482900';
  bar.onclick=function(){panel('');};document.body.append(bar);T.bar=bar;
  function tick(){var left=Math.max(0,Math.round((end-Date.now())/1000));if(!left)return leave();bar.textContent='Admin '+Math.floor(left/60)+':'+('0'+left%60).slice(-2);}
  tick();T.tick=setInterval(tick,1000);T.timer=setTimeout(leave,ms);
@@ -20828,9 +20844,10 @@ var app=function(){return window.__IQAPP;},last=null,popped=0;
 function link(){var h=page(),o=window.__IQOV;return o?(h||'#')+'/~'+o:h;}
 function page(){var A=app(),S=A.S,B=A.FOLDERS[S.folder];if(!B)return null;if(S.screen==='home')return '';var h='#/'+B.id;if(S.screen==='folder')return h;
  if(S.screen==='set')return h+'/set-'+(S.set+1);
- if(S.screen==='study'&&S.study){var W=B.words[S.study.list[S.study.idx]];if(W)return h+'/set-'+(S.set+1)+'/'+encodeURIComponent(String(W.w).toLowerCase());}return h+'/set-'+(S.set+1)+'/@'+S.screen;}
+ if(S.screen==='study'&&S.study){var W=B.words[S.study.list[S.study.idx]];if(W)return h+'/set-'+(S.set+1)+'/'+encodeURIComponent(String(W.w).toLowerCase());}return h+'/set-'+(S.set+1)+'/@'+S.screen+(S.screen==='practice'&&S.prac?'-'+S.prac.kind:S.screen==='quiz'&&S.quiz?'-'+S.quiz.n:'');}
 function follow(){var A=app(),m=/^#\/([^\/]+)(?:\/set-(\d+))?(?:\/([^\/]+))?$/.exec(location.hash.replace(/\/~[\w-]+$/,''));if(!A||!m)return;
  var i=A.FOLDERS.findIndex(function(f){return f.id===m[1];});if(i<0)return;
+ if(m[3]&&m[3].charAt(0)==='@'){var p=m[3].slice(1).split('-');A.restore({screen:'set',folder:i,set:+m[2]-1||0});if(A.openLink&&A.openLink(p[0],p[1]))[900,2500].forEach(function(ms){setTimeout(function(){last=null;},ms);});return;}
  if(m[3]){var q=decodeURIComponent(m[3]).toLowerCase(),n=A.FOLDERS[i].words.findIndex(function(w){return String(w.w).toLowerCase()===q;});if(n>=0){A.openFav(i,n);return;}}
  A.restore({screen:m[2]?'set':'folder',folder:i,set:m[2]?+m[2]-1:0});}
 function sync(){try{var h=link();if(h===null||h===last)return;last=h;if(h!==location.hash)history.replaceState(history.state,'',location.pathname+location.search+h);}catch(e){}}
