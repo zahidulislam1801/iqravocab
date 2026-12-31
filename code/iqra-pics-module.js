@@ -95,12 +95,24 @@
   /* ---- শব্দের ফন্ট ছবির জায়গা বাদ দিয়ে ঠিক মাপে আনা ---- */
   function fit(card) {
     var w = $(A.word, card); if (!w) return;
-    w.style.removeProperty('font-size');
-    var cw = w.clientWidth; if (!cw) return;
-    var r = document.createRange(); r.selectNodeContents(w);
-    var tw = r.getBoundingClientRect().width;
-    if (tw > cw) { var fs = parseFloat(getComputedStyle(w).fontSize) * (cw / tw) * 0.97; w.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important'); }
+    var hd = $(A.head, card), row = hd && hd.classList.contains('iqpic-head');
+    if (hd) hd.classList.remove('iqpic-stack');
+    var size = function () {
+      w.style.removeProperty('font-size');
+      var cw = w.clientWidth, t = w.firstChild; if (!cw || !t) return 0;
+      var r = document.createRange(); r.selectNodeContents(w);
+      var b = w.querySelector('.iq-ws'), bw = b ? b.offsetWidth + 12 : 0;
+      var nw = w.style.whiteSpace; w.style.whiteSpace = 'nowrap';
+      var tw = r.getBoundingClientRect().width - bw; w.style.whiteSpace = nw;
+      var fs = parseFloat(getComputedStyle(w).fontSize);
+      return tw + bw > cw ? fs * ((cw - bw) / tw) * 0.97 : fs;
+    };
+    var fs = size();
+    /* ছবির পাশে জায়গা খুব কম হলে ছবি উপরে, শব্দ পুরো চওড়ায় */
+    if (row && fs && fs < 27) { hd.classList.add('iqpic-stack'); fs = size(); }
+    if (fs && fs < parseFloat(getComputedStyle(w).fontSize)) w.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important');
   }
+  window.IQPicFit = function (card) { if (card && card.classList.contains('iqpic-has') && !card.classList.contains('iqpic-abs-host')) fit(card); };
   /* বড় পর্দায় ছবি কার্ডের ডানে উপরে (absolute)। ছবির উচ্চতা পর্যন্ত যে ব্লকগুলো ছবির পাশ দিয়ে যায় (হেডওয়ার্ড, অর্থ, উদাহরণ…)
      তাদের ডানে ফাঁকা রেখে সরু করা হয়, ফলে লেখা ছবির আগেই ভেঙে পরের লাইনে যায়। ছবির নিচের ব্লকগুলো পুরো চওড়ায়। */
   /* অ্যাপ কিছু ব্লকে পড়ার সুবিধায় max-width দিয়েছে (যেমন উদাহরণ ≈৬৭%)। বড় পর্দায় ডানে ফাঁকা থাকলে খারাপ দেখায়, তাই যে সীমা সত্যিই কাজ করছে সেটা সরানো হয় (ইনলাইনে, ফেরানো যায়) */

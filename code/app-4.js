@@ -2834,7 +2834,8 @@ function buildIndex(){
     return{w,fi,wn,wstem:stem(wn),wparts:wn.split(/[\s\-']+/).filter(Boolean),forms:[...forms],
       d:dn,dseg:dn.split(/[;,]/).map(x=>x.trim()).filter(Boolean),dtok,dstem:new Set(dtok.map(stem)),
       b:bn,bseg:bn.split(/[;,\u0964]/).map(x=>x.trim()).filter(Boolean),btok:bn.split(spl).filter(Boolean),
-      extok,exstem:new Set(extok.map(stem)),gb:gb.join(' | '),ptok:tokE(nzL(w.p))};
+      extok,exstem:new Set(extok.map(stem)),gb:gb.join(' | '),ptok:tokE(nzL(w.p)),
+      hay:[wn,stem(wn),[...forms].join(' '),dn,dtok.map(stem).join(' '),bn,ex,extok.map(stem).join(' '),gb.join(' | '),nzL(w.p)].join('\n')};
   });
   EIDX={};SIDX.forEach(e=>{if(!e.w._rel)EIDX[e.fi+':'+e.w.i]=e;});
 }
@@ -2881,12 +2882,12 @@ function parseQuery(raw){
   return{q,toks};
 }
 const phrase=(t,q)=>isBn(q)?t.includes(q):(' '+t.replace(/[;,()]/g,' ').replace(/\s+/g,' ')+' ').includes(' '+q+' ');
-function runSearch(raw){
-  if(!SIDX)buildIndex();
-  const {q,toks}=parseQuery(raw);
-  if(!toks.length)return{q,toks,rows:[],fuzzy:[]};
+function rank(list,q,toks){
   const rows=[];
-  for(const e of SIDX){
+  /* quick pre-check: skip a word that cannot match before the full scoring */
+  const need=toks.map(tk=>[tk,isBn(tk)?tk:stem(tk)]);
+  for(const e of list){
+    if(!need.every(([a,b])=>e.hay.includes(a)||e.hay.includes(b)))continue;
     let sum=0,best=null,ok=true;
     for(const tk of toks){const r=scoreTok(e,tk);if(!r.s){ok=false;break;}sum+=r.s;if(!best||r.s>best.s)best=r;}
     if(!ok)continue;
@@ -2900,14 +2901,47 @@ function runSearch(raw){
   let fuzzy=[];
   if(toks.length===1&&!isBn(toks[0])&&toks[0].length>=4&&!rows.some(r=>r.f==='word'||r.f==='form')){
     const tk=toks[0],mx=tk.length>=8?2:1,have=new Set(rows.map(r=>r.e));
-    for(const e of SIDX){
+    for(const e of list){
       if(have.has(e))continue;
       let d=lev(tk,e.wn,mx);for(const fm of e.forms)d=Math.min(d,lev(tk,fm,mx));
       if(d<=mx)fuzzy.push({e,s:400-d*50,f:'fuzzy',m:e.wn});
     }
     fuzzy.sort(ord);fuzzy=fuzzy.slice(0,6);
   }
-  return{q,toks,rows,fuzzy};
+  return{rows,fuzzy};
+}
+function runSearch(raw){
+  if(!SIDX)buildIndex();
+  const {q,toks}=parseQuery(raw);
+  if(!toks.length)return{q,toks,rows:[],fuzzy:[]};
+  return Object.assign({q,toks},rank(SIDX,q,toks));
+}
+/* Web Worker: the matching runs in the background so typing and scrolling never wait for it.
+   It is built from the same functions as above, and the page does the work itself if a worker cannot run. */
+const SW_={w:null,dead:false,sent:null,n:0,cb:{}};
+function searchWorker(){
+  if(SW_.w||SW_.dead)return SW_.w;
+  try{
+    const src=['const isBn='+isBn,'const phrase='+phrase,''+stem,''+lev,''+scoreTok,''+rank,
+      "let L=[];onmessage=function(ev){const m=ev.data;if(m.list){L=m.list;return;}const R=rank(L,m.q,m.toks);const slim=r=>[r.e.n,r.s,r.f,r.m];postMessage({id:m.id,rows:R.rows.map(slim),fuzzy:R.fuzzy.map(slim)});};"].join(';\n');
+    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    SW_.w=new Worker(url);
+    SW_.w.onmessage=ev=>{const d=ev.data,c=SW_.cb[d.id];delete SW_.cb[d.id];if(c)c(d);};
+    SW_.w.onerror=()=>{SW_.dead=true;SW_.w=null;const c=Object.values(SW_.cb);SW_.cb={};c.forEach(x=>x(null));};
+  }catch(e){SW_.dead=true;SW_.w=null;}
+  return SW_.w;
+}
+function searchLater(raw,done){
+  if(!SIDX)buildIndex();
+  const {q,toks}=parseQuery(raw),W=toks.length&&searchWorker();
+  if(!W){done(runSearch(raw));return;}
+  const list=SIDX;
+  try{
+    if(SW_.sent!==list){W.postMessage({list:list.map((e,n)=>Object.assign({},e,{n,w:{i:e.w.i}}))});SW_.sent=list;}
+    const id=++SW_.n,back=r=>({e:list[r[0]],s:r[1],f:r[2],m:r[3]});
+    SW_.cb[id]=d=>done(d?{q,toks,rows:d.rows.map(back),fuzzy:d.fuzzy.map(back)}:runSearch(raw));
+    W.postMessage({id,q,toks});
+  }catch(e){SW_.dead=true;done(runSearch(raw));}
 }
 function markText(text,toks){
   const ns=String(text).normalize('NFC'),low=nzL(ns);
@@ -2951,7 +2985,7 @@ function snippet(w,r,toks){
 }
 const GROUPS=[['Words',['word','form']],['English meaning',['en']],['\u09AC\u09BE\u0982\u09B2\u09BE \u0985\u09B0\u09CD\u09A5',['bn']],['Close spellings',['fuzzy']],['In examples and notes',['ex','bg','pron']]];
 const WHY={form:'Form of this word',fuzzy:'Close spelling',ex:'In an example or note',bg:'Bangla hint in an example',pron:'Pronunciation'};
-const MAXSHOW=1e9;
+const PAGE=40;
 function resultRow(r,idx,toks){
   const w=r.e.w,bs=r.e.fi===2,s=bs?0:setOf(w.i),fo=FOLDERS[r.e.fi],hu=bs?bHue(w._bw):Math.round((s*360/fo.sets+212)%360);
   let why=WHY[r.f]||null;if(r.f==='form'&&r.m)why='Form: '+r.m;
@@ -2971,13 +3005,20 @@ const rkey=k=>typeof k==='number'?'0:'+k:String(k);
 const recent=()=>(store.get('iqra.recentw')||[]).map(rkey).filter(k=>EIDX[k]).slice(0,5);
 function addRecent(fi,i){const k=fi+':'+i;store.set('iqra.recentw',[k].concat(recent().filter(x=>x!==k)).slice(0,5));}
 function updateSearch(){
-  const val=SB.input.value;SB.q=val;SB.wrap.classList.toggle('has',!!val.trim());
+  const val=SB.input.value,seq=SB.seq=(SB.seq||0)+1;SB.busy=!!val.trim();
+  if(!SB.busy){paintSearch(val,null);return;}
+  searchLater(val,R=>{if(seq!==SB.seq||SB.input.value!==val)return;SB.busy=false;paintSearch(val,R);
+    if(SB.keepY!=null){SB.panel.scrollTop=SB.keepY;SB.keepY=null;}
+    if(SB.enter){SB.enter=false;const r=SB.flat[0];if(r&&SB.open)openWord(r.e.fi,r.e.w.i);}});
+}
+function paintSearch(val,R){
+  if(val!==SB.q)SB.limit=PAGE;const MAXSHOW=SB.limit||PAGE;SB.q=val;SB.wrap.classList.toggle('has',!!val.trim());
   const pn=SB.panel,kids=[];SB.flat=[];SB.sel=0;
   if(!val.trim()){
     const rc=recent();
     rc.forEach(k=>{const r={e:EIDX[k],s:0,f:'recent'};kids.push(resultRow(r,SB.flat.length,[]));SB.flat.push(r);});
   }else{
-    const R=runSearch(val),by={},allr=R.rows.concat(R.fuzzy),cnt=Array.from({length:FOLDERS.length},()=>0);
+    const by={},allr=R.rows.concat(R.fuzzy),cnt=Array.from({length:FOLDERS.length},()=>0);
     allr.forEach(r=>{cnt[r.e.fi]++;});
     const rowsF=allr.filter(r=>!SB.sc.size||SB.sc.has(r.e.fi));
     rowsF.forEach(r=>{(by[r.f]=by[r.f]||[]).push(r);});
@@ -2997,6 +3038,7 @@ function updateSearch(){
         h('div',{class:'sfil'},chips.map(([t,k,n,ti])=>h('button',{class:'sch'+((k===null?!SB.sc.size:SB.sc.has(k))?' on':''),type:'button',title:ti,'aria-pressed':String(k===null?!SB.sc.size:SB.sc.has(k)),'data-k':String(k)},t,h('span',null,String(n)))))];
       if(!total)top.push(h('div',{class:'sempty'},h('p',{style:'margin:0'},'No match in the selected folders. Pick another above.')));
       kids.unshift(...top);
+      if(total>shown)kids.push(h('button',{class:'sch',type:'button',style:'display:block;margin:10px auto;min-height:44px;padding:0 22px',onclick:e=>{e.stopPropagation();SB.keepY=SB.panel.scrollTop;SB.limit=MAXSHOW+PAGE*2;updateSearch();}},`Show more (${total-shown} left)`));
     }
   }
   pn.replaceChildren(...kids);pn.scrollTop=0;pn.hidden=!SB.open||!kids.length;
@@ -3049,8 +3091,11 @@ function initSearch(){
   Object.assign(SB,{wrap,input,panel,clear,sico});
   document.body.append(panel);
   input.addEventListener('focus',()=>{if(!SB.open)openSearch();});
-  input.addEventListener('input',()=>{if(!SB.open)openSearch();else updateSearch();});
+  let wait=0;const flush=()=>{if(wait){clearTimeout(wait);wait=0;updateSearch();}};
+  input.addEventListener('input',()=>{if(!SB.open){openSearch();return;}clearTimeout(wait);wait=setTimeout(()=>{wait=0;updateSearch();},140);});
   input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key.indexOf('Arrow')===0)flush();
+    if(e.key==='Enter'&&SB.busy){e.preventDefault();SB.enter=true;return;}
     if(e.key==='ArrowDown'){e.preventDefault();moveSel(1);}
     else if(e.key==='ArrowUp'){e.preventDefault();moveSel(-1);}
     else if(e.key==='Enter'){const r=SB.flat[SB.sel];if(r){e.preventDefault();openWord(r.e.fi,r.e.w.i);}}
