@@ -41,7 +41,38 @@ function norm(o){var e=empty();o=o||{};for(var k in e)if(o[k]!=null)e[k]=o[k];re
 var baked=null;try{var bn=document.getElementById('adm-baked');if(bn)baked=norm(JSON.parse(bn.textContent));}catch(e){}
 var ST=(function(){var l=null;try{var r=lsGet(LS);if(r)l=norm(JSON.parse(r));}catch(e){}
   if(l&&(!baked||l.u>=baked.u))return l;return baked||empty();})();
-function save(){ST.u=Date.now();lsSet(LS,JSON.stringify(ST));}
+function save(){ST.u=Date.now();lsSet(LS,JSON.stringify(ST));queueSync();}
+/* both master accounts share one copy of the admin data (adminshared/main). Runs only when a master is the app's own signed-in user,
+   so a learner's phone in "admin pass" mode never receives it. Three-way merge: additions and deletions from both phones are kept. */
+var BK='iqra.admin.base.v1',syncT=0,syncing=false,again=false,told=false;
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function plain(o){return !!o&&typeof o==='object'&&!Array.isArray(o);}
+function byId(a){var o={};a.forEach(function(x){o['#'+((x&&(x.id||x.e))||JSON.stringify(x))]=x;});return o;}
+function merge3(b,l,r,lNew){
+  if(same(l,r))return l;if(b!==undefined&&same(l,b))return r;if(b!==undefined&&same(r,b))return l;
+  if(Array.isArray(l)&&Array.isArray(r)){var m=merge3(Array.isArray(b)?byId(b):undefined,byId(l),byId(r),lNew);return Object.keys(m).map(function(k){return m[k];});}
+  if(plain(l)&&plain(r)){var o={};Object.keys(Object.assign({},l,r)).forEach(function(k){var v=merge3(plain(b)?b[k]:undefined,l[k],r[k],lNew);if(v!==undefined)o[k]=v;});return o;}
+  if(l===undefined)return r;if(r===undefined)return l;return lNew?l:r;}
+window.__IQMERGE=merge3;
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(sync,2500);}
+function sync(){if(syncing){again=true;return;}syncing=true;
+  var V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  Promise.all([import(V+'app.js'),import(V+'auth.js'),import(V+'firestore.js')]).then(function(a){
+    var app=a[0].getApps().filter(function(p){return p.name==='[DEFAULT]';})[0];if(!app)return;
+    var u=a[1].getAuth(app).currentUser,fs=a[2];
+    if(!u||!u.emailVerified||!MASTERS.some(function(m){return m.e===String(u.email).toLowerCase();}))return;
+    var db=fs.getFirestore(app),ref=fs.doc(db,'adminshared','main'),sent,out;
+    return fs.runTransaction(db,function(tx){return tx.get(ref).then(function(s){
+      var r=s.exists()?norm(JSON.parse(s.data().json)):null,base=null;sent=norm(JSON.parse(JSON.stringify(ST)));
+      try{if(lsGet(LS))base=JSON.parse(lsGet(BK));}catch(e){}
+      out=r?merge3(base||undefined,sent,r,(sent.u||0)>=(r.u||0)):sent;out.u=Math.max(sent.u||0,(r&&r.u)||0);
+      var j=JSON.stringify(out);if(j.length>300000)throw{code:'too-large'};
+      if(!r||!same(out,r))tx.set(ref,{json:j,at:Date.now(),by:u.email});});}).then(function(){
+        var fin=merge3(sent,JSON.parse(JSON.stringify(ST)),out,false);Object.assign(ST,norm(fin));var j=JSON.stringify(ST);lsSet(LS,j);
+        if(lsGet(LS)===j)lsSet(BK,JSON.stringify(out));});
+  }).catch(function(e){if(!told&&e&&e.code&&e.code!=='unavailable'){told=true;try{console.warn('admin sync',e.code);var n=document.createElement('div');n.textContent='Admin data sync failed ('+e.code+')';n.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;z-index:2147483200;background:#3b0d1c;color:#fff;padding:12px;border-radius:14px;text-align:center';document.body.appendChild(n);setTimeout(function(){n.remove();},5000);}catch(_){}}})
+  .then(function(){syncing=false;if(again){again=false;queueSync();}});}
+setTimeout(sync,8000);document.addEventListener('visibilitychange',function(){if(!document.hidden)queueSync();});
 /* master logins: the two built-in ones, unless the master changed them in Settings */
 function masters(){var o=ST.mcred||{};return MASTERS.map(function(m){var c=o[m.id];return c&&c.e&&c.h?{id:m.id,e:c.e,h:c.h}:m;});}
 function masterByEmail(e){return masters().filter(function(m){return m.e===e;})[0]||null;}
@@ -73,7 +104,7 @@ function mkWord(sp,i){
   return{i:i,w:w.toUpperCase(),p:sp.p||'',t:sp.t||'n',d:sp.d||'',b:sp.b||'',x:ex,o:[],ws:[]};}
 function patchWord(o,pt){if(!pt)return;if(pt.w!=null)o.w=String(pt.w).toUpperCase();['p','t','d','b'].forEach(function(k){if(pt[k]!=null)o[k]=pt[k];});if(pt.x)o.x=pt.x;}
 var IQADM=window.IQADM={
-   grant:function(e){SESSION={e:e,role:'master',perms:ALLP,cloud:1};},
+   grant:function(e){SESSION={e:e,role:'master',perms:ALLP,cloud:1};queueSync();},
    revoke:function(){if(SESSION&&SESSION.cloud)SESSION=null;},
   unlocked:function(){return can('unlock');},
   isMaster:function(){return !!(SESSION&&SESSION.role==='master');},
