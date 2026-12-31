@@ -557,6 +557,9 @@ function open(word,meta){
     const pi=st.pic?await window.IQVPIC(word,st.ver):null;
     if(tok!==paintTok)return;
     data.pic=pi;
+    if(pi&&pi.decode){try{await pi.decode();}catch(e){}if(tok!==paintTok)return;}
+    /* some phones leave the picture box empty on the first paint: paint once more */
+    if(pi)setTimeout(()=>{if(tok===paintTok)drawCard(cv,1080,data,st,im);},350);
     drawCard(cv,1080,data,st,im);
   }
   const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);syncNames();};
