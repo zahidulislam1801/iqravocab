@@ -1,0 +1,279 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== helpers for Contact Admin / Support centre =====
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+    function isMaster() { return signed() && me() in ['zahidulislam1801@gmail.com','iqravocab@gmail.com']; }
+    function isAdmin() {
+      return isMaster() || (signed()
+        && exists(/databases/$(database)/documents/supportcfg/main)
+        && get(/databases/$(database)/documents/supportcfg/main).data.get('adminChat', true) != false
+        && me() in get(/databases/$(database)/documents/supportcfg/main).data.admins);
+    }
+
+    // ===== Contact Admin / Support centre =====
+    match /supportcfg/main {
+      allow read: if request.auth != null;
+      allow write: if isMaster();
+    }
+
+    match /support/{key} {
+      allow read: if signed() && (me() == key || isAdmin());
+      allow create: if isAdmin() || (signed() && me() == key && request.resource.data.pending <= 5);
+      allow update: if isAdmin() || (signed() && me() == key
+        && request.resource.data.pending <= 5
+        && request.resource.data.pending >= resource.data.pending
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.status != 'blocked');
+      allow delete: if isAdmin();
+
+      match /msgs/{id} {
+        allow read: if signed() && (me() == key || isAdmin());
+        allow create: if isAdmin() || (signed() && me() == key
+          && request.resource.data.from in ['user','bot']
+          && getAfter(/databases/$(database)/documents/support/$(key)).data.pending <= 5);
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /blocks/{id} {
+      allow get: if request.auth != null;
+      allow list, create, update: if isAdmin();
+      allow delete: if isMaster();
+    }
+
+    match /supportusers/{key} {
+      allow create, update: if signed() && me() == key;
+      allow read, delete: if isMaster() || (signed() && me() == key);
+    }
+
+    match /usage/{key}/days/{day} {
+      allow create, update: if signed() && me() == key;
+      allow read, delete: if isMaster();
+    }
+
+    // ===== your existing rules (unchanged) =====
+
+    // ===== registration switch, quota and monthly count of new learners =====
+    match /config/signup {
+      allow get: if true;
+      allow write: if isMaster();
+    }
+    match /signupcount/{month} {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['n','last'])
+        && request.resource.data.n == 1 && request.resource.data.last == request.auth.uid;
+      allow update: if signed() && request.resource.data.keys().hasOnly(['n','last'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.last == request.auth.uid && resource.data.last != request.auth.uid;
+    }
+
+    // ===== weekly board: top 20 readable by signed-in learners, each writes only their own line =====
+    match /weekly/{week}/r/{uid} {
+      allow get: if signed();
+      allow list: if signed() && request.query.limit <= 20;
+      allow create, update: if signed() && request.auth.uid == uid && week.matches('^w[0-9]{4}$')
+        && request.resource.data.keys().hasOnly(['n','pts','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 80
+        && request.resource.data.pts is int && request.resource.data.pts >= 0 && request.resource.data.pts <= 2000
+        && request.resource.data.t is int;
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+
+    // ===== top score per certificate set: one document each, replaced only by a higher score =====
+    match /tops/{id} {
+      allow get: if signed();
+      allow create, update: if signed()
+        && request.resource.data.keys().hasOnly(['n','pct','right','nq','uid','t'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 80
+        && request.resource.data.nq is int && request.resource.data.nq > 0 && request.resource.data.nq <= 1000
+        && request.resource.data.right is int && request.resource.data.right >= 0 && request.resource.data.right <= request.resource.data.nq
+        && request.resource.data.pct is number && request.resource.data.pct >= 50 && request.resource.data.pct <= 100
+        && request.resource.data.pct * request.resource.data.nq <= request.resource.data.right * 100 + request.resource.data.nq
+        && request.resource.data.t is int
+        && (resource == null || request.resource.data.pct > resource.data.pct);
+    }
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/{col}/{doc} {
+      allow read: if request.auth != null
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+    }
+
+    match /members/{email} {
+      allow read, delete: if request.auth != null
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+      allow create, update: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == email;
+    }
+
+    match /grants/{email} {
+      allow read: if request.auth != null
+        && (request.auth.token.email == email
+            || request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com']);
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+    }
+
+    match /notices/{id} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+    }
+
+    // One-time sign-in hand-over to the Android app. Master accounts may never use it,
+    // so a phishing link can not take over a master account.
+    match /authlink/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signed()
+        && !(me() in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'])
+        && code.matches('^[0-9a-f]{32}$')
+        && request.resource.data.keys().hasOnly(['idToken','t'])
+        && request.resource.data.idToken is string
+        && request.resource.data.idToken.size() < 4000
+        && request.resource.data.t is int;
+      allow update: if false;
+      allow delete: if true;
+    }
+
+    // Guests may register for notifications, but only in the exact shape the app writes.
+    match /pushTokens/{id} {
+      allow create, update: if id.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['token','t','ua','tz','pw','pv','ph'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 100 && request.resource.data.token.size() < 400
+        && request.resource.data.t is int
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 120
+        && request.resource.data.tz is number
+        && request.resource.data.pw is bool && request.resource.data.pv is bool && request.resource.data.ph is bool;
+      allow delete: if isMaster();
+      allow read: if false;
+    }
+
+    // join and certificate records (alerts)
+    match /activity/{id} {
+      allow read, delete: if request.auth != null
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+      allow create, update: if request.auth != null
+        && request.auth.token.email_verified == true
+        && id.matches('^(join|cert)_.*')
+        && request.resource.data.e == request.auth.token.email.lower()
+        && request.resource.data.type in ['join', 'cert']
+        && (resource == null || resource.data.e == request.auth.token.email.lower())
+        && request.resource.data.keys().hasOnly(['type','e','n','inst','uid','k','book','set','pct','right','nq','code','t','u','auth','old','v']);
+    }
+
+    // each master's own alert settings
+    match /adminshared/{id} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+    }
+
+    match /adminprefs/{email} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == email
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+    }
+
+    // public online verification of certificates (the QR code opens this record)
+    match /verify/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow update: if false;
+      allow create: if request.auth != null
+        && request.auth.token.email_verified == true
+        && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.auth == code
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['auth','k','n','inst','book','lab','pct','right','nq','hints','tt','t','cid','fid','uid','u','v','at'])
+        && request.resource.data.k in ['M', 'S']
+        && request.resource.data.n is string
+        && request.resource.data.n.size() > 0
+        && request.resource.data.n.size() <= 80
+        && request.resource.data.nq is int
+        && request.resource.data.nq > 0
+        && request.resource.data.right is int
+        && request.resource.data.right >= 0
+        && request.resource.data.pct is number
+        && request.resource.data.pct >= 0
+        && request.resource.data.pct <= 100
+        && (
+          request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com']
+          ||
+          (
+            request.resource.data.nq <= 1000
+            && request.resource.data.right <= request.resource.data.nq
+            && request.resource.data.pct >= 50
+            && request.resource.data.pct * request.resource.data.nq >= request.resource.data.right * 100 - request.resource.data.nq
+            && request.resource.data.pct * request.resource.data.nq <= request.resource.data.right * 100 + request.resource.data.nq
+            && request.resource.data.hints is int
+            && request.resource.data.hints >= 0
+            && request.resource.data.hints <= 999
+            && (!('tt' in request.resource.data)
+                || (request.resource.data.tt is number
+                    && request.resource.data.tt >= 0
+                    && request.resource.data.tt <= 86400))
+            && request.resource.data.t is number
+            && request.resource.data.t <= request.time.toMillis() + 86400000
+          )
+        );
+      allow delete: if request.auth != null
+        && request.auth.token.email in ['zahidulislam1801@gmail.com','iqravocab@gmail.com'];
+    }
+
+    // ===== Quiz studio (iqraquiz.pages.dev) =====
+    match /quizzes/{id} {
+      allow read, write: if isMaster();
+    }
+
+    match /qlinks/{code} {
+      allow list, create, update, delete: if isMaster();
+      allow get: if isMaster()
+        || (resource.data.on == true
+            && (resource.data.exp == 0 || resource.data.exp > request.time.toMillis()));
+    }
+
+    match /qresp/{code}/r/{uid} {
+      allow read: if isMaster() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && get(/databases/$(database)/documents/qlinks/$(code)).data.on == true
+        && (get(/databases/$(database)/documents/qlinks/$(code)).data.exp == 0
+            || get(/databases/$(database)/documents/qlinks/$(code)).data.exp > request.time.toMillis())
+        && request.resource.data.uid == uid
+        && request.resource.data.score is number && request.resource.data.total is number
+        && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.total;
+      allow update: if false;
+      allow delete: if isMaster();
+    }
+
+    // Quiz certificate verification (the ?v= page on iqraquiz.pages.dev): NEW
+    match /qverify/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isMaster()
+        || (request.auth != null
+            && request.resource.data.uid == request.auth.uid
+            && id == request.resource.data.code + '_' + request.auth.uid
+            && request.resource.data.keys().hasOnly(['code','uid','name','title','score','total','pct','at','t'])
+            && exists(/databases/$(database)/documents/qresp/$(request.resource.data.code)/r/$(request.auth.uid))
+            && get(/databases/$(database)/documents/qresp/$(request.resource.data.code)/r/$(request.auth.uid)).data.score == request.resource.data.score
+            && get(/databases/$(database)/documents/qresp/$(request.resource.data.code)/r/$(request.auth.uid)).data.total == request.resource.data.total);
+      allow update: if isMaster();
+      allow delete: if isMaster();
+    }
+
+  }
+}
