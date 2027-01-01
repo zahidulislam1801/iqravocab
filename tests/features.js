@@ -7,6 +7,8 @@ const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent
 (async()=>{await new Promise(ok=>server.listen(0,ok));const base='http://localhost:'+server.address().port+'/';
   const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  /* the Welcome (sign in) sheet opens by itself after a few seconds and covers the buttons, so mark it as already seen */
+  await page.addInitScript(()=>{try{localStorage.setItem('gsync.welcome','{"done":1}')}catch(e){}});
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   async function step(name,fn){try{await fn();console.log('PASS',name)}catch(e){console.log('FAIL',name,e.message.split('\n')[0]);process.exitCode=1}}
   await step('app opens',async()=>{await page.goto(base);await page.waitForFunction(()=>window.__IQAPP&&window.VCard&&window.IQSP&&window.IQQC,null,{timeout:90000});await page.waitForTimeout(3000);await page.screenshot({path:'smoke-home.png'})});

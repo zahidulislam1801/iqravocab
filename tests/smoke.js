@@ -9,6 +9,8 @@ const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')
   await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const url='http://localhost:'+server.address().port+'/';
   const browser=await chromium.launch();const errors=[];let step='start';
   async function open(viewport){const c=await browser.newContext({viewport});await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.abort());
+    /* the Welcome (sign in) sheet would cover the buttons: mark it as already seen */
+    await c.addInitScript(()=>{try{localStorage.setItem('gsync.welcome','{"done":1}')}catch(e){}});
     const p=await c.newPage();p.on('pageerror',e=>errors.push(step+': '+e.message));return{c,p};}
   const ok=(v,what)=>{if(!v)errors.push(step+': '+what);else console.log('ok',step,what);};
   try{
