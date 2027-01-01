@@ -375,10 +375,20 @@ function deliver(blob,name){
   try{var f=new File([blob],name,{type:blob.type||'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:name}).catch(function(){});}catch(e){}
   nativeHelp(name);return Promise.resolve();
 }
+/* APK without the IqPrint plugin: window.print() does nothing, so hand the page to the phone as a file to print in Chrome */
+function pageFile(doc){var r=doc.documentElement.cloneNode(true),each=function(root,s){return Array.prototype.slice.call(root.querySelectorAll(s));};
+  ['canvas','img'].forEach(function(tag){var from=each(doc,tag),to=each(r,tag);from.forEach(function(x,i){try{var c=x;if(tag==='img'){if(String(x.src).indexOf('blob:')!==0)return;c=doc.createElement('canvas');c.width=x.naturalWidth;c.height=x.naturalHeight;c.getContext('2d').drawImage(x,0,0);}
+    var im=to[i];if(tag==='canvas'){im=doc.createElement('img');im.className=x.className;im.id=x.id;im.setAttribute('style',x.getAttribute('style')||'');im.style.width=x.offsetWidth?x.offsetWidth+'px':'';to[i].replaceWith(im);}im.setAttribute('src',c.toDataURL());}catch(e){}});});
+  each(r,'script,noscript,link[rel=preload]').forEach(function(x){x.remove();});
+  var base=doc.createElement('base');base.href='https://iqravocab.pages.dev/';var hd=r.querySelector('head');hd.insertBefore(base,hd.firstChild);
+  return '<!doctype html>'+r.outerHTML;}
+function nativePrint(doc,name){doc=doc||document;var nm=fname(name||doc.title||'print')+'.html';var f=new Blob([pageFile(doc)],{type:'text/html'});return deliver(f,nm).then(function(){setTimeout(function(){toast('Open with Chrome, then use its menu to Print / Save as PDF');},3200);});}
+function installPrint(){if(!isNative()||plug('IqPrint'))return;window.IQNPRINT=nativePrint;
+  window.print=function(){dispatchEvent(new Event('beforeprint'));try{nativePrint(document);}finally{dispatchEvent(new Event('afterprint'));}};}
 function installDownloads(){
   if(window.__iqkDl)return;window.__iqkDl=1;
   document.addEventListener('click',function(e){
-    try{if(!isNative())return;var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(!a)return;var h=a.href||'';if(h.indexOf('blob:')!==0)return;
+    try{if(!isNative())return;var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(!a)return;var h=a.href||'';if(!/^(blob|data):/.test(h))return;
       e.preventDefault();var name=a.getAttribute('download')||'file';
       fetch(h).then(function(r){return r.blob();}).then(function(b){return deliver(b,name);}).catch(function(){nativeHelp(name);});}catch(x){}
   },true);
@@ -1446,7 +1456,7 @@ function studio(){
         w.append(E('span',{class:'qpill'},'⏱ '+fmtT(x.sec||0)));if(x.vio)w.append(E('span',{class:'qpill off'},'⚠ '+x.vio+' rule break'+(x.vio>1?'s':'')+(x.auto?' · auto-submitted':'')));
         if(ff.list.length)w.append(E('span',{class:'qpill'+(ff.flag?' off':''),style:'cursor:pointer',onclick:function(){det.style.display=det.style.display==='none'?'block':'none';}},'🚩 '+ff.list.length+' too fast'));return E('div',null,w,det);}
       var bar=E('div',{style:'margin:6px 0'});
-      bar.append(E('button',{class:'q-btn',onclick:xlsx},'Excel (.xlsx)'),E('button',{class:'q-btn g',onclick:function(){var csv='Rank,Name,Email,Score,Total,Percent,Seconds,RuleBreaks,FastAnswers\n'+R.map(function(x,i){return [i+1,x.name,x.email,x.score,x.total,pc(x),x.sec,x.vio||0,FF[i].list.length].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');var a=E('a',{href:URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})),download:'results.csv'});a.click();}},'Download CSV'),
+      bar.append(E('button',{class:'q-btn',onclick:xlsx},'Excel (.xlsx)'),E('button',{class:'q-btn g',onclick:function(){var csv='Rank,Name,Email,Score,Total,Percent,Seconds,RuleBreaks,FastAnswers\n'+R.map(function(x,i){return [i+1,x.name,x.email,x.score,x.total,pc(x),x.sec,x.vio||0,FF[i].list.length].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');var a=E('a',{href:URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})),download:'results.csv'});document.body.append(a);a.click();a.remove();}},'Download CSV'),
         E('button',{class:'q-btn g',onclick:function(){if(!n)return;toast('Preparing result cards\u2026');prep().then(function(){return bulkBlob(R.length,function(i){return cardDoc(L,R[i],{rank:i+1,count:n,pass:S.pass,qr:'https://'+QH+'/?k='+L.id});},{title:L.title+' result cards'});}).then(function(b){saveBlob(b,'result_cards_'+fname(L.title)+'.pdf');});}},'All result cards (PDF)'),
         E('button',{class:'q-btn g',onclick:function(){var ok=R.filter(function(x){return !S.pass||pc(x)>=S.pass;});if(!ok.length)return toast('Nobody has reached the pass mark yet');toast('Preparing '+ok.length+' certificates\u2026');prep().then(function(){return Promise.all(ok.map(function(x){var id=L.id+'_'+x.uid;return f.fs.setDoc(f.fs.doc(f.db,'qverify',id),{code:L.id,uid:x.uid,name:x.name,title:L.title,score:x.score,total:x.total,pct:pc(x),at:x.t||Date.now(),t:Date.now()}).then(function(){return true;},function(){return false;});}));}).then(function(w){return bulkBlob(ok.length,function(i){var x=ok[i];return certDoc(L,x,{id:L.id.toUpperCase()+'-'+String(x.uid).slice(0,6).toUpperCase(),qr:'https://'+QH+'/?v='+L.id+'_'+x.uid});},{title:L.title+' certificates'});}).then(function(b){saveBlob(b,'certificates_'+fname(L.title)+'.pdf');});}},'All certificates (PDF)'));
       box.append(bar);
@@ -1615,6 +1625,7 @@ function pdfPanelAdmin(panel){
 }
 function hookPdf(){
   installDownloads();
+  installPrint();
   try{fb().then(function(f){f.au.onAuthStateChanged(f.auth,function(u){CUREM=u&&u.email?String(u.email).toLowerCase():'';});}).catch(function(){});}catch(e){}   /* know the signed-in account, so an admin signed in as a user gets the admin options */
   var tries=0,iv=setInterval(function(){wrapPdfUrl();if((window.IQQL&&window.IQQL.__iqk)||++tries>40)clearInterval(iv);},500);
   try{var oc=URL.createObjectURL;URL.createObjectURL=function(b){try{if(b&&b.type==='application/pdf'&&PQ.dest==='quiz')flushPdfLink();}catch(e){}return oc.apply(this,arguments);};}catch(e){}
