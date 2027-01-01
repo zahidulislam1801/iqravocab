@@ -105,7 +105,7 @@ function go(){setTimeout(function(){if(!st&&!have())fetch(P).then(function(r){re
 function watch(){var mo=new MutationObserver(chk);function chk(){if(st===2){mo.disconnect();return;}if(!st&&document.querySelector('article.wcard')){if(have())window.IQLZ.later(function(){});else load();}}mo.observe(document.body,{childList:true,subtree:true});chk();}
 if(document.body)watch();else addEventListener('DOMContentLoaded',watch);
 if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300);});})();
-</script><script id="iq-quizkit" src="code/iq-quizkit.js?v=fe8c3c0b" data-code></script>
+</script><script id="iq-quizkit" src="code/iq-quizkit.js?v=347f61fd" data-code></script>
 <!-- IQ-FIRESTORE-RULES
 RULES FOR FUTURE EDITS (rules): whenever a change needs a new/changed Firestore rule, take the block between the BEGIN and END lines below as the current full rules, apply the change, give the user the full updated rules in one copyable block (also as firestore.rules), AND replace this comment with the updated rules in the delivered index.html. This comment is outside the iq-quizkit script, so build_quiz.js drops it from the quiz site.
 ----- BEGIN firestore.rules (last updated 2026-12-31: shared admin data) -----
@@ -15456,6 +15456,10 @@ function open(cfg){
  function all(v){var g=groupsOf(rows,dim);g.ord.forEach(function(k){picks[k]=v});refresh()}
  var dimSel=sel('Group by',avail,function(){return dim},function(v){dim=v;picks={};refresh()});
  var go=function(mode){var r=build(cfg,rows,dim,picks,o);if(!r.n){info.textContent='Pick at least one group first';return}
+  var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){ /* the app's WebView cannot print an iframe: hand the page over as a file */
+   var F=C.Plugins&&C.Plugins.Filesystem,S=C.Plugins&&C.Plugins.Share,bad=function(){info.textContent='Could not share the file. Open iqravocab.pages.dev in Chrome to print.'};if(!F||!S){bad();return}
+   var nm=(String(cfg.title||'').replace(/[^\w\u0980-\u09FF]+/g,'_').slice(0,40)||'print')+'.html';info.textContent='Choose Chrome, then use its menu to Print / Save as PDF';
+   F.writeFile({path:'IQRA/'+nm,data:r.html,directory:'CACHE',encoding:'utf8',recursive:true}).then(function(x){return S.share({title:nm,url:x.uri,dialogTitle:'Open with Chrome, then Print'})}).catch(function(e){if(!/cancel/i.test(e&&e.message||''))bad()});return}
   if(mode==='open'){var u=URL.createObjectURL(new Blob([r.html],{type:'text/html'}));var w=window.open(u,'_blank');if(!w)info.textContent='Pop-up blocked. Allow pop-ups, or use Print.';setTimeout(function(){URL.revokeObjectURL(u)},120000);return}
   var f=h('iframe',{style:'position:fixed;right:0;bottom:0;width:0;height:0;border:0','aria-hidden':'true'});document.body.append(f);
   f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){info.textContent='Printing is blocked here. Use "Open print view" instead.'}setTimeout(function(){f.remove()},60000)};f.srcdoc=r.html};
@@ -18831,7 +18835,7 @@ function loadCustom(){return new Promise(function(res){try{var rq=indexedDB.open
 var SHEET=null,BOOKSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg>';
 /* the print dialog proposes the page title as the file name, so title it like the Save PDF file */
 function printNamed(win,name){var od=D.title,done=0;function res(){if(done)return;done=1;D.title=od;try{win.removeEventListener('afterprint',res)}catch(e){}removeEventListener('afterprint',res)}
- try{D.title=name;win.document.title=name}catch(e){}try{win.addEventListener('afterprint',res)}catch(e){}addEventListener('afterprint',res);setTimeout(res,180000);win.focus();win.print()}
+ try{D.title=name;win.document.title=name}catch(e){}try{win.addEventListener('afterprint',res)}catch(e){}addEventListener('afterprint',res);setTimeout(res,180000);if(window.IQNPRINT){IQNPRINT(win.document,name);res();return}win.focus();win.print()}
 function closeSheet(){if(SHEET){SHEET.remove();SHEET=null}}
 function openSheet(o){closeSheet();if(!ROOT)return;var vs=String(o.value==null?'':o.value),
  list=h('div',{class:'mpx-sh-l',role:'listbox','aria-label':o.label}),q=o.items.length>7?h('input',{class:'pdf3-in mpx-sh-s',type:'search',placeholder:'Search…','aria-label':'Search'}):null;
