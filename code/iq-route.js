@@ -13,6 +13,7 @@ var LIST=[['.vfl-ov:not(.live)','vocabflow'],['.vc-ov','vcard'],['.ipp-pick','po
 function find(){for(var i=LIST.length;i--;){var e=document.querySelector(LIST[i][0]);if(e&&!e.hidden)return[e,LIST[i][1]];}return null;}
 function check(){var f=find();
   if(f&&f[1]!==open){open=f[1];el=f[0];window.__IQOV=open;try{history.pushState({iqov:open},'',location.pathname+location.search+(location.hash||'#')+'/~'+open);}catch(e){}}
+  else if(!f&&open&&open==='vocabflow'&&document.querySelector('.vfl-stage')){open=el=null;window.__IQOV=null;try{history.replaceState({vfl:1},'',location.href.replace(/\/~vocabflow$/,'').replace(/#$/,''));}catch(e){}}
   else if(!f&&open){var n=open;open=el=null;window.__IQOV=null;setTimeout(function(){if(!open&&history.state&&history.state.iqov===n){own=true;history.back();}},600);}}
 addEventListener('popstate',function(e){
   if(own){own=false;e.stopImmediatePropagation();return;}

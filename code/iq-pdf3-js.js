@@ -709,6 +709,7 @@ function openPanel3(S){
   const j=startJob();let ok=false;
   try{const blob=await j.p;ok=!!blob&&job===j;}catch(e){console.error(e);toast3(e.message||'Could not create the PDF.');}
   delete dl.dataset.busy;
+  if(ok&&!ov.isConnected){const url=URL.createObjectURL(j.blob),a=el('a',{href:url,download:j.fn});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);toast3('Saved '+j.fn+' ('+kbs(j.blob)+')');return;}
   if(ok){setPct(100);setTimeout(()=>{if(job===j)ring.hidden=true;},450);stat.classList.add('ok');stat.textContent='PDF ready \u00B7 '+kbs(j.blob);dl.firstChild.innerHTML=ICON_PDF;dl.lastChild.textContent='Save PDF';dl.disabled=false;}
   else toIdle();}},el('span',{html:ICON_GEN,style:'display:inline-flex'}),'Generate PDF');
  const prev=el('button',{class:'vc-chip',onclick:()=>{if(cur>0){cur--;redraw();}}},'\u2039 Prev'),next=el('button',{class:'vc-chip',onclick:()=>{if(cur<pages.length-1){cur++;redraw();}}},'Next \u203A');
@@ -732,7 +733,7 @@ function openPanel3(S){
  const ov=el('div',{class:'vc-ov pdf-ov'},el('div',{class:'vc-scrim',onclick:close}),panel);
  function onKey(e){if(e.key==='Escape'){e.stopPropagation();close();}}
  function onPop(){close();}
- function close(){if(job)job.abort=true;clearTimeout(pt);document.removeEventListener('keydown',onKey,true);removeEventListener('popstate',onPop);cancelAnimationFrame(raf);tok++;ov.remove();document.body.style.overflow=OPEN_OV;OPEN3=null;}
+ function close(){if(dl.dataset.busy)toast3('The PDF is still being made. It will download by itself.');else if(job)job.abort=true;clearTimeout(pt);document.removeEventListener('keydown',onKey,true);removeEventListener('popstate',onPop);cancelAnimationFrame(raf);tok++;ov.remove();document.body.style.overflow=OPEN_OV;OPEN3=null;}
  const OPEN_OV=document.body.style.overflow;
  document.body.style.overflow='hidden';document.body.append(ov);document.addEventListener('keydown',onKey,true);addEventListener('popstate',onPop);
  sync();draw();schedule();try{const sel0=thWrap.children[THEMES.indexOf(st.theme)];if(sel0){lock=Date.now()+500;centre(sel0,false);setTimeout(()=>centre(sel0,false),150);}}catch(e){}
