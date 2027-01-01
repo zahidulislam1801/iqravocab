@@ -63,7 +63,6 @@ class IqUpdaterPlugin : Plugin() {
         val ctx = context
         if (busy) return call.reject("busy")
         busy = true
-        val ctx = context
         thread {
             var c: HttpURLConnection? = null
             try {
