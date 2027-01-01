@@ -849,6 +849,16 @@ html[data-theme="dark"] body :is(#iqq,.wbc-root,.wbc-end) .qc.qc .dd-qp.v3{mix-b
 html body .mtpanel .row>.btn.primary{width:100%!important;min-width:0!important;box-sizing:border-box!important;justify-content:center;gap:6px;padding:10px 8px!important;font-size:13px!important;line-height:1.25!important;white-space:normal!important;transform:none!important}
 html body .mtpanel .row>.btn.primary svg{flex:none;width:16px;height:16px}
 </style>
+<style id="iq-pp-btn">/* Print/PDF buttons: same look as the Smart Practice cards */
+html body #iqp-ov .iqp-ft .iqp-acts>button.iqp-b{background:#fff!important;color:#2b1b14!important;border:1px solid #e5d3a8!important;border-radius:14px!important;box-shadow:0 8px 18px -16px #7a5a1c!important;text-shadow:none!important;filter:none}
+html body #iqp-ov .iqp-ft .iqp-acts>button.iqp-b.iqp-pri{background:linear-gradient(135deg,#7a1431,#a32a4a)!important;color:#fff!important;border-color:#7a1431!important;box-shadow:0 10px 20px -14px #7a1431!important}
+html[data-theme="dark"] body #iqp-ov .iqp-ft .iqp-acts>button.iqp-b:not(.iqp-pri){background:var(--surface,#1c1c22)!important;color:var(--ink,#f3ead8)!important;border-color:#8a7443!important}
+</style>
+<style id="iq-qp-v5">/* Quick revision: Colour (v5) picture has no frame; context text is not stretched */
+html body :is(#iqq,.wbc-root,.wbc-end) .qc.qc .dd-qp.v5{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
+html body :is(#iqq,.wbc-root,.wbc-end) .qc.qc .dd-qp.v5 img{object-fit:contain!important}
+html body #iqq .qc.qc .x,html body #iqq .qc.qc .x *{text-align:left!important;text-align-last:auto!important}
+</style>
 </head><body><div id="iq-boot" aria-hidden="true"><svg class="iqb-kalima" viewBox="0 0 840 192" role="img" aria-label="লা ইলাহা ইল্লাল্লাহ মুহাম্মাদুর রাসূলুল্লাহ">
   <defs>
     <linearGradient id="kl-gold" x1="0" y1="0" x2="0" y2="1">
@@ -3258,7 +3268,7 @@ html body .fc-back.wcard .mean>div{padding-top:2px!important;padding-bottom:2px!
  var p=FC[slug]||(FC[slug]=IM.folder(slug).catch(function(e){delete FC[slug];throw e;}));
  return p.then(function(fj){var v=IM.versions(fj,it.n).filter(function(x){return x.ver===2;})[0];return v||it;},function(){return it;});};})();
 </script><script id="iq-part2" src="code/iq-part2.js?v=1572f472" data-code></script>
-<script src="code/iq-route.js?v=30b63d37" data-code></script>
+<script src="code/iq-route.js?v=e92d8ada" data-code></script>
 <script src="code/iq-flash.js?v=bfe906c2" data-code></script>
 <script id="iq-part3">
 /* =====================================================================
@@ -9259,7 +9269,7 @@ html:root .mpanel .mbody{padding:12px 14px 20px;gap:0}
 .vfpanel>*{flex:none}
 .vfpanel .ft-sec{flex:none}
 </style>
-<script id="iq-v31-js" src="code/iq-v31-js.js?v=8b077981" data-code></script>
+<script id="iq-v31-js" src="code/iq-v31-js.js?v=4fc39309" data-code></script>
 
 <style id="iqal-css">
 /* IQAL · Animation Lab (additive; every rule is scoped to .iqal-*) */
@@ -20794,7 +20804,7 @@ function speed(){try{document.getAnimations().forEach(function(a){if(a.__q)retur
 /* picture box in Quick revision rows */
 function qrPics(){var P=window.IqraPics,M=window.IqraMedia;if(!P||!P.lookup||!M)return;var v=3;try{v=+JSON.parse(localStorage.getItem('iq.qrev.v3')).pic||3}catch(e){}
  [].forEach.call(document.querySelectorAll('#iqq .qc'),function(q){if(q.__dp)return;var w=q.querySelector('.w');if(!w)return;var wd=w.textContent.trim();if(!wd)return;q.__dp=1;
- var b=el('button','dd-qp');b.type='button';b.classList.add('v'+v);b.setAttribute('aria-label','Picture for '+wd);var im=document.createElement('img');im.alt=wd;if(v===3)im.style.mixBlendMode='multiply';b.append(im);b.hidden=true;w.parentElement.append(b);
+ var b=el('button','dd-qp');b.type='button';b.classList.add('v'+v);b.setAttribute('aria-label','Picture for '+wd);var im=document.createElement('img');im.alt=wd;if(v===3)im.style.mixBlendMode='multiply';b.append(im);b.hidden=true;w.parentElement.after(b); /* after the word row, never inside it */
  function retry(n){if(!q.isConnected)return;if(n<7){setTimeout(go,Math.min(30000,1000<<n),n+1);return}b.hidden=false;im.hidden=true;var r=el('span',null,'\u21bb');r.style.fontSize='24px';b.append(r);b.onclick=function(e){e.stopPropagation();r.remove();im.hidden=false;b.hidden=true;go(1)}}
  function go(n){P.lookup(wd,'').then(function(it){if(!it||String(it.w||'').toLowerCase()!==wd.toLowerCase())return retry(n);
    return (P.version?P.version(it,v):Promise.resolve(null)).then(function(x){if(!x)return;b.hidden=false;b.onclick=function(e){e.stopPropagation();M.lightbox(x);};return M.show(im,x);}).catch(function(){retry(n);});},function(){retry(n);});}
