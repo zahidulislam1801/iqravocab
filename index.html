@@ -102,7 +102,7 @@ window.IQLZ={later:function(f){if(st===2||have()){if(st!==2){glue();st=2;}try{f(
 /* the dictionary pack is fetched when a folder, word or search is first opened, not during start-up */
 function go(){setTimeout(function(){if(!st&&!have())fetch(P).then(function(r){return r.blob()}).catch(function(){});},4000);var f=function(e){var t=e.target;if(!t||!t.closest||!t.closest('.folder,.tile,.wcard,.word,input,[type=search]'))return;removeEventListener('click',f,true);setTimeout(load,400);};addEventListener('click',f,true);}
 /* any lesson card on screen needs this data, however it was opened (Continue, resume, link) */
-function watch(){var mo=new MutationObserver(chk);function chk(){if(st===2){mo.disconnect();return;}if(!st&&document.querySelector('article.wcard')){if(have())window.IQLZ.later(function(){});else load();}}mo.observe(document.body,{childList:true,subtree:true});chk();}
+function watch(){var mo=new MutationObserver(chk);function chk(){if(st===2){mo.disconnect();return;}if(!st&&document.querySelector('article.wcard,#iqq .qc')){if(have())window.IQLZ.later(function(){});else load();}}mo.observe(document.body,{childList:true,subtree:true});chk();}
 if(document.body)watch();else addEventListener('DOMContentLoaded',watch);
 if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300);});})();
 </script><script id="iq-quizkit" src="code/iq-quizkit.js?v=347f61fd" data-code></script>
@@ -15298,7 +15298,8 @@ window.__IQWQ_T={listFor:listFor,wordKeys:wordKeys};
 .pdf-ov .qz .qzsets{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 <script id="iq-jobs" src="code/iq-jobs.js?v=c8197274" data-code></script>
-<script id="iq-pdf3-js" src="code/iq-pdf3-js.js?v=3c70b249" data-code></script>
+<script id="iq-docx-js" src="code/iq-docx.js?v=377e21f1" data-code></script>
+<script id="iq-pdf3-js" src="code/iq-pdf3-js.js?v=ea7fb30e" data-code></script>
 <style id="iq-v41-css">
 /* v41 (additive): half-height lesson progress bar, smaller pronunciation, one-line note/Origin/Confusables row, no exam list in Context, labelled + tappable exam questions, Library in Quick-revision style */
 main .pbar:has(+article.wcard){margin-block:7px 5px;gap:10px}
@@ -20819,9 +20820,16 @@ function speed(){try{document.getAnimations().forEach(function(a){if(a.__q)retur
 function qrPics(){var P=window.IqraPics,M=window.IqraMedia;if(!P||!P.lookup||!M)return;var v=3;try{v=+JSON.parse(localStorage.getItem('iq.qrev.v3')).pic||3}catch(e){}
  [].forEach.call(document.querySelectorAll('#iqq .qc'),function(q){if(q.__dp)return;var w=q.querySelector('.w');if(!w)return;var wd=w.textContent.trim();if(!wd)return;q.__dp=1;
  var b=el('button','dd-qp');b.type='button';b.classList.add('v'+v);b.setAttribute('aria-label','Picture for '+wd);var im=document.createElement('img');im.alt=wd;im._small=true;if(v===3)im.style.mixBlendMode='multiply';b.append(im);b.hidden=true;w.parentElement.after(b); /* after the word row, never inside it */
- function retry(n){if(!q.isConnected)return;if(n<7){setTimeout(go,Math.min(30000,1000<<n),n+1);return}b.hidden=false;im.hidden=true;var r=el('span',null,'\u21bb');r.style.fontSize='24px';b.append(r);b.onclick=function(e){e.stopPropagation();r.remove();im.hidden=false;b.hidden=true;go(1)}}
- function go(n){P.lookup(wd,'').then(function(it){if(!it||String(it.w||'').toLowerCase()!==wd.toLowerCase())return retry(n);
-   return (P.version?P.version(it,v):Promise.resolve(null)).then(function(x){if(!x)return;b.hidden=false;b.onclick=function(e){e.stopPropagation();M.lightbox(x);};return M.show(im,x);}).catch(function(){retry(n);});},function(){retry(n);});}
+ b.style.cursor='default';b.onclick=function(e){e.stopPropagation()}; /* the picture only sits there: no big view */
+ function failed(){b.hidden=false;im.hidden=true;var r=el('span',null,'\u21bb');r.style.fontSize='24px';b.append(r);b.onclick=function(e){e.stopPropagation();r.remove();im.hidden=false;b.onclick=function(ev){ev.stopPropagation()};go(1)}}
+ function retry(n){if(!q.isConnected)return;if(n<7){setTimeout(go,Math.min(30000,1000<<n),n+1);return}failed()}
+ /* the chosen version first; a word that does not have it gets the other plain one, then the lesson card's own picture */
+ function pick(it,n){var get=function(k){return P.version?P.version(it,k).catch(function(){return null}):Promise.resolve(null)};
+   return get(v).then(function(x){if(x)return{x:x,v:v};if(n<2)return null;var o=v===5?3:5;return get(o).then(function(y){return y?{x:y,v:o}:{x:it,v:1}})})}
+ function got(){return !im._rank?false:!(im.complete&&!im.naturalWidth)}  /* rank 0 = only the tiny blurred one arrived */
+ function go(n){P.lookup(wd,'').then(function(it){if(!it)return n<3?retry(n):void(b.hidden=true);
+   return pick(it,n).then(function(r){if(!r)return retry(n);b.hidden=false;b.className='dd-qp v'+r.v;im.style.mixBlendMode=r.v===3?'multiply':'';
+     return M.show(im,r.x).then(function(){if(got())return;return (M.open?M.open(im,r.x):Promise.reject()).then(function(){im.style.filter=''},function(){im._rank=0;retry(n)})})}).catch(function(){retry(n)})},function(){retry(n)})}
  go(1);});}
 function tick(){try{[].forEach.call(document.querySelectorAll('article.wcard'),advSyn);confus();stems();owl();stars();speed();qrPics();document.querySelectorAll('article.wcard').forEach(function(c){meaning(c);clampEty(c);});}catch(e){}}
 var raf=0;function scan(){document.querySelectorAll('article.wcard').forEach(decorate);tick();}
