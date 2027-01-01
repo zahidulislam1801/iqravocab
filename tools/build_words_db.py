@@ -57,6 +57,47 @@ for name, grp, rows in question_groups():
         db.execute('insert into question(source,grp,pos,q,options,answer,explanation,ref,raw) values(?,?,?,?,?,?,?,?,?)',
                    (name, grp, n, text(x.get('s') if name.startswith('rex') else x.get('q')), text(x.get('o')),
                     text(x.get('k', x.get('a'))), text(x.get('e')), text(x.get('r') or x.get('ex')), text(x)))
+
+def more_questions():
+    """The other question sets, as (source, group, rows, (q, options, answer, explanation, ref))."""
+    J = lambda name: json.loads(data[name])
+    yield 'sc501-data', '', J('sc501-data')['q'], lambda x: (x['q'], x['o'], x['a'], x.get('de'), None)
+    for name in ('sc5-data', 'gsc5-data', 'gre-data'):
+        for t in J(name)['t']:
+            yield name, str(t['n']), t['q'], lambda x: (x['s'], x['o'], x['k'], x.get('e'), None)
+    for sub, sets in J('misc-priority')['sets'].items():
+        for i, s in enumerate(sets):
+            yield 'misc-priority', f"{sub}/{i} {s['name']}", s['qs'], lambda x: (x['st'], x['o'], x['a'], x.get('b') or x.get('s'), x.get('s'))
+    yield 'mw-data', 'mcq', J('mw-data')['q']['mcq'], lambda x: (x['q'], x['o'], x['a'], None, x.get('w'))
+    yield 'd/wbp-data.json', '', J('d/wbp-data.json')['q'], lambda x: (x['q'], x['o'], x['a'], x.get('e'), x.get('t'))
+    # Miscellaneous and Previous-year folders: the options are written inside the question text, exactly as in the web data
+    for name in ('d/misc-data.json', 'd/pvw-data.json'):
+        for i, s in enumerate(J(name)):
+            for j, f in enumerate(s['folders']):
+                if f['kind'] == 'q':
+                    yield name, f"{i}/{j} {s['title']} · {f['name']}", f['items'], lambda x: (x['h'], None, x['a'], x.get('b') or x.get('s'), x.get('s'))
+    # Barron's weekly exercises
+    for key, w in J('d/bssdata.json').items():
+        yield 'd/bssdata.json', key, w['q'], lambda x: (
+            x['s'] if 's' in x else f"{x['pre']} ______ {x['post']}", x.get('o'), x['a'], None, x.get('t'))
+    for key, w in J('d/bwsdata.json').items():
+        yield 'd/bwsdata.json', key, [w], lambda x: (x['x'].replace('\0', ' ______ '), x['d'], x['a'], x.get('in'), x.get('t'))
+    for w in J('bdata'):
+        for i, day in enumerate(w['days']):
+            assert len(day['s']) == len(day['sa']), 'bdata: sentences and answers differ'
+            rows = [{'s': s, 'a': a} for s, a in zip(day['s'], day['sa'])]
+            yield 'bdata', f"week {w['n']} day {i + 1}", rows, lambda x, day=day: (x['s'], day['words'], x['a']['a'], None, day['t'])
+        rv = w['rv']
+        assert len(rv['items']) == len(rv['ans']), 'bdata: review items and answers differ'
+        rows = [{'item': s, 'a': a} for s, a in zip(rv['items'], rv['ans'])]
+        yield 'bdata', f"week {w['n']} review", rows, lambda x, rv=rv: (x['item'], rv['dx'], x['a'], None, None)
+
+extra = [(name, grp, rows, get) for name, grp, rows, get in more_questions()]
+for name, grp, rows, get in extra:
+    for n, x in enumerate(rows):
+        q, o, a, e, r = get(x)
+        db.execute('insert into question(source,grp,pos,q,options,answer,explanation,ref,raw) values(?,?,?,?,?,?,?,?,?)',
+                   (name, grp, n, text(q), text(o), text(a), text(e), text(r), text(x)))
 dic = json.loads(data['iq-dict-data'])
 for kind, key in (('entry', 'w'), ('lex', 'lex')):
     for word, x in dic[key].items():
@@ -68,11 +109,17 @@ db.commit()
 for name, grp, rows in question_groups():
     got = [json.loads(r[0]) for r in db.execute('select raw from question where source=? and grp=? order by pos', (name, grp))]
     assert got == rows, 'questions differ in ' + name + ' ' + grp
+for name, grp, rows, get in extra:
+    got = [json.loads(r[0]) for r in db.execute('select raw from question where source=? and grp=? order by pos', (name, grp))]
+    assert got == rows, 'questions differ in ' + name + ' ' + grp
+total_q = sum(len(r) for _, _, r in question_groups()) + sum(len(r) for _, _, r, _ in extra)
+assert db.execute('select count(*) from question').fetchone()[0] == total_q, 'question count differs'
 for kind, key in (('entry', 'w'), ('lex', 'lex')):
     got = {w: json.loads(r) for w, r in db.execute('select word, raw from dict where kind=?', (kind,))}
     assert got == dic[key], 'dictionary differs: ' + kind
-for row in db.execute('select source, grp, count(*) from question group by source, grp'):
+for row in db.execute('select source, count(*) from question group by source order by source'):
     print('questions', row)
+print('questions total', total_q)
 for row in db.execute('select kind, count(*) from dict group by kind'):
     print('dictionary', row)
 no_answer = db.execute('select count(*) from question where answer is null').fetchone()[0]

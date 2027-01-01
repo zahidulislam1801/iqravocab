@@ -10,3 +10,7 @@ h1,h2,h3{text-wrap:balance}
 /* quote card: keep the title clear of the page dots */
 html .mktk.mkai .axk{box-sizing:border-box;min-width:0;width:calc(100% - 40px)!important;max-width:calc(100% - 40px)!important;overflow:hidden;white-space:nowrap}
 html .mktk.mkai .axk>b{display:inline-block!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+/* focus-timer bar: the buttons are only 22px — widen the touch area, the look stays the same */
+.iqt .iqt-b,.iqt .iqt-time{position:relative}
+.iqt .iqt-b::after,.iqt .iqt-time::after{content:"";position:absolute;inset:-4px -6px}
+.iqt .iqt-go::after{inset:0 -4px}

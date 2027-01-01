@@ -248,8 +248,8 @@ var FRI=[
  {id:'fri-b',t:'12:00',title:'Sunnahs of Jumu’ah',body:'Ghusl, clean best clothes, perfume and miswak · go early to the masjid · recite Surah Al-Kahf · send abundant salawat upon the Prophet ﷺ.'},
  {id:'fri-c',t:'16:30',title:'Istighfar · the last hour of Friday',body:'Say “Astaghfirullah” again and again and make du’a — the closing hour of Friday is a time of hope. Ask Allah for what you need.'}
 ];
-function wotdMsg(){
-  try{var o=window.IQR&&IQR.wotd&&IQR.wotd();var w=o&&o.w;
+function wotdMsg(off){
+  try{var o=window.IQR&&IQR.wotd&&IQR.wotd(off);var w=o&&o.w;
     if(w){var nm=String(w.w||'').toLowerCase();nm=nm.charAt(0).toUpperCase()+nm.slice(1);
       var pos={v:'verb',n:'noun',adj:'adjective',adv:'adverb',prep:'preposition'}[w.t]||w.t||'';
       return ['Word of the day · '+nm,(w.p?'/'+w.p+'/ ':'')+(pos?'('+pos+') ':'')+'— '+(w.d||'')+(w.b?'\n'+w.b:'')];}
@@ -261,11 +261,18 @@ function lnp(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePl
 var LNSTATE='default',LNQ=Promise.resolve();
 function lnState(p){var d=p&&p.display;LNSTATE=d==='granted'?'granted':d==='denied'?'denied':'default';return LNSTATE;}
 function lnPerm(ask){var L=lnp();return (ask?L.requestPermissions():L.checkPermissions()).then(lnState);}
-/* fixed ids: 7001 word of the day, 7011-7017 study (Sun-Sat), 7021-7023 Friday */
+/* fixed ids: 7101-7190 word of the day (one per coming day, each with that day's word; refreshed on every app start),
+   7011-7017 study (Sun-Sat), 7021-7023 Friday. 7001 is the old repeating word reminder: only cancelled now. */
+var WOTD_ID=7101,WOTD_DAYS=90;
 function lnList(c){
   function one(id,title,body,t,weekday){var p=t.split(':'),on={hour:+p[0],minute:+p[1]};if(weekday)on.weekday=weekday;
     return {id:id,title:title,body:body,largeBody:body,schedule:{on:on,allowWhileIdle:true}};}
-  var a=[one(7001,'Word of the day','Your word of the day is waiting in IQRA VOCAB.',c.wotd)];
+  var a=[],now=new Date(),hm=c.wotd.split(':');
+  for(var d=0;d<WOTD_DAYS;d++){
+    var when=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,+hm[0],+hm[1]);
+    if(when<=now)continue;
+    var m=wotdMsg(d);a.push({id:WOTD_ID+d,title:m[0],body:m[1],largeBody:m[1],schedule:{at:when,allowWhileIdle:true}});
+  }
   STUDY.forEach(function(x,i){a.push(one(7011+i,x[0],x[1],c.study,i+1));});
   if(c.fri)FRI.forEach(function(f,i){a.push(one(7021+i,f.title,f.body,f.t,6));});
   return a;
@@ -273,7 +280,9 @@ function lnList(c){
 function remSync(){
   var L=lnp();if(!L)return Promise.resolve();
   LNQ=LNQ.then(function(){
-    var c=remCfg(),ids=[7001,7011,7012,7013,7014,7015,7016,7017,7021,7022,7023].map(function(i){return {id:i};});
+    var c=remCfg(),ids=[7001,7011,7012,7013,7014,7015,7016,7017,7021,7022,7023];
+    for(var d=0;d<WOTD_DAYS;d++)ids.push(WOTD_ID+d);
+    ids=ids.map(function(i){return {id:i};});
     return L.cancel({notifications:ids}).then(function(){if(!c.on)return;return lnPerm(false).then(function(p){if(p==='granted')return L.schedule({notifications:lnList(c)});});});
   }).catch(function(e){console.warn('reminders',e);toast('Could not set reminders');});
   return LNQ;

@@ -268,9 +268,9 @@ function collect(){
  out.sort((a,c)=>c.score-a.score);
  const often=out.filter(o=>o.n>=2);
  return{list:out,often};}
-function wotd(){
+function wotd(off){ /* off: days after today (the APK schedules coming days ahead) */
  const all=[];BOOKS.forEach(b=>words(b).forEach((w,i)=>all.push({b,i,w})));
- if(!all.length)return null;const d=dayNum();return all[hashS('iqra'+d)%all.length];}
+ if(!all.length)return null;const d=dayNum()+(off|0);return all[hashS('iqra'+d)%all.length];}
 function rank(C){return C.list.map(o=>({o,s:o.score+aff(o)*30})).sort((a,c)=>c.s-a.s).map(x=>x.o);}
 function ctx(){
  const C=collect(),a=A(),hr=new Date().getHours();let streak=0,todayN=0,goal=0,lv=1;
