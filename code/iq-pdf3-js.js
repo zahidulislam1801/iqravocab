@@ -613,6 +613,7 @@ function makeDoc3(S,sel){
 let OPEN3=null;
 function toast3(m){const t=el('div',{class:'vc-toast',role:'status'},m);document.body.append(t);setTimeout(()=>t.remove(),3400);}
 function openPanel3(S){
+ if(window.IQJ&&IQJ.busy('p3')){IQJ.show();return;}
  if(OPEN3||document.querySelector('.pdf-ov'))return;
  OPEN3=true;
  let units=S.units(),sel=[];
@@ -648,7 +649,7 @@ function openPanel3(S){
   if(!sel.length)return null;
   const sg=sigOf();if(job&&job.sig===sg)return job;if(job)job.abort=true;
   const j=job={sig:sg,abort:false,blob:null,doc:DOC,fn:fname()};
-  j.p=buildPdf(bctx,(i,n)=>{if(job===j)setPct(Math.round(i/n*100));},()=>j.abort).then(b=>{j.blob=b;return b;},e=>{if(job===j)job=null;if(!j.abort)throw e;return null;});
+  j.p=buildPdf(bctx,(i,n)=>{j.pct=i/n;j.step=i+'/'+n;if(job===j)setPct(Math.round(i/n*100));},()=>j.abort).then(b=>{j.blob=b;return b;},e=>{if(job===j)job=null;if(!j.abort)throw e;return null;});
   return j;}
  function schedule(){clearTimeout(pt);if(job&&job.sig!==sigOf()){job.abort=true;job=null;}if(!job)toIdle();else stat.textContent=job.blob?'PDF ready \u00B7 '+kbs(job.blob):'';if(!sel.length)stat.textContent='Choose at least one '+S.unit().toLowerCase()+' to create a PDF.';}
  const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);schedule();};
@@ -706,8 +707,9 @@ function openPanel3(S){
   if(!sel.length||dl.dataset.busy)return;
   if(job&&job.blob){const url=URL.createObjectURL(job.blob),a=el('a',{href:url,download:job.fn});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);toast3('Saved '+job.fn+' ('+kbs(job.blob)+')');return;}
   dl.dataset.busy='1';dl.disabled=true;dl.lastChild.textContent='Generating\u2026';stat.classList.remove('ok');stat.textContent='';setPct(0);ring.hidden=false;
-  const j=startJob();let ok=false;
+  const j=startJob();let ok=false;const T=window.IQJ&&IQJ.add('p3',j.fn,j);
   try{const blob=await j.p;ok=!!blob&&job===j;}catch(e){console.error(e);toast3(e.message||'Could not create the PDF.');}
+  if(T)T.end(!!j.blob);
   delete dl.dataset.busy;
   if(ok&&!ov.isConnected){const url=URL.createObjectURL(j.blob),a=el('a',{href:url,download:j.fn});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);toast3('Saved '+j.fn+' ('+kbs(j.blob)+')');return;}
   if(ok){setPct(100);setTimeout(()=>{if(job===j)ring.hidden=true;},450);stat.classList.add('ok');stat.textContent='PDF ready \u00B7 '+kbs(j.blob);dl.firstChild.innerHTML=ICON_PDF;dl.lastChild.textContent='Save PDF';dl.disabled=false;}

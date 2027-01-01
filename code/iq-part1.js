@@ -612,6 +612,7 @@ const ICON_TUNE=SVG('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy=
 let OPEN=null;
 function toast(m){const t=el('div',{class:'vc-toast',role:'status'},m);document.body.append(t);setTimeout(()=>t.remove(),3400);}
 function openPanel(spec){
+ if(window.IQJ&&IQJ.busy('p1')){IQJ.show();return;}
  if(OPEN)return;
  const cx=ctxOf(spec),fixed=!!spec.fixed;
  const lkd=s=>{if(fixed)return false;try{const a=window.__IQAPP,fi=spec.k==='bar'?Math.max(0,(a.FOLDERS||[]).findIndex(f=>f&&f.id==='barrons-1100')):spec.fi;return !!(a&&a.IQC&&a.IQC.lockedSet(fi<0?2:fi,s));}catch(e){return false;}};
@@ -649,7 +650,7 @@ function openPanel(spec){
   if(!ready())return null;
   const sg=sigOf();if(job&&job.sig===sg)return job;if(job)job.abort=true;
   const j=job={sig:sg,abort:false,blob:null,doc:DOC,fn:fname()};
-  j.p=buildPdf(bctx,(i,n)=>{if(job===j)setPct(Math.round(i/n*100));},()=>j.abort)
+  j.p=buildPdf(bctx,(i,n)=>{j.pct=i/n;j.step=i+'/'+n;if(job===j)setPct(Math.round(i/n*100));},()=>j.abort)
    .then(b=>{j.blob=b;return b;},e=>{if(job===j)job=null;if(!j.abort)throw e;return null;});
   return j;}
  function schedule(){clearTimeout(pt);if(job&&job.sig!==sigOf()){job.abort=true;job=null;}if(!job)toIdle();else stat.textContent=job.blob?'PDF ready · '+kbs(job.blob):'';if(!ready())stat.textContent=msgNeed();}
@@ -717,9 +718,11 @@ function openPanel(spec){
   if(!ready()||dl.dataset.busy)return;
   if(job&&job.blob){const url=URL.createObjectURL(job.blob),a=el('a',{href:url,download:job.fn});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);toast('Saved '+job.fn+' ('+kbs(job.blob)+')');return;}
   dl.dataset.busy='1';dl.disabled=true;dl.lastChild.textContent='Generating…';stat.classList.remove('ok');stat.textContent='';setPct(0);ring.hidden=false;
-  const j=startJob();let ok=false;
+  const j=startJob();let ok=false;const T=window.IQJ&&IQJ.add('p1',j.fn,j);
   try{const blob=await j.p;ok=!!blob&&job===j;}catch(e){console.error(e);toast(e.message||'Could not create the PDF.');}
+  if(T)T.end(!!j.blob);
   delete dl.dataset.busy;
+  if(ok&&!ov.isConnected){const u=URL.createObjectURL(j.blob),a=el('a',{href:u,download:j.fn});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);return;}
   if(ok){setPct(100);setTimeout(()=>{if(job===j)ring.hidden=true;},450);stat.classList.add('ok');stat.textContent='PDF ready · '+kbs(j.blob);dl.firstChild.innerHTML=ICON_PDF;dl.lastChild.textContent='Save PDF';dl.disabled=false;}
   else toIdle();}},el('span',{html:ICON_GEN,style:'display:inline-flex'}),'Generate PDF');
  const prev=el('button',{class:'vc-chip',type:'button',onclick:()=>{if(cur>0){cur--;redraw();}}},'‹ Prev'),next=el('button',{class:'vc-chip',type:'button',onclick:()=>{if(cur<pages.length-1){cur++;redraw();}}},'Next ›');
@@ -735,7 +738,7 @@ function openPanel(spec){
  const ov=el('div',{class:'vc-ov pdf-ov ws-ov'},el('div',{class:'vc-scrim',onclick:close}),panel);
  function onKey(e){if(e.key==='Escape'){e.stopPropagation();close();}}
  function onPop(){close();}
- function close(){if(chooserApi)chooserApi.pickClose();if(job)job.abort=true;clearTimeout(pt);document.removeEventListener('keydown',onKey,true);removeEventListener('popstate',onPop);cancelAnimationFrame(raf);tok++;ov.remove();document.body.style.overflow=OPEN_OV;OPEN=null;}
+ function close(){if(chooserApi)chooserApi.pickClose();if(job&&!dl.dataset.busy)job.abort=true;clearTimeout(pt);document.removeEventListener('keydown',onKey,true);removeEventListener('popstate',onPop);cancelAnimationFrame(raf);tok++;ov.remove();document.body.style.overflow=OPEN_OV;OPEN=null;}
  const OPEN_OV=document.body.style.overflow;
  document.body.style.overflow='hidden';document.body.append(ov);document.addEventListener('keydown',onKey,true);addEventListener('popstate',onPop);
  sync();draw();schedule();try{if(THEMES.length){const sel0=thWrap.children[THEMES.indexOf(st.theme)];if(sel0){lock=Date.now()+500;centre(sel0,false);setTimeout(()=>centre(sel0,false),150);}}}catch(e){}

@@ -1326,10 +1326,12 @@ function pdfPanel(kind,pre){
     if(!sel.length||busy)return;
     if(job&&job.blob){download(job.blob,job.fn);toast('Saved '+job.fn+' ('+kbs(job.blob)+')');return;}
     busy=true;dl.disabled=true;dl.lastChild.textContent='Generating…';stat.classList.remove('ok');stat.textContent='';setPct(0);ring.hidden=false;
-    var j=job={abort:false,blob:null,fn:pdName(kind,sel,st)},ok=false;
-    try{var b=await buildPdf(kind,sel.slice(),Object.assign({},st,{adj:Object.assign({},st.adj)}),function(p){if(job===j)setPct(Math.round(p*100));},function(){return j.abort;});if(b&&job===j){j.blob=b;ok=true;}}
+    var j=job={abort:false,blob:null,fn:pdName(kind,sel,st)},ok=false;var T=window.IQJ&&IQJ.add('gra-js',j.fn,j);
+    try{var b=await buildPdf(kind,sel.slice(),Object.assign({},st,{adj:Object.assign({},st.adj)}),function(p){j.pct=p;if(job===j)setPct(Math.round(p*100));},function(){return j.abort;});if(b&&job===j){j.blob=b;ok=true;}}
     catch(e){console.error(e);toast('Could not create the PDF.');}
     busy=false;
+    if(T)T.end(ok);
+    if(ok&&!ov.isConnected){var u=URL.createObjectURL(j.blob),a=document.createElement('a');a.href=u;a.download=j.fn;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},6000);return;}
     if(ok){setPct(100);setTimeout(function(){if(job===j)ring.hidden=true;},450);stat.classList.add('ok');stat.textContent='PDF ready · '+kbs(j.blob);dl.firstChild.innerHTML=PD_SAVE;dl.lastChild.textContent='Save PDF';dl.disabled=false;}
     else{if(job===j)job=null;idle();}}},h('span',{html:PD_GEN,style:'display:inline-flex'}),'Generate PDF');
   var pPrev=h('button',{class:'vc-chip',type:'button',onclick:function(){if(cur>0){cur--;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}}},'‹ Prev'),
@@ -1347,7 +1349,7 @@ function pdfPanel(kind,pre){
   var ov=h('div',{class:'vc-ov pdf-ov ws-ov gra-pdfov'},h('div',{class:'vc-scrim',onclick:close}),panel);
   function onKey(e){if(e.key==='Escape'){e.stopPropagation();if(pk)pickClose();else close();}}
   var bo=document.body.style.overflow;
-  function close(){pickClose();if(job)job.abort=true;document.removeEventListener('keydown',onKey,true);cancelAnimationFrame(raf);tok++;ov.remove();document.body.style.overflow=bo;PD_OPEN=null;if(prev&&prev.focus)try{prev.focus({preventScroll:true});}catch(e){}}
+  function close(){pickClose();if(job&&!busy)job.abort=true;document.removeEventListener('keydown',onKey,true);cancelAnimationFrame(raf);tok++;ov.remove();document.body.style.overflow=bo;PD_OPEN=null;if(prev&&prev.focus)try{prev.focus({preventScroll:true});}catch(e){}}
   ['touchstart','touchend','touchcancel'].forEach(function(ev){ov.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});
   document.body.style.overflow='hidden';document.body.append(ov);document.addEventListener('keydown',onKey,true);PD_OPEN=close;
   sync();idle();draw();
