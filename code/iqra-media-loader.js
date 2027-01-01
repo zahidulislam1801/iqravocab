@@ -16,20 +16,37 @@
   function mname(u) { var i = u.indexOf("/manifest/"); return i < 0 ? u : u.slice(i); }
   function cget(n) { try { var v = localStorage.getItem("iqm_j:" + n); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function cput(n, j) { try { localStorage.setItem("iqm_j:" + n, JSON.stringify(j)); } catch (e) { } }
-  function fetchJson(urls, key) {
-    var o = order(urls, key), i = 0, name = mname(urls[0]);
+  var HEDGE = 2500;   // একটি পথ এতক্ষণে সাড়া না দিলে পরেরটাও একসাথে চেষ্টা; যে আগে আসে সেটাই
+  function race(n, start) {
     return new Promise(function (ok, no) {
-      (function next() {
-        if (i >= o.length) {                       // সব পথ ব্যর্থ: আগের বার সফল হওয়া কপি (ম্যানিফেস্ট) দিয়ে চালানো, তাতে Drive-এর শেষ ভরসাও কাজ করে
-          var c = cget(name); if (c) return ok(c);
-          return no(new Error("কোনো পথে পাওয়া যায়নি"));
-        }
-        var u = o[i++], c = new AbortController(), t = setTimeout(function () { c.abort(); }, TIMEOUT);
-        fetch(u[0], { signal: c.signal }).then(function (r) { clearTimeout(t); if (!r.ok) throw 0; return r.json(); })
-          .then(function (j) { set(key, String(u[1])); cput(name, j); ok(j); }).catch(function () { clearTimeout(t); next(); });
-      })();
+      var i = 0, dead = 0, done = false, h = null;
+      function next() {
+        clearTimeout(h); if (done || i >= n) return;
+        start(i++, function (v) { if (!done) { done = true; clearTimeout(h); ok(v); } },
+                   function () { if (done) return; if (++dead >= n) { done = true; clearTimeout(h); no(new Error("fail")); } else next(); });
+        if (i < n) h = setTimeout(next, HEDGE);
+      }
+      if (!n) no(new Error("fail")); else next();
     });
   }
+  var JF = {};
+  function netJson(urls, key, name) {
+    if (JF[name]) return JF[name];
+    var o = order(urls, key);
+    var p = JF[name] = race(o.length, function (k, ok, no) {
+      var u = o[k], c = new AbortController(), t = setTimeout(function () { c.abort(); }, TIMEOUT);
+      fetch(u[0], { signal: c.signal }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (j) { clearTimeout(t); set(key, String(u[1])); cput(name, j); ok(j); }).catch(function () { clearTimeout(t); no(); });
+    });
+    p.then(function () { delete JF[name]; }, function () { delete JF[name]; });
+    return p;
+  }
+  function fetchJson(urls, key) {   // জমা কপি থাকলে সাথে সাথে সেটা, পেছনে নতুন কপি আনা (পরের বার কাজে লাগে)
+    var name = mname(urls[0]), c = cget(name);
+    if (c) { netJson(urls, key, name).catch(function () { }); return Promise.resolve(c); }
+    return netJson(urls, key, name).catch(function () { throw new Error("কোনো পথে পাওয়া যায়নি"); });
+  }
+  IM.json = fetchJson;
   IM.init = function (sites) {
     IM.sites = sites;
     return fetchJson(sites.map(function (s) { return s.replace(/\/$/, "") + "/manifest/index.json"; }).concat(window.Capacitor ? ["pics/manifest/index.json"] : []), "iqm_idx").then(function (j) { IM.idx = j; if (IM.preloaded()) setTimeout(function () { IM.preload().catch(function () { }); }, 3000); return j; });
@@ -61,21 +78,20 @@
   function whenVisible(el) {
     return new Promise(function (ok) {
       if (!g.IntersectionObserver || el._eager) return ok();
-      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); ok(); } }, { rootMargin: "400px" });
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); ok(); } }, { rootMargin: "1200px" });
       io.observe(el);
     });
   }
   function loadInto(img, urls, key, rank) {
-    var o = order(urls, key), i = 0;
-    return new Promise(function (ok, no) {
-      (function next() {
-        if (i >= o.length) return no(new Error("ছবি আসেনি"));
-        var u = o[i++], t = new Image(), timer = setTimeout(function () { t.onload = t.onerror = null; next(); }, TIMEOUT);
-        t.onload = function () { clearTimeout(timer); set(key, String(u[1])); if (rank === undefined || (img._rank || 0) <= rank) { img._rank = rank || 0; img.src = u[0]; } ok(u[0]); };
-        t.onerror = function () { clearTimeout(timer); next(); };
-        t.src = u[0];
-      })();
-    });
+    var o = order(urls, key);
+    return race(o.length, function (k, ok, no) {
+      var u = o[k], t = new Image(), timer = setTimeout(function () { t.onload = t.onerror = null; no(); }, TIMEOUT);
+      t.onload = function () { clearTimeout(timer); ok(u); };
+      t.onerror = function () { clearTimeout(timer); no(); };
+      t.src = u[0];
+    }).then(function (u) {
+      set(key, String(u[1])); if (rank === undefined || (img._rank || 0) <= rank) { img._rank = rank || 0; img.src = u[0]; } return u[0];
+    }, function () { throw new Error("ছবি আসেনি"); });
   }
   /* ---- কমপ্যাক্ট প্যাক: সব ১৫ KB থাম্বনেইল এক ফাইলে (GitHub Release → Google Drive)। শেষ ভরসা + ঐচ্ছিক "আগেই নামিয়ে রাখা" ---- */
   var PK = null, PKP = null, PKC = null, PKFAIL = 0, OU = {}, NETFAIL = 0;
@@ -154,7 +170,7 @@
   };
   function showNet(img, it) {           // ঝাপসা → (মোবাইল: ২৫০px / ডেস্কটপ: ৪০০px, পর্দায় আসার সময়)
     img.alt = it.w; img.decoding = "async"; img.loading = img._eager ? "eager" : "lazy";
-    var tier = (IM.desktop() && it.td) ? "td" : "t";
+    var tier = (IM.desktop() && it.td && !img._small) ? "td" : "t";   // ছোট ঘরে (Quick revision) ২৫০px-ই যথেষ্ট
     function net() { return loadInto(img, IM.urls(it, tier), "iqm_" + tier, tier === "td" ? 2 : 1).catch(function (e) { if (tier === "td") return loadInto(img, IM.urls(it, "t"), "iqm_t", 1); throw e; }); }
     function viaPack(co) { return fromPack(it, co).then(function (u) { if (!u) throw new Error("প্যাকে নেই"); if ((img._rank || 0) <= 1) { img._rank = 1; img.src = u; } }); }
     return loadInto(img, IM.urls(it, "b"), "iqm_b", 0).then(function () { img.style.filter = "blur(2px)"; return whenVisible(img); }, function () { return whenVisible(img); })

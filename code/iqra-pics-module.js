@@ -48,6 +48,10 @@
   function wordsJson() {
     if (WJ) return WJ;
     var bases = ((IM.idx && IM.idx.bases && IM.idx.bases.site) || C.sites || []).filter(function (x) { return /^https?:\/\//.test(x); });
+    if (IM.json && bases.length) {   /* লোডারের দ্রুত পথ: জমা কপি আগে, ধীর মিরর হলে পাশাপাশি পরেরটা */
+      WJ = IM.json(bases.map(function (x) { return x.replace(/\/$/, '') + '/manifest/words.json'; }), 'iqm_idx').catch(function (e) { WJ = null; throw e; });
+      return WJ;
+    }
     var i = 0;
     WJ = new Promise(function (ok, no) {
       (function next() {
