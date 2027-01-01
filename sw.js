@@ -11,8 +11,8 @@ var DATA='iqdata';   /* code and word data: saved once per version */
 var CORE=['manifest.webmanifest','icon-192.png'];
 var FONT_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 var NET_WAIT=6000;   /* ms to wait for the network before falling back to the saved copy */
-var ASSET=/(?:data\/(?:pack\d\.js|d\/[\w-]+\.json)|code\/[\w-]+\.js)\?v=\w+/g;
-var LATE=/data\/(pack4\.js|d\/)/;   /* the app opens without these, so a failure here does not hold the page back */
+var ASSET=/(?:data\/(?:pack\d\.js|d\/[\w-]+\.json|f\/\w+\.(?:woff2|ttf|otf))|code\/[\w-]+\.js)\?v=\w+/g;
+var LATE=/data\/(pack4\.js|d\/|f\/)/;   /* the app opens without these, so a failure here does not hold the page back */
 
 function uniq(a){return a.filter(function(u,i){return a.indexOf(u)===i;});}
 
@@ -121,7 +121,7 @@ self.addEventListener('fetch',function(e){
     return;
   }
   if(same&&/(^|\/)(firebase-messaging-sw|sw)\.js$/.test(u.pathname))return;   /* worker scripts: always straight from the network */
-  if(same&&/\/(data\/(pack\d\.js|d\/[\w-]+\.json)|code\/[\w-]+\.js)$/.test(u.pathname)){   /* code and data: saved copy first */
+  if(same&&/\/(data\/(pack\d\.js|d\/[\w-]+\.json|f\/\w+\.(?:woff2|ttf|otf))|code\/[\w-]+\.js)$/.test(u.pathname)){   /* code and data: saved copy first */
     e.respondWith(caches.open(DATA).then(function(c){return c.match(r).then(function(h){
       return h||fetch(r).then(function(n){if(n.ok)c.put(r,n.clone()).catch(function(){});return n;}).catch(function(err){
         return c.match(r,{ignoreSearch:true}).then(function(o){if(o)return o;throw err;});   /* offline: any saved version beats nothing */
