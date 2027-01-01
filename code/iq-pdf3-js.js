@@ -30,7 +30,7 @@ function pcol(s){s=String(s||'#000');let v=_pcm.get(s);if(v)return v;
  _pcm.set(s,v);return v;}
 /* every rule, box, pill and highlight goes through here: drawn on the canvas for the preview, recorded as vectors for the PDF */
 function shape(c,o){
- if(LAYER==='rec'){REC.push(Object.assign({},o,{x:o.x+OXG,clip:o.clip&&Object.assign({},o.clip,{x:o.clip.x+OXG})}));return;}
+ if(LAYER==='rec'||LAYER==='doc'){REC.push(Object.assign({},o,{x:o.x+OXG,clip:o.clip&&Object.assign({},o.clip,{x:o.clip.x+OXG})}));return;}
  if(LAYER!=='all')return;
  c.save();
  if(o.clip){rr(c,o.clip.x,o.clip.y,o.clip.w,o.clip.h,o.clip.r);c.clip();}
@@ -88,7 +88,7 @@ function qrBadge(c,Q,x,y,s,k,P,T){
 }
 function paint(c,ox,S,pi,pages,P,im,oy){
  const{M,k,mx,hl,foot}=dims(),W=M.w,H=M.h,pg=pages[pi],sec=pg.sec,sz=sizes(),cw=W-2*mx,L=LAYER,
-  T=L==='all'||L==='txt',BGL=L==='all'||L==='back';
+  T=L==='all'||L==='txt'||L==='doc',BGL=L==='all'||L==='back';
  OXG=ox;
  c.save();c.setTransform(S,0,0,S,ox*S,-(oy||0));c.beginPath();c.rect(0,0,W,H);c.clip();c.textBaseline='alphabetic';
  if(BGL){c.fillStyle='#fff';c.fillRect(0,0,W,H);}
@@ -125,7 +125,7 @@ function paint(c,ox,S,pi,pages,P,im,oy){
   ls(c,0);c.textAlign='left';}
  if(QRV)qrBadge(c,QRV,W-mx*.55-QRP,3*k,QRP,k,P,T);
  shape(c,{x:mx*.55,y:hl,w:W-mx*1.1,h:1.1*k,fill:P.frame});
- if(L==='all'||L==='txt'||L==='rec')drawEntries(c,pg,mx,cw,sz,P);
+ if(L==='all'||L==='txt'||L==='rec'||L==='doc')drawEntries(c,pg,mx,cw,sz,P);
  /* footer: e-mail on the left, page number on the right, same line */
  shape(c,{x:mx*.55,y:H-foot,w:W-mx*1.1,h:1.1*k,fill:P.frame});
  if(T){const fy=H-foot*.4,fx0=mx*.55,fx1=W-mx*.55;
@@ -302,6 +302,32 @@ const FAM=f=>f==='bn'?F.bn:f==='ui'?F.ui:f==='word'?F.word:F.sent;
 const bnT=t=>/[\u0980-\u09FF]/.test(t);
 const nz3=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,'');
 const IQC3=(k,d)=>{try{return IQV31.col('pdf',k,d);}catch(e){return d;}};
+/* ---------- Word: the same pages as the PDF; shapes and text are collected from paint() ---------- */
+async function buildWord(sctx,prog,aborted){
+ await loadFonts();
+ const M=MODES[st.mode],P=pal(),im=st.color?await artImage(st.theme).promise:null,pgs=paginate(sctx);
+ const col=v=>{const p=pcol(v);return{hex:p.slice(0,3).map(n=>Math.round(n).toString(16).padStart(2,'0')).join('').toUpperCase(),a:p[3]};};
+ const blob=(cv,type)=>new Promise(r=>cv.toBlob(r,type,.9)).then(b=>b.arrayBuffer()).then(b=>new Uint8Array(b));
+ const Sb=200/72,bg=document.createElement('canvas');bg.width=Math.round(M.w*Sb);bg.height=Math.round(M.h*Sb);
+ LAYER='back';try{paint(bg.getContext('2d'),0,Sb,0,pgs,P,im,0);}finally{LAYER='all';}
+ const{k,mx}=dims(),s0=34*k,pad=s0*.15,side=s0*1.3,lc=document.createElement('canvas');lc.width=lc.height=Math.ceil(side*8);
+ const lq=lc.getContext('2d');lq.scale(8,8);mark(lq,pad,pad,s0,P.L);
+ const page=i=>{
+  const c=document.createElement('canvas').getContext('2d'),lines=[];let last=null;
+  c.fillText=(t,x,y)=>{
+   t=String(t);if(!t.trim())return;
+   const f=/^(italic )?(?:(bold|\d{3}) )?([\d.]+)px (.*)$/.exec(c.font);if(!f)return;
+   const size=+f[3],w=c.measureText(t).width,al=c.textAlign==='center'?'center':(c.textAlign==='right'||c.textAlign==='end')?'right':'left';
+   const left=x-(al==='center'?w/2:al==='right'?w:0),clrv=col(c.fillStyle);
+   const run={t,size,font:f[4].split(',')[0].replace(/["']/g,'').trim(),bold:f[2]==='bold'||+f[2]>=600,italic:!!f[1],color:clrv.hex,ls:parseFloat(c.letterSpacing)||0,rtl:/[\u0600-\u06FF]/.test(t)};
+   const gap=last?left-(last.x+last.w):0;
+   if(last&&al==='left'&&last.align==='left'&&Math.abs(last.y-y)<.2&&gap>-1&&gap<size*.8){if(gap>size*.12)run.t=' '+run.t;last.runs.push(run);last.w=left+w-last.x;last.size=Math.max(last.size,size);return;}
+   lines.push(last={x:left,y,w,size,align:al,runs:[run]});};
+  REC=[];LAYER='doc';let rec;try{paint(c,0,1,i,pgs,P,im,0);}finally{rec=REC;REC=null;LAYER='all';}
+  return{lines,shapes:rec.map(o=>{const q={x:o.x,y:o.y,w:o.w,h:o.h,r:o.r,lw:o.lw,fill:o.fill&&col(o.fill),stroke:o.stroke&&col(o.stroke)};
+    if(o.clip&&o.w<6){q.y+=3;q.h=Math.max(1,q.h-6);}return q;})};};
+ return IQDOCX.build({W:M.w,H:M.h,n:pgs.length,page,aborted,back:await blob(bg,'image/jpeg'),
+  logo:{png:await blob(lc,'image/png'),x:mx*.55-pad,y:15*k-pad,w:side,h:side},tick:i=>prog(i,pgs.length)});}
 function colOf(P,k){switch(k){case'bn':return IQC3('bn',P.brand);case'en':return IQC3('en',P.ink);case'mk':return IQC3('mk',P.ink);case'lab':return IQC3('lab',P.lab);case'ink2':return P.ink2;case'brand':return P.brand;case'word':return IQC3('word',P.ink);default:return IQC3('ex',P.ink);}}
 let UID=0;
 const R=(h,draw,x)=>Object.assign({h,draw},x||{});
@@ -714,6 +740,18 @@ function openPanel3(S){
   if(ok&&!ov.isConnected){const url=URL.createObjectURL(j.blob),a=el('a',{href:url,download:j.fn});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);toast3('Saved '+j.fn+' ('+kbs(j.blob)+')');return;}
   if(ok){setPct(100);setTimeout(()=>{if(job===j)ring.hidden=true;},450);stat.classList.add('ok');stat.textContent='PDF ready \u00B7 '+kbs(j.blob);dl.firstChild.innerHTML=ICON_PDF;dl.lastChild.textContent='Save PDF';dl.disabled=false;}
   else toIdle();}},el('span',{html:ICON_GEN,style:'display:inline-flex'}),'Generate PDF');
+ /* Download Word: shown only when code/iq-docx.js is there */
+ let wj=null;
+ const wd=window.IQDOCX?el('button',{class:'vc-btn',type:'button',style:'background:#fff;color:#7a1431;border:1px solid #e5d3a8;border-radius:14px;box-shadow:none',onclick:async()=>{
+  if(wj){return;}
+  if(!sel.length){toast3('Choose at least one '+S.unit().toLowerCase());return;}
+  const j=wj={abort:false,fn:fname().replace(/\.pdf$/,'.docx'),pct:0};wd.disabled=true;wd.textContent='Making Word\u2026';
+  const T=window.IQJ&&IQJ.add('w3',j.fn,j);let b=null;
+  try{b=await buildWord(bctx,(i,n)=>{j.pct=i/n;j.step=i+'/'+n;wd.textContent='Making Word '+i+' / '+n;},()=>j.abort);}
+  catch(e){if(!j.abort){console.error(e);toast3('Could not create the Word file.');}}
+  if(T)T.end(!!b);
+  if(b){const url=URL.createObjectURL(b),a=el('a',{href:url,download:j.fn});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);toast3('Saved '+j.fn+' ('+kbs(b)+')');}
+  wj=null;wd.disabled=false;wd.textContent='Download Word';}},'Download Word'):null;
  const prev=el('button',{class:'vc-chip',onclick:()=>{if(cur>0){cur--;redraw();}}},'\u2039 Prev'),next=el('button',{class:'vc-chip',onclick:()=>{if(cur<pages.length-1){cur++;redraw();}}},'Next \u203A');
  /* the folder's own switches, as PDF options */
  const opt=(k,v)=>{O[k]=v;const sv=saved();sv[k]=v;store.set('opt.'+S.optKey(),sv);rebuild();sync();redraw();};
@@ -731,7 +769,7 @@ function openPanel3(S){
     el('div',{class:'vc-sec'},el('label',null,'Print size'),seg([['a4','A4 print'],['book','Booklet']],()=>st.mode,v=>{st.mode=v;store.set('mode',v);cur=0;})),foldSw,note,
     el('div',{class:'vc-sec'},el('label',null,'Colour'),seg([[false,'Black & white'],[true,'Colourful']],()=>st.color,v=>{st.color=v;store.set('color',v);})),themeSec,
     el('div',{class:'vc-sec'},el('div',{class:'vc-reshead'},el('label',null,'Font size'),mOut),el('div',{class:'vc-master'},mR,fineBtn),fineBox),
-    el('div',{class:'pdf-gen'},stat,el('div',{class:'vc-save'},ring,dl)))));
+    el('div',{class:'pdf-gen'},stat,el('div',{class:'vc-save'},ring,dl,wd)))));
  const ov=el('div',{class:'vc-ov pdf-ov'},el('div',{class:'vc-scrim',onclick:close}),panel);
  function onKey(e){if(e.key==='Escape'){e.stopPropagation();close();}}
  function onPop(){close();}
