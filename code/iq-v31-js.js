@@ -256,7 +256,31 @@ function wotdMsg(){
   }catch(e){}
   return ['Word of the day','Your word of the day is waiting in IQRA VOCAB.'];
 }
+/* APK: phone notifications through @capacitor/local-notifications (IqRemind). Null in browsers and older APKs. */
+function lnp(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('LocalNotifications')&&C.Plugins.LocalNotifications||null;}
+var LNSTATE='default',LNQ=Promise.resolve();
+function lnState(p){var d=p&&p.display;LNSTATE=d==='granted'?'granted':d==='denied'?'denied':'default';return LNSTATE;}
+function lnPerm(ask){var L=lnp();return (ask?L.requestPermissions():L.checkPermissions()).then(lnState);}
+/* fixed ids: 7001 word of the day, 7011-7017 study (Sun-Sat), 7021-7023 Friday */
+function lnList(c){
+  function one(id,title,body,t,weekday){var p=t.split(':'),on={hour:+p[0],minute:+p[1]};if(weekday)on.weekday=weekday;
+    return {id:id,title:title,body:body,largeBody:body,schedule:{on:on,allowWhileIdle:true}};}
+  var a=[one(7001,'Word of the day','Your word of the day is waiting in IQRA VOCAB.',c.wotd)];
+  STUDY.forEach(function(x,i){a.push(one(7011+i,x[0],x[1],c.study,i+1));});
+  if(c.fri)FRI.forEach(function(f,i){a.push(one(7021+i,f.title,f.body,f.t,6));});
+  return a;
+}
+function remSync(){
+  var L=lnp();if(!L)return Promise.resolve();
+  LNQ=LNQ.then(function(){
+    var c=remCfg(),ids=[7001,7011,7012,7013,7014,7015,7016,7017,7021,7022,7023].map(function(i){return {id:i};});
+    return L.cancel({notifications:ids}).then(function(){if(!c.on)return;return lnPerm(false).then(function(p){if(p==='granted')return L.schedule({notifications:lnList(c)});});});
+  }).catch(function(e){console.warn('reminders',e);toast('Could not set reminders');});
+  return LNQ;
+}
 function notify(title,body,tag){
+  var L=lnp();
+  if(L){lnPerm(false).then(function(p){if(p!=='granted'){toast(title+' — '+body);return;}return L.schedule({notifications:[{id:7099,title:title,body:body,largeBody:body}]});}).catch(function(){toast(title+' — '+body);});return;}
   var o={body:body,tag:tag,icon:'icon-192.png',badge:'icon-192.png',lang:'en'};
   var fb=function(){try{new Notification(title,o);}catch(e){toast(title+' — '+body);}};
   try{
@@ -269,6 +293,7 @@ function notify(title,body,tag){
 function dKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function at(d,t){var p=t.split(':');var x=new Date(d);x.setHours(+p[0],+p[1],0,0);return x;}
 function remTick(){
+  if(lnp())return; /* the phone shows them, even when the app is closed */
   var c=remCfg();if(!c.on)return;
   var now=new Date(),k=dKey(now),day=now.getDay(),list=[];
   var wm=wotdMsg();list.push({id:'wotd',t:c.wotd,title:wm[0],body:wm[1]});
@@ -282,13 +307,14 @@ function remTick(){
 function remBuild(){
   var c=remCfg();
   var state=h('span',{class:'mrem-st'},h('i'),h('span'));
-  function perm(){var p='Notification' in window?Notification.permission:'unsupported';
-    state.setAttribute('data-s',p);state.lastChild.textContent=p==='granted'?'Allowed':p==='denied'?'Blocked in browser settings':p==='unsupported'?'Not supported here':'Not asked yet';}
+  function perm(){var p=lnp()?LNSTATE:'Notification' in window?Notification.permission:'unsupported';
+    state.setAttribute('data-s',p);state.lastChild.textContent=p==='granted'?'Allowed':p==='denied'?(lnp()?'Blocked in phone settings':'Blocked in browser settings'):p==='unsupported'?'Not supported here':'Not asked yet';}
   var master=h('button',{class:'mrow',type:'button',role:'switch','aria-checked':String(c.on)},
     h('span',{class:'mt'},h('b',null,'Reminders'),h('small',null,'Word of the day, study reminder and Friday Jumu’ah')),h('span',{class:'msw'}));
   master.addEventListener('click',function(){
     var cfg=remCfg(),want=!cfg.on;
-    var done=function(){cfg.on=want;remSave(cfg);master.setAttribute('aria-checked',String(cfg.on));perm();refreshSummaries(document);if(want){remTick();toast('Reminders on');}};
+    var done=function(){cfg.on=want;remSave(cfg);master.setAttribute('aria-checked',String(cfg.on));perm();refreshSummaries(document);if(want){remTick();toast('Reminders on');}remSync();};
+    if(lnp()){if(!want){done();return;}lnPerm(true).then(function(p){if(p==='granted')done();else{perm();toast('Allow notifications to get reminders');}}).catch(function(){toast('Could not ask for permission');});return;}
     if(want&&'Notification' in window&&Notification.permission==='default'){
       try{var r=Notification.requestPermission(function(){});if(r&&r.then)r.then(function(p){if(p==='granted')done();else{perm();toast('Allow notifications to get reminders');}});else setTimeout(function(){if(Notification.permission==='granted')done();else perm();},400);}catch(e){done();}
     }else if(want&&'Notification' in window&&Notification.permission==='denied'){perm();toast('Notifications are blocked in your browser settings');}
@@ -296,14 +322,15 @@ function remBuild(){
   });
   function trow(label,sub,key){
     var inp=h('input',{class:'mtimein',type:'time',value:c[key],'aria-label':label+' time'});
-    inp.addEventListener('change',function(){var cfg=remCfg();if(/^\d\d:\d\d$/.test(inp.value)){cfg[key]=inp.value;remSave(cfg);refreshSummaries(document);}});
+    inp.addEventListener('change',function(){var cfg=remCfg();if(/^\d\d:\d\d$/.test(inp.value)){cfg[key]=inp.value;remSave(cfg);refreshSummaries(document);remSync();}});
     return h('div',{class:'mtime'},h('span',{class:'mt'},h('b',null,label),sub?h('small',null,sub):null),inp);}
   var test=h('button',{type:'button',onclick:function(){
       var go=function(){var m=wotdMsg();notify(m[0],m[1],'test');};
+      if(lnp()){lnPerm(true).then(function(){perm();go();remSync();}).catch(go);return;}
       if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission().then(function(){perm();go();});}catch(e){go();}}else go();}},'Send a test');
-  var allow=h('button',{type:'button',onclick:function(){if(!('Notification' in window)){toast('Notifications are not supported here');return;}
+  var allow=h('button',{type:'button',onclick:function(){if(lnp()){lnPerm(true).then(function(){perm();remSync();}).catch(function(){});return;}if(!('Notification' in window)){toast('Notifications are not supported here');return;}
       try{Notification.requestPermission().then(function(){perm();});}catch(e){}}},'Allow notifications');
-  perm();
+  perm();if(lnp())lnPerm(false).then(perm).catch(function(){});
   var g=h('div',{class:'mgrp'},master,trow('Word of the day','','wotd'),trow('Study reminder','','study'),
     h('div',{class:'mrem-btns'},allow,test,state));
   return g;
@@ -398,7 +425,7 @@ function boot(){
   mo.observe(document.body,{childList:true});
   scanMenu();scanFont();
   /* keep the font variables in step when the app switches screens */
-  setInterval(remTick,30000);setTimeout(remTick,2500);
+  setInterval(remTick,30000);setTimeout(remTick,2500);setTimeout(remSync,3000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)remTick();});
   window.addEventListener('focus',remTick);
 }

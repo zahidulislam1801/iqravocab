@@ -24,3 +24,19 @@ addEventListener('popstate',function(e){
 },true);
 new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+/* APK home-screen shortcuts: iqshortcut://open/<folder-id>
+   Changing location.hash would fire popstate (the app reads that as Back and asks to exit), so:
+   on a fresh start open the folder through the app's own restore(); if already running, set the link and reload. */
+(function(){'use strict';
+var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.App;if(!P)return;
+function id(u){var m=/^iqshortcut:\/\/open\/([a-z0-9-]+)$/i.exec(String(u||''));return m&&m[1];}
+function open(f,n){var A=window.__IQAPP,i=A&&A.FOLDERS?A.FOLDERS.findIndex(function(x){return x.id===f;}):-1;
+  if(i<0||!A.restore||!document.querySelector('.folders .folder')){if(n<100)setTimeout(function(){open(f,n+1);},300);return;}
+  A.restore({screen:'folder',folder:i,set:0});}
+try{P.addListener('appUrlOpen',function(e){var f=id(e&&e.url);if(!f)return;
+  history.replaceState(null,'',location.pathname+location.search+'#/'+f);location.reload();});}catch(e){}
+try{P.getLaunchUrl().then(function(r){var u=r&&r.url,f=id(u);if(!f)return;
+  try{if(sessionStorage.getItem('iq.sc')===u)return;sessionStorage.setItem('iq.sc',u);}catch(e){}
+  open(f,0);}).catch(function(){});}catch(e){}
+})();
