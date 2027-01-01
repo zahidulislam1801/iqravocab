@@ -2156,7 +2156,7 @@ function boot(){const root=document.getElementById('app')||document.body;new Mut
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=6ab3c04d" data-code></script>
+<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=d60538fb" data-code></script>
 <style id="iq-pf-css">
 /* ======================= IQRA VOCAB · profile, welcome bar, share, quote card (additive) ======================= */
 /* toast */
@@ -13746,7 +13746,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="iq-top" src="code/iq-top.js?v=076bf82d" data-code></script>
 <script id="iq-offline" src="code/iq-offline.js?v=da538750" data-code></script>
 <script id="iq-me" src="code/iq-me.js?v=f6d33093" data-code></script>
-<script id="iq-join" src="code/iq-join.js?v=30684183" data-code></script>
+<script id="iq-join" src="code/iq-join.js?v=d20a8953" data-code></script>
 <script id="iq-master" src="code/iq-master.js?v=eb945f1d" data-code></script>
 <script id="iq-quizlink" src="code/iq-quizlink.js?v=d727e100" data-code></script>
 <style id="iq-qrev-css">
@@ -15298,8 +15298,8 @@ window.__IQWQ_T={listFor:listFor,wordKeys:wordKeys};
 .pdf-ov .qz .qzsets{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 <script id="iq-jobs" src="code/iq-jobs.js?v=c8197274" data-code></script>
-<script id="iq-docx-js" src="code/iq-docx.js?v=377e21f1" data-code></script>
-<script id="iq-pdf3-js" src="code/iq-pdf3-js.js?v=ea7fb30e" data-code></script>
+<script id="iq-docx-js" src="code/iq-docx.js?v=5e80a6ec" data-code></script>
+<script id="iq-pdf3-js" src="code/iq-pdf3-js.js?v=1453a6f5" data-code></script>
 <style id="iq-v41-css">
 /* v41 (additive): half-height lesson progress bar, smaller pronunciation, one-line note/Origin/Confusables row, no exam list in Context, labelled + tappable exam questions, Library in Quick-revision style */
 main .pbar:has(+article.wcard){margin-block:7px 5px;gap:10px}
@@ -18969,23 +18969,38 @@ function fontOpts(g){var base={word:[['def','Style default'],['rag','Ragnar Goth
   if(/Android|iPhone|iPad/i.test(navigator.userAgent)){if(navigator.canShare&&navigator.canShare({files:files})){try{await navigator.share({files:files})}catch(e){}return}
    JOB.blobs.forEach(function(x){dl(x.b,x.fn)});toast('Open the saved PDF and choose Print');return}
   var u=URL.createObjectURL(JOB.blobs[0].b),f=h('iframe',{style:'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0',src:u});f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(u)}};D.body.append(f);setTimeout(function(){f.remove();URL.revokeObjectURL(u)},600000)}
- async function run(thenPrint){var r=currentUnits();if(!r.u.length)return;clearTimeout(changed.t);var sig=JSON.stringify([OPT,SEL,r.title]);
-  if(!thenPrint&&JOB&&JOB.sig===sig&&JOB.done){JOB.blobs.forEach(function(x){dl(x.b,x.fn)});return}
-  var vols=thenPrint?[r.u]:volumes(r.u),est=r.u.reduce(function(a,u){return a+estU(u)},0);
+ /* Word (.docx) of the Master PDF: the page design goes behind as one picture per page, every word stays real, editable text */
+async function wordFile(pages,o,title,prog,abort){var sz=SIZES[o.size]||SIZES.a4,W=sz[0]*72/25.4,H=sz[1]*72/25.4,sheet=fontCss(o)+css(o).replace(/@page\{[^}]*\}/,'');if(window.IQFONTS)sheet=await IQFONTS(sheet);
+ sheet+='*{-webkit-text-fill-color:transparent!important;text-shadow:none!important}.brand *,.art *,*::before,*::after{-webkit-text-fill-color:currentColor!important}';
+ var hx=function(c){var m=String(c).match(/[\d.]+/g)||[0,0,0];return m.slice(0,3).map(function(n){return Math.round(n).toString(16).padStart(2,'0')}).join('').toUpperCase()};
+ async function one(i){var pg=pages[i],d=pg.ownerDocument,v=d.defaultView,pr=pg.getBoundingClientRect(),k=pr.width/pg.offsetWidth||1,lines=[],last=null,n,m,re=/\S+/g,
+  tw=d.createTreeWalker(pg,v.NodeFilter.SHOW_TEXT,{acceptNode:function(t){var p=t.parentElement;return(!t.nodeValue.trim()||!p||p.closest('.brand,.art,style,script,svg'))?2:1}});
+  while((n=tw.nextNode())){var cs=v.getComputedStyle(n.parentElement),fm=fmetrics(cs);if(cs.visibility==='hidden')continue;re.lastIndex=0;
+   while((m=re.exec(n.nodeValue))){var r=d.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);var b=r.getBoundingClientRect();if(b.width<.5||b.height<.5)continue;
+    var size=b.height/k/(fm.a+fm.d)*.75,x=(b.left-pr.left)/k*.75,y=(b.top-pr.top)/k*.75+fm.a*size,w=b.width/k*.75,t=m[0];if(cs.textTransform==='uppercase')t=t.toUpperCase();
+    var run={t:t,size:size,font:cs.fontFamily.split(',')[0].replace(/["']/g,'').trim(),bold:+cs.fontWeight>=600,italic:cs.fontStyle==='italic',color:hx(cs.color),ls:(parseFloat(cs.letterSpacing)||0)*.75,rtl:/[\u0600-\u06FF]/.test(t)},gap=last?x-(last.x+last.w):0;
+    if(last&&Math.abs(last.y-y)<1.5&&gap>-1&&gap<size*.8){run.t=' '+run.t;last.runs.push(run);last.w=x+w-last.x;last.size=Math.max(last.size,size)}else lines.push(last={x:x,y:y,w:w,size:size,align:'left',runs:[run]})}}
+  var img=await jpegPage(pg,sz,sheet,2,.88);return{shapes:[],lines:lines,back:img.data instanceof Uint8Array?img.data:new Uint8Array(img.data)}}
+ return IQDOCX.build({W:W,H:H,n:pages.length,page:one,tick:function(i){prog(i,pages.length)},aborted:abort})}
+async function run(thenPrint,asWord){var r=currentUnits();if(!r.u.length)return;clearTimeout(changed.t);var sig=JSON.stringify([OPT,SEL,r.title]);
+  if(!thenPrint&&!asWord&&JOB&&JOB.sig===sig&&JOB.done){JOB.blobs.forEach(function(x){dl(x.b,x.fn)});return}
+  var vols=thenPrint||asWord?[r.u]:volumes(r.u),est=r.u.reduce(function(a,u){return a+estU(u)},0);
   if(vols.length>1&&!confirm('This is a big book (about '+est+' pages). To keep it fast and safe it will be saved as '+vols.length+' volumes of about '+Math.round(est/vols.length)+' pages each. Continue?'))return;
-  if(JOB)JOB.abort=true;var j=JOB={sig:sig,abort:false,blobs:[],done:false,want:!thenPrint},OPT2=JSON.parse(JSON.stringify(OPT));if(!thenPrint&&window.IQJ)j.T=IQJ.add('mp',fname(r),j,function(){save.disabled=false;save.textContent='Generate PDF'});save.disabled=true;bar.style.width='0';ticker(j);var sz=SIZES[OPT.size]||SIZES.a4;
+  if(JOB)JOB.abort=true;var j=JOB={sig:sig,abort:false,blobs:[],done:false,want:!thenPrint},OPT2=JSON.parse(JSON.stringify(OPT));if(!thenPrint&&!asWord&&window.IQJ)j.T=IQJ.add('mp',fname(r),j,function(){save.disabled=false;save.textContent='Generate PDF'});save.disabled=true;bar.style.width='0';ticker(j);var sz=SIZES[OPT.size]||SIZES.a4;
   try{for(var vi=0;vi<vols.length;vi++){if(j.abort)return;var vl=vols.length>1?'Volume '+(vi+1)+' of '+vols.length+' \u00b7 ':'',meta=metaOf(r,vols[vi]);if(vols.length>1)meta.title=r.title+' \u00b7 Volume '+(vi+1)+' of '+vols.length;
     if(xf)xf.remove();xf=h('iframe',{style:'position:fixed;left:-12000px;top:0;width:'+Math.round(sz[0]*PX)+'px;height:1300px;border:0',title:'pdf'});D.body.append(xf);
     var pg=await build(xf.contentDocument,ST[OPT2.st],OPT2,vols[vi],meta,function(f,n){if(j.abort)return;var p1=Math.round((vi+f*.3)/vols.length*100);j.pct=p1/100;bar.style.width=p1+'%';if(BGJ===j)bgShow('Creating PDF '+p1+'%')},function(){return j.abort},null,function(n,m){var s='Pictures '+n+' / '+m;j.step=s;stat.textContent=s;if(BGJ===j)bgShow(s)});
     if(j.abort)return;
     if(pg.length>500&&vols.length===1&&!confirm('This book has '+pg.length+' pages and may take several minutes. Continue?')){save.disabled=false;return}
     if(thenPrint){stat.textContent=pg.length+' pages ready';try{printNamed(xf.contentWindow,fname(r).replace(/\.pdf$/,''))}catch(e){toast('Printing is not available here.')}save.disabled=false;return}
+    if(asWord){try{var wb=await wordFile(pg,OPT2,meta.title,function(i,n){stat.textContent='Making Word '+i+' / '+n},function(){return j.abort});dl(wb,fname(r).replace(/\.pdf$/,'.docx'))}catch(e){if(!j.abort){console.error(e);toast('Could not create the Word file.')}}save.disabled=false;return}
     var blob;try{blob=await makePdf(pg,OPT2,meta.title,function(i,n){var p2=Math.round((vi+.3+.7*i/n)/vols.length*100);j.pct=p2/100;bar.style.width=p2+'%';if(BGJ===j)bgShow('Creating PDF '+p2+'%')},function(){return j.abort})}
     catch(e){if(j.abort)return;stat.textContent='This device cannot save the file directly \u2014 opening the print dialog; choose "Save as PDF".';save.disabled=false;setTimeout(function(){try{printNamed(xf.contentWindow,fname(r).replace(/\.pdf$/,''))}catch(x){}},400);return}
     if(j.abort)return;var fn=vols.length>1?fname(r).replace(/\.pdf$/,'_Vol'+(vi+1)+'of'+vols.length+'.pdf'):fname(r);j.blobs.push({b:blob,fn:fn});xf.remove();xf=null;await tick()}
    j.done=true;var tot=j.blobs.reduce(function(a,x){return a+x.b.size},0);stat.textContent='PDF ready \u00b7 '+(vols.length>1?vols.length+' volumes \u00b7 ':'')+(tot>1048576?(tot/1048576).toFixed(1)+' MB':Math.round(tot/1024)+' KB')+' \u00b7 searchable text';bar.style.width='100%';save.textContent='Save PDF';j.blobs.forEach(function(x){dl(x.b,x.fn)})}
   catch(e){if(!j.abort){stat.textContent='Could not build the PDF: '+e.message;save.textContent='Generate PDF'}}save.disabled=false}
  function dl(b,fn){var url=URL.createObjectURL(b),a=h('a',{href:url,download:fn});D.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},8000);toast('Saved '+fn)}
+ if(window.IQDOCX){var wbt=h('button',{class:'vc-chip',type:'button',style:'width:100%;justify-content:center;margin-top:6px;background:#fff;color:#7a1431;border:1px solid #e5d3a8;border-radius:14px'},'Download Word');wbt.setAttribute('data-iqword','1');if(!IQDOCX.on())wbt.style.display='none';IQDOCX.check();wbt.onclick=function(){if(save.disabled)return;wbt.disabled=true;var f=function(){wbt.disabled=false;save.disabled=false};IQDOCX.check().then(function(v){if(!v){toast('Word download is turned off.');return}return run(false,true)}).then(f,f)};setTimeout(function(){var row=prt.parentElement;wbt.style.flex="0 0 100%";row.style.flexWrap="wrap";row.append(wbt)})}
  save.onclick=function(){var fin=function(){bgEnd();if(JOB&&JOB.T)JOB.T.end(!!JOB.done)};run(false).then(fin,fin)};prt.onclick=function(){if(!save.disabled)printPdf()};
  buildChooser();buildStyles();buildPage();buildFonts();buildOpts();buildPrac();buildAlb();buildEx();buildExtras();buildWx();buildVol();
  function card(tab,title,kids){var c=h('div',{class:'mpx-card','data-t':tab});if(title)c.append(h('h5',null,title));kids.forEach(function(k){if(k)c.append(k)});return c}
