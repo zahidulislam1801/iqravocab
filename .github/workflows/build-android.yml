@@ -60,6 +60,7 @@ jobs:
           npm install @capacitor/browser@$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
           npm install @capacitor/filesystem@$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
           npm install @capacitor/share@$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
+          npm install @capacitor/local-notifications@$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
           if [ "$IQ_GOOGLE" = "1" ]; then npm install firebase@10 @capacitor-firebase/authentication@6; fi
           npx cap add android
           if [ "$IQ_GOOGLE" = "1" ]; then
@@ -354,6 +355,10 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: keytool -list -v -keystore android/app/iqra.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E 'SHA1|SHA256' || true
+
+      - name: Add home-screen icon shortcuts (optional, skipped safely if it cannot)
+        continue-on-error: true
+        run: node tools/add_shortcuts.js
 
       - name: Build APK
         env:
