@@ -32,9 +32,19 @@ function admin(){
       var q=document.createElement('input');q.type='number';q.min='0';q.value=c.quota||0;q.style.cssText='display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;border-radius:10px;border:1px solid #8886';
       var b=document.createElement('button');b.textContent='Save';b.style.cssText='width:100%;border:0;border-radius:999px;padding:12px;background:#0d5560;color:#fff;font:700 15px system-ui';
       l.append(lab);p(l,'Monthly quota (0 = no limit)');l.append(q,b);
-      b.onclick=function(){f.fs.setDoc(ref,{open:on.checked,quota:Math.max(0,parseInt(q.value,10)||0)}).then(function(){s.textContent='Saved.';},function(){s.textContent='Not saved. Publish the new rules first.';});};});
+      b.onclick=function(){f.fs.setDoc(ref,{open:on.checked,quota:Math.max(0,parseInt(q.value,10)||0)},{merge:true}).then(function(){s.textContent='Saved.';},function(){s.textContent='Not saved. Publish the new rules first.';});};});
   }).catch(function(){s.textContent='Could not load. Check the rules and your internet.';});}
 window.addEventListener('iq:signin',function(){setTimeout(check,1500);});
 setTimeout(check,9000);
-window.IQJOIN={admin:admin,check:check};
+function wordAdmin(){
+  var l=sheet('Download Word'),s=p(l,'Loading\u2026');
+  fb().then(function(f){if(!f||MASTER.indexOf(String(f.u.email).toLowerCase())<0){s.textContent='Sign in with the master account.';return;}
+    var ref=f.fs.doc(f.db,'config','signup');
+    return f.fs.getDoc(ref).then(function(r){var v=r.exists()&&r.data().word===true,b=document.createElement('button');
+      function paint(){s.textContent=v?'Now ON: everyone sees Download Word. (\u099a\u09be\u09b2\u09c1)':'Now OFF: nobody sees Download Word. (\u09ac\u09a8\u09cd\u09a7)';b.textContent=v?'Turn off':'Turn on';
+        b.style.cssText='width:100%;border-radius:14px;padding:12px;font:700 15px system-ui;'+(v?'background:#fff;color:#7a1431;border:1px solid #e5d3a8':'background:linear-gradient(135deg,#7a1431,#a32a4a);color:#fff;border:0');}
+      paint();l.append(b);
+      b.onclick=function(){b.disabled=true;f.fs.setDoc(ref,{word:!v},{merge:true}).then(function(){v=!v;if(window.IQDOCX)IQDOCX.set(v);paint();b.disabled=false;},function(){s.textContent='Not saved. Check your internet and rules.';b.disabled=false;});};});
+  }).catch(function(){s.textContent='Could not load. Check your internet.';});}
+window.IQJOIN={admin:admin,check:check,wordAdmin:wordAdmin};
 })();

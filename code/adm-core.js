@@ -1192,7 +1192,8 @@ function hubModal(){
     ['Learners & quizzes',[
       M?btn('users','Learners','Everyone who has joined',late('IQMASTER','users')):null,
       M?btn('quiz','Quiz links','Copy or open quiz and Set Mastery links',late('IQMASTER','links')):null,
-      M?btn('unlock','Registration','Open, close or limit new accounts',late('IQJOIN','admin')):null]]
+      M?btn('unlock','Registration','Open, close or limit new accounts',late('IQJOIN','admin')):null,
+      M?btn('unlock','Download Word','Turn the Word button on or off for everyone',late('IQJOIN','wordAdmin')):null]]
   ];
   var kids=[];
   groups.forEach(function(g){var it=g[1].filter(Boolean);if(!it.length)return;kids.push(H('div',{class:'adm-hub-sec'},g[0]));it.forEach(function(b){kids.push(b);});});

@@ -308,8 +308,13 @@ async function buildWord(sctx,prog,aborted){
  const M=MODES[st.mode],P=pal(),im=st.color?await artImage(st.theme).promise:null,pgs=paginate(sctx);
  const col=v=>{const p=pcol(v);return{hex:p.slice(0,3).map(n=>Math.round(n).toString(16).padStart(2,'0')).join('').toUpperCase(),a:p[3]};};
  const blob=(cv,type)=>new Promise(r=>cv.toBlob(r,type,.9)).then(b=>b.arrayBuffer()).then(b=>new Uint8Array(b));
- const Sb=200/72,bg=document.createElement('canvas');bg.width=Math.round(M.w*Sb);bg.height=Math.round(M.h*Sb);
- LAYER='back';try{paint(bg.getContext('2d'),0,Sb,0,pgs,P,im,0);}finally{LAYER='all';}
+ /* ready-to-fold: two booklet pages side by side on A4 landscape, in the PDF's own order */
+ const N=pgs.length,land=st.mode==='book'&&st.fold,PW=land?841.89:M.w,PH=land?595.28:M.h,gap=land?(841.89-2*M.w)/2:0,oxs=land?[gap,gap+M.w]:[0],sheets=land?N/2:N;
+ const order=s=>{if(!land)return[s];const k=Math.floor(s/2),f=s%2===0;return[f?N-1-2*k:2*k+1,f?2*k:N-2-2*k];};
+ const Sb=200/72,bg=document.createElement('canvas');bg.width=Math.round(PW*Sb);bg.height=Math.round(PH*Sb);
+ const one=document.createElement('canvas');one.width=Math.round(M.w*Sb);one.height=Math.round(M.h*Sb);
+ LAYER='back';try{paint(one.getContext('2d'),0,Sb,0,pgs,P,im,0);}finally{LAYER='all';}
+ const g=bg.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,bg.width,bg.height);oxs.forEach(o=>g.drawImage(one,o*Sb,0));
  const{k,mx}=dims(),s0=34*k,pad=s0*.15,side=s0*1.3,lc=document.createElement('canvas');lc.width=lc.height=Math.ceil(side*8);
  const lq=lc.getContext('2d');lq.scale(8,8);mark(lq,pad,pad,s0,P.L);
  const page=i=>{
@@ -326,8 +331,9 @@ async function buildWord(sctx,prog,aborted){
   REC=[];LAYER='doc';let rec;try{paint(c,0,1,i,pgs,P,im,0);}finally{rec=REC;REC=null;LAYER='all';}
   return{lines,shapes:rec.map(o=>{const q={x:o.x,y:o.y,w:o.w,h:o.h,r:o.r,lw:o.lw,fill:o.fill&&col(o.fill),stroke:o.stroke&&col(o.stroke)};
     if(o.clip&&o.w<6){q.y+=3;q.h=Math.max(1,q.h-6);}return q;})};};
- return IQDOCX.build({W:M.w,H:M.h,n:pgs.length,page,aborted,back:await blob(bg,'image/jpeg'),
-  logo:{png:await blob(lc,'image/png'),x:mx*.55-pad,y:15*k-pad,w:side,h:side},tick:i=>prog(i,pgs.length)});}
+ const sheet=s=>{const out={lines:[],shapes:[]};order(s).forEach((i,n)=>{const q=page(i),o=oxs[n];q.lines.forEach(l=>{l.x+=o;out.lines.push(l);});q.shapes.forEach(a=>{a.x+=o;out.shapes.push(a);});});return out;};
+ return IQDOCX.build({W:PW,H:PH,n:sheets,page:sheet,aborted,back:await blob(bg,'image/jpeg'),
+  logo:{png:await blob(lc,'image/png'),at:oxs.map(o=>o+mx*.55-pad),y:15*k-pad,w:side,h:side},tick:i=>prog(i,sheets)});}
 function colOf(P,k){switch(k){case'bn':return IQC3('bn',P.brand);case'en':return IQC3('en',P.ink);case'mk':return IQC3('mk',P.ink);case'lab':return IQC3('lab',P.lab);case'ink2':return P.ink2;case'brand':return P.brand;case'word':return IQC3('word',P.ink);default:return IQC3('ex',P.ink);}}
 let UID=0;
 const R=(h,draw,x)=>Object.assign({h,draw},x||{});
@@ -742,8 +748,10 @@ function openPanel3(S){
   else toIdle();}},el('span',{html:ICON_GEN,style:'display:inline-flex'}),'Generate PDF');
  /* Download Word: shown only when code/iq-docx.js is there */
  let wj=null;
- const wd=window.IQDOCX?el('button',{class:'vc-btn',type:'button',style:'background:#fff;color:#7a1431;border:1px solid #e5d3a8;border-radius:14px;box-shadow:none',onclick:async()=>{
+ const wd=window.IQDOCX?el('button',{class:'vc-btn',type:'button','data-iqword':'1',style:(IQDOCX.on()?'':'display:none;')+'background:#fff;color:#7a1431;border:1px solid #e5d3a8;border-radius:14px;box-shadow:none',onclick:async()=>{
   if(wj){return;}
+  if(!await IQDOCX.check()){toast3('Word download is turned off.');return;}
+  if(wj)return;
   if(!sel.length){toast3('Choose at least one '+S.unit().toLowerCase());return;}
   const j=wj={abort:false,fn:fname().replace(/\.pdf$/,'.docx'),pct:0};wd.disabled=true;wd.textContent='Making Word\u2026';
   const T=window.IQJ&&IQJ.add('w3',j.fn,j);let b=null;
