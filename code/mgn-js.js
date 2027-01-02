@@ -114,14 +114,14 @@ function openNoteEditor(i,onSave){
 function wordPanel(m){
  var f=lookup(m.w),p=h('div',{class:'mcw-wd'});
  if(!f){p.append(h('div',{class:'row'},m.p?h('span',{class:'pill brand'},m.p):null),h('div',{class:'mcw-wt'},m.w.toLowerCase()),
-  m.g?h('div',{class:'mean iqx-mean'},h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'বাংলা অর্থ'),h('div',{class:'bnv'},m.g))):null,
+  m.g?h('div',{class:'mean iqx-mean'},h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},m.g))):null,
   h('div',{class:'mcw-none'},'This word has no lesson card in the app yet. See the details above.'));return p;}
  var w=f.w;
  p.append(h('div',{class:'row'},h('span',{class:'pill brand'},w.t||m.p),h('span',{class:'pill good'},NAMES[f.id])),
   h('div',{class:'mcw-wt'},w.w.toLowerCase()),w.p?h('div',{class:'pron'},'/ '+w.p+' /'):null,
   h('div',{class:'mean iqx-mean'},
    h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},w.d||'')),
-   h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'বাংলা অর্থ'),h('div',{class:'bnv'},w.b||''))));
+   h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},w.b||''))));
  var x=(w.x||[])[0];if(x&&x.s)p.append(h('div',{class:'exs'},h('div',{class:'ex'},x.s.map(function(sg){return sg[0]==='t'?sg[1]:sg[0]==='h'?h('mark',null,sg[1]):h('span',{class:'gw'},sg[1],h('span',{class:'g'},sg[2]));}))));
  return p;}
 

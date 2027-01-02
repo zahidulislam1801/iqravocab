@@ -44,7 +44,7 @@
   function fetchJson(urls, key) {   // জমা কপি থাকলে সাথে সাথে সেটা, পেছনে নতুন কপি আনা (পরের বার কাজে লাগে)
     var name = mname(urls[0]), c = cget(name);
     if (c) { netJson(urls, key, name).catch(function () { }); return Promise.resolve(c); }
-    return netJson(urls, key, name).catch(function () { throw new Error("কোনো পথে পাওয়া যায়নি"); });
+    return netJson(urls, key, name).catch(function () { throw new Error("not found on any path"); });
   }
   IM.json = fetchJson;
   IM.init = function (sites) {
@@ -91,13 +91,13 @@
       t.src = u[0];
     }).then(function (u) {
       set(key, String(u[1])); if (rank === undefined || (img._rank || 0) <= rank) { img._rank = rank || 0; img.src = u[0]; } return u[0];
-    }, function () { throw new Error("ছবি আসেনি"); });
+    }, function () { throw new Error("picture did not load"); });
   }
   /* ---- কমপ্যাক্ট প্যাক: সব ১৫ KB থাম্বনেইল এক ফাইলে (GitHub Release → Google Drive)। শেষ ভরসা + ঐচ্ছিক "আগেই নামিয়ে রাখা" ---- */
   var PK = null, PKP = null, PKC = null, PKFAIL = 0, OU = {}, NETFAIL = 0;
   IM.packLoader = /Electron/.test(navigator.userAgent) ? function(){ return fetch('pictures.pack').then(function(r){ if(!r.ok) throw new Error('pack'); return r.arrayBuffer(); }); } : null;   // অ্যান্ড্রয়েড অ্যাপ চাইলে নিজের ডাউনলোডার দিতে পারে: function(url, onProgress) → Promise<ArrayBuffer> (Drive-এর CORS সমস্যা এড়াতে)
   function parsePack(buf) {
-    var dv = new DataView(buf); if (buf.byteLength < 8 || dv.getUint32(0) !== 0x49515031) throw new Error("প্যাক নষ্ট");
+    var dv = new DataView(buf); if (buf.byteLength < 8 || dv.getUint32(0) !== 0x49515031) throw new Error("pack is damaged");
     var hl = dv.getUint32(4), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
     return { v: h.v, map: h.items, buf: buf, base: 8 + hl };
   }
@@ -128,12 +128,12 @@
   IM.pack = function (onProgress) {    // এক সময়ে একটাই ডাউনলোড (single-flight): একসাথে অনেক কার্ড চাইলেও একবারই নামে
     if (PK) return Promise.resolve(PK);
     if (PKP) return PKP;
-    if (Date.now() - PKFAIL < 60000) return Promise.reject(new Error("প্যাক সাময়িক ব্যর্থ"));
-    var p = IM.idx && IM.idx.pack; if (!p) return Promise.reject(new Error("প্যাক নেই"));
+    if (Date.now() - PKFAIL < 60000) return Promise.reject(new Error("pack failed for now"));
+    var p = IM.idx && IM.idx.pack; if (!p) return Promise.reject(new Error("no pack"));
     var urls = []; if (p.g) urls.push(p.g); if (p.d) urls.push("https://drive.google.com/uc?export=download&id=" + p.d);
     PKP = readCache().then(function (c) { if (c) return c; var i = 0;
       return new Promise(function (ok, no) { (function next() {
-        if (i >= urls.length) return no(new Error("প্যাক কোথাও পাওয়া যায়নি"));
+        if (i >= urls.length) return no(new Error("pack not found anywhere"));
         dl(urls[i++], onProgress).then(function (b) { var q = parsePack(b); PK = q;
           pcache().then(function (c2) { return c2.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return c2["delete"](k); })); }).then(function () { return c2.put(pkey(q.v), new Response(b)); }); }).catch(function () { });
           ok(q); }).catch(next);
@@ -151,8 +151,8 @@
   IM.preloaded = function () { return get("iqm_pre") === "1"; };
   IM.preload = function (o) {          // ঐচ্ছিক: সব ছোট ছবি একবারে নামিয়ে রাখা (~৫০ MB)। ডিফল্টে শুধু ওয়াই-ফাই, ডেটা-সেভার বন্ধ থাকলে
     o = o || {}; var c = navigator.connection || {};
-    if (!o.force && c.saveData) return Promise.resolve({ skipped: "ডেটা-সেভার চালু" });
-    if (!o.force && c.type && c.type !== "wifi" && c.type !== "ethernet") return Promise.resolve({ skipped: "ওয়াই-ফাই নয়" });
+    if (!o.force && c.saveData) return Promise.resolve({ skipped: "data saver is on" });
+    if (!o.force && c.type && c.type !== "wifi" && c.type !== "ethernet") return Promise.resolve({ skipped: "not on Wi-Fi" });
     return IM.pack(o.onProgress).then(function (p) { return { ok: true, count: Object.keys(p.map).length, mb: Math.round(p.buf.byteLength / 1048576) }; });
   };
   IM.setPreload = function (on, o) { set("iqm_pre", on ? "1" : "0"); return on ? IM.preload(o) : Promise.resolve({ off: true }); };
@@ -172,7 +172,7 @@
     img.alt = it.w; img.decoding = "async"; img.loading = img._eager ? "eager" : "lazy";
     var tier = (IM.desktop() && it.td && !img._small) ? "td" : "t";   // ছোট ঘরে (Quick revision) ২৫০px-ই যথেষ্ট
     function net() { return loadInto(img, IM.urls(it, tier), "iqm_" + tier, tier === "td" ? 2 : 1).catch(function (e) { if (tier === "td") return loadInto(img, IM.urls(it, "t"), "iqm_t", 1); throw e; }); }
-    function viaPack(co) { return fromPack(it, co).then(function (u) { if (!u) throw new Error("প্যাকে নেই"); if ((img._rank || 0) <= 1) { img._rank = 1; img.src = u; } }); }
+    function viaPack(co) { return fromPack(it, co).then(function (u) { if (!u) throw new Error("not in the pack"); if ((img._rank || 0) <= 1) { img._rank = 1; img.src = u; } }); }
     return loadInto(img, IM.urls(it, "b"), "iqm_b", 0).then(function () { img.style.filter = "blur(2px)"; return whenVisible(img); }, function () { return whenVisible(img); })
       .then(function () {
         var first = (WIN || (tier === "t" && (NETFAIL >= 3 || IM.preloaded()))) ? viaPack(true).catch(function () { return net(); }) : null;   // জমা থাকা প্যাক থাকলে আগে সেটা: একটাও অনুরোধ লাগে না
@@ -187,7 +187,7 @@
     var o = order(IM.urls(it, "f"), "iqm_f"), i = 0;
     return new Promise(function (ok, no) {
       (function next() {
-        if (i >= o.length) return no(new Error("পূর্ণ ছবি আসেনি"));
+        if (i >= o.length) return no(new Error("full picture did not load"));
         var u = o[i++];
         fetch(u[0]).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (!b.size) throw 0; set("iqm_f", String(u[1])); ok(b); }).catch(next);
       })();

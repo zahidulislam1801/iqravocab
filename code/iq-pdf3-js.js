@@ -519,7 +519,7 @@ const unitSecs=(S,ss,mk)=>{ /* one section per chosen unit, or one continuous se
  return[{label:S.merged(ss),sub:list.reduce((a,s)=>a+s.n,0)+' QUESTIONS',n:list.reduce((a,s)=>a+s.n,0),items}];};
 
 /* Q. Bank (Bank Job Sol. and the IBA Based / Uni. Ad. / Other Job quick-revision lists) */
-const LAB3={S:'S \u00B7 \u09B6\u09AC\u09CD\u09A6\u09BE\u09B0\u09CD\u09A5 \u0993 \u09B8\u09AE\u09BE\u09A7\u09BE\u09A8',Shortcut:'\u09B6\u09B0\u09CD\u099F\u0995\u09BE\u099F'};
+const LAB3={S:'S \u00B7 Meaning and solution',Shortcut:'Shortcut'};
 const parseOpt3=o=>{const m=String(o).match(/^([a-e])\)\s*([\s\S]*)$/),tx=m?m[2]:String(o),p=tx.match(/^([\s\S]*?)\s*\(([^()]*)\)\s*$/);return{k:m?m[1]:'',en:p?p[1]:tx,bn:p?p[2]:''};};
 const ansSet3=a=>String(a||'').toLowerCase().split(/[^a-e]+/).filter(Boolean);
 function qbSource(P){
@@ -540,7 +540,7 @@ function qbSource(P){
    const pre=(bank&&O.ins&&q.ins&&q.ins!==lastIns)?q.ins:null;if(bank&&q.ins)lastIns=q.ins;
    if(q.a)ak.push(q.n+'-'+String(q.a).toUpperCase());
    items.push({rowsOf:(c,cw,sz)=>qRows(c,{num:'Q. '+q.n,cap:bank?(TL[q.t]||''):'',stem:emRuns(q.q),opts:opts.map((o,j)=>({k:(o.k||'abcdef'[j]).toUpperCase(),en:o.en,bn:o.bn})),ans,ansPill:(!opts.length||!ans.length)&&q.a?String(q.a).toUpperCase():'',
-    ref:(q.ref&&q.ref!==q.ex)?q.ref:'',exp:(q.nt||[]).map(n=>({lab:LAB3[n[0]]||n[0]||'\u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE',paras:[[{t:n[1],c:'ex'}]]})),pre},cw,sz)});});
+    ref:(q.ref&&q.ref!==q.ex)?q.ref:'',exp:(q.nt||[]).map(n=>({lab:LAB3[n[0]]||n[0]||'Explanation',paras:[[{t:n[1],c:'ex'}]]})),pre},cw,sz)});});
   if(O.key&&!O.ans&&ak.length)items.push(keyItem(keyLines(ak)));
   return{label:g.label,sub:g.items.length+' QUESTIONS',n:g.items.length,items};});
  S.opts=x=>{const r=[x.swO('Bangla meaning of the options','bn'),x.swO('Mark the correct answer','ans'),x.swO('Notes and explanation','exp'),x.swO('Exam reference line','ref')];
@@ -580,7 +580,7 @@ function rexSource(tp){
    ak.push((j+1)+'-'+'ABCDE'.charAt(q.k));
    items.push({rowsOf:(c,cw,sz)=>qRows(c,{num:'Q. '+(j+1),big:big?(big===big.toUpperCase()?big.toLowerCase():big):null,stem:big?null:rexRuns(q.s),prompt:wordy3(q)?(q.pr||meta.prompt):'Choose the best answer',
     opts:q.o.map((o,k)=>({k:'ABCDE'.charAt(k),en:neat3(o),bn:''})),ans:[q.k],ref:q.r?String(q.r).split(/\s*;\s*/).filter(Boolean).join('  \u00B7  '):'',
-    exp:q.e?[{lab:'\u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE',paras:[[{t:q.e,c:'ex'}]]}]:[],pl:!!(O.pl&&q.pl)},cw,sz)});});
+    exp:q.e?[{lab:'Explanation',paras:[[{t:q.e,c:'ex'}]]}]:[],pl:!!(O.pl&&q.pl)},cw,sz)});});
   if(O.key&&!O.ans)items.push(keyItem(keyLines(ak)));
   return{label:'Set '+(i+1),sub:qs.length+' QUESTIONS',n:qs.length,items};});
  S.opts=x=>[x.swO('Mark the correct answer','ans'),x.swO('Bangla explanation','exp'),x.swO('Exam reference line','ref'),x.swO('Priority labelled tag','pl'),x.swO('Every set starts on a new page','np'),x.swO('Answer key at the end of each set (when answers are not marked)','key')];
@@ -604,17 +604,17 @@ function miscSource(P){
   return{rowsOf:(c,cw,sz)=>{const s=P.ps(d.s||''),mm={};s.rows.forEach(r=>{mm[nz3(r.w)]=r;});
    const opts=(d.o||[]).map((o,j)=>{const r=O.bn?mm[nz3(o)]:null;return{k:'ABCDE'.charAt(j),en:String(o),bn:'',m:r?{bn:r.bn,en:r.en}:null};});
    const exp=[];
-   if(O.exp){if(s.main){const ls=s.main.split('\n'),first=ls.shift(),paras=[[{t:first,w:700,c:'ex'}]];if(ls.length)paras.push([{t:ls.join('\n'),c:'ex'}]);exp.push({lab:'\u09B8\u09AE\u09BE\u09A7\u09BE\u09A8',paras});}
+   if(O.exp){if(s.main){const ls=s.main.split('\n'),first=ls.shift(),paras=[[{t:first,w:700,c:'ex'}]];if(ls.length)paras.push([{t:ls.join('\n'),c:'ex'}]);exp.push({lab:'Solution',paras});}
     s.rel.forEach(r=>{const l=r.replace(/^\u25B6\s*/,'').split('\n'),f=l.shift();exp.push({lab:f,paras:[[{t:l.join('\n').trim(),c:'ex'}]]});});
-    if(O.bx&&d.b)exp.push({lab:'\u09AC\u09BE\u0982\u09B2\u09BE\u09AF\u09BC \u09AC\u09C1\u099D\u09C7 \u09A8\u09BE\u0993',paras:[[{t:d.b,c:'bn'}]]});}
+    if(O.bx&&d.b)exp.push({lab:'Bangla explanation',paras:[[{t:d.b,c:'bn'}]]});}
    return qRows(c,{num:'Q. '+(no||d.n),stem:d.st?[{t:d.st,c:'ex'}]:(ci===4?[{t:'Which one is spelt incorrectly?',c:'lab',i:true}]:null),prompt:d.pr||'',opts,ans:d.a>=0?[d.a]:[],exp,pl:!!(O.pl&&(d.pl||pl))},cw,sz);}};}
  function cardOf(it){const d=it.d,ty=it.type,num='No. '+it.no;
   return{rowsOf:(c,cw,sz)=>{const ES=sz.ex,boxes=[];let title='';
-   if(ty==='w'){title=d.w;boxes.push({bar:'brand',secs:[{lab:'MEANING',paras:[[{t:d.d,c:'ex'}]]}]});if(O.bx&&d.x&&ci!==4)boxes.push({bar:'amber',secs:[{lab:'\u09AC\u09BE\u0982\u09B2\u09BE \u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE',paras:[[{t:d.x,c:'bn'}]]}]});}
+   if(ty==='w'){title=d.w;boxes.push({bar:'brand',secs:[{lab:'MEANING',paras:[[{t:d.d,c:'ex'}]]}]});if(O.bx&&d.x&&ci!==4)boxes.push({bar:'amber',secs:[{lab:'Bangla explanation',paras:[[{t:d.x,c:'bn'}]]}]});}
    else if(ty==='i'){title=d.t;if(d.en)boxes.push({bar:'brand',secs:[{lab:'ENGLISH MEANING',paras:[[{t:d.en,c:'ex'}]]}]});
-    if(O.bn&&d.bn)boxes.push({bar:'amber',secs:[{lab:'\u09AC\u09BE\u0982\u09B2\u09BE \u0985\u09B0\u09CD\u09A5',paras:[[{t:d.bn,c:'bn'}]]}]});
+    if(O.bn&&d.bn)boxes.push({bar:'amber',secs:[{lab:'Bangla meaning',paras:[[{t:d.bn,c:'bn'}]]}]});
     if(O.ex&&d.ex&&d.ex.length){const paras=[];d.ex.forEach((x,k)=>{paras.push([{t:(k+1)+'.  ',f:'ui',w:700,c:'lab'},{t:x.e,c:'ex'}]);if(O.bn&&x.b)paras.push([{t:x.b,c:'bn',s:ES*.98}]);});boxes.push({bar:'brand',secs:[{lab:d.ex.length>1?'EXAMPLES':'EXAMPLE',paras}]});}}
-   else{title=d.t;boxes.push({bar:'amber',secs:[{lab:'\u09AC\u09BE\u0982\u09B2\u09BE \u0985\u09B0\u09CD\u09A5',paras:[[{t:d.bn,c:'bn'}]]}]});if(O.bx&&d.b)boxes.push({bar:'brand',secs:[{lab:'\u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE',paras:[[{t:d.b,c:'bn'}]]}]});}
+   else{title=d.t;boxes.push({bar:'amber',secs:[{lab:'Bangla meaning',paras:[[{t:d.bn,c:'bn'}]]}]});if(O.bx&&d.b)boxes.push({bar:'brand',secs:[{lab:'Explanation',paras:[[{t:d.b,c:'bn'}]]}]});}
    return lsRows(c,{ty,title,num,pl:!!(O.pl&&d.pl),boxes},cw,sz);}};}
  S.secs=ss=>unitSecs(S,ss,i=>{const u=grp()[i],items=[],ak=[];
   if(S.part==='l'){u.items.forEach(it=>{if(it.type==='q'){const d=it.d;if(d.a>=0)ak.push((it.no||d.n)+'-'+'ABCDE'.charAt(d.a));items.push(qItemOf(d,it.no,0));}else items.push(cardOf(it));});}
@@ -626,7 +626,7 @@ function miscSource(P){
   if(cards)r.push(x.swO('Bangla explanation','bx'));
   if(cards&&!qs)r.push(x.swO('Bangla meaning','bn'));
   if(cards&&qs)r.push(x.swO('Bangla meaning (idioms)','bn'));
-  if(qs&&S.part==='p')r.push(x.swO('Bangla explanation (\u09AC\u09BE\u0982\u09B2\u09BE\u09AF\u09BC \u09AC\u09C1\u099D\u09C7 \u09A8\u09BE\u0993)','bx'));
+  if(qs&&S.part==='p')r.push(x.swO('Bangla explanation','bx'));
   if(qs&&S.part==='l'&&cards)r.push(x.swO('Bangla explanation of questions','bx'));
   if(idi)r.push(x.swO('Examples','ex'));
   r.push(x.swO('Priority labelled tag','pl'),x.swO('Every '+S.unit().toLowerCase()+' starts on a new page','np'));

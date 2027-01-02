@@ -1746,7 +1746,7 @@ async function build(i,tok){
  var labelled=(vLay===2||vLay===4);
  if(KP.en&&w.d){cen=h('div',{class:'vfl-cen'});if(labelled)cen.append(h('span',{class:'lab'},'English'),document.createTextNode(w.d));else cen.textContent=w.d;cbox.append(cen);}
  if(vLay===3&&cen&&KP.bn&&w.b){cdiv=h('div',{class:'vfl-div'});cbox.append(cdiv);}
- if(KP.bn&&w.b){cbn=h('div',{class:'vfl-cbn'});if(labelled)cbn.append(h('span',{class:'lab'},'\u09AC\u09BE\u0982\u09B2\u09BE'),document.createTextNode(w.b));else cbn.textContent=w.b;cbox.append(cbn);}
+ if(KP.bn&&w.b){cbn=h('div',{class:'vfl-cbn'});if(labelled)cbn.append(h('span',{class:'lab'},'Bangla'),document.createTextNode(w.b));else cbn.textContent=w.b;cbox.append(cbn);}
  if(w.p&&KP.pron){cpron=h('div',{class:'vfl-cpron pron'});splitInto(cpron,'/ '+w.p+' /','en',stressCls);}
  var cgroup=h('div',{class:'vfl-cgroup'},fly,cpron,cbox);
  var sparks=[],ring=null;
@@ -2442,7 +2442,7 @@ async function buildRB(i,tok){
  var bars=[];
  function mkBar(key,label){var el=h('div',{class:'vfl-rbb vfl-rbb-'+key}),lab=h('span',{class:'vfl-rbl'},label),tx=h('div',{class:'vfl-rbx vfl-rbx-'+key});el.append(lab,tx);var b={key:key,el:el,lab:lab,tx:tx,fs:0,toks:[],label:label};bars.push(b);return b;}
  if(KP.en&&w.d){var bE=mkBar('en','English');bE.toks=rbToks(bE.tx,String(w.d).replace(/\s*;\s*/g,'; '));bE.len=String(w.d).length;}
- if(KP.bn&&w.b){var bB=mkBar('bn','বাংলা');bB.toks=rbToks(bB.tx,w.b);bB.len=String(w.b).length;}
+ if(KP.bn&&w.b){var bB=mkBar('bn','Bangla');bB.toks=rbToks(bB.tx,w.b);bB.len=String(w.b).length;}
  var EXo=(KP.ex!==false)?pickExample(w):null,bX=null;
  if(EXo){
   bX=mkBar('ex','In a sentence');bX.tx.classList.add('vfl-ex');bX.nodes=[];bX.glosses=[];bX.total=0;bX.caret=h('span',{class:'vfl-cur','aria-hidden':'true'});
@@ -2565,7 +2565,7 @@ async function buildRB(i,tok){
   b.ck=ck;b.tk=tk;
   var ts=tPrev,rw=Rw;
   beatT.push(ts);
-  beatLab.push(b.key==='en'?head+' · english':b.key==='bn'?head+' · বাংলা':b.key==='ex'?head+' · in a sentence':b.key==='hk'?'memory hook':b.key==='rel'?'word family':'exam note');
+  beatLab.push(b.key==='en'?head+' · english':b.key==='bn'?head+' · Bangla':b.key==='ex'?head+' · in a sentence':b.key==='hk'?'memory hook':b.key==='rel'?'word family':'exam note');
   var f0,f1,dur=700;
   if(ck==='rise'){f0={t:ts,opacity:0,transform:'translateY(28px) scale(.98)',ease:EASE};f1={t:ts+dur,opacity:1,transform:'translateY(0px) scale(1)'};E(ts,'rise');}
   else if(ck==='slideR'){f0={t:ts,opacity:0,transform:'translateX('+Math.round(rw*.16)+'px) scale(1)',ease:'cubic-bezier(.16,1,.3,1)'};f1={t:ts+dur+100,opacity:1,transform:'translateX(0px) scale(1)'};E(ts,'slide',{dir:-1});}
@@ -4108,7 +4108,7 @@ function qReveal(w){
      s2.append(h('div',{class:'qs2-word'},lc(w)));
      var items=[];
      if(nonEmpty(w.d)){var en=h('div',{class:'qs2-card en'},h('small',null,'English'),h('p',null,w.d));s2.append(en);items.push(en);}
-     if(bnOnNow()&&nonEmpty(w.b)){var bn=h('div',{class:'qs2-card bn'},h('small',null,'\u09AC\u09BE\u0982\u09B2\u09BE'),h('p',null,w.b));s2.append(bn);items.push(bn);}
+     if(bnOnNow()&&nonEmpty(w.b)){var bn=h('div',{class:'qs2-card bn'},h('small',null,'Bangla'),h('p',null,w.b));s2.append(bn);items.push(bn);}
      stage.append(s2);qAnim(s2.querySelector('.qs2-word'),[{opacity:0},{opacity:1}],{d:300});
      snd('slide',{dir:1});snd('rise');
      REV_B[Bk](items);

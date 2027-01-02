@@ -284,7 +284,7 @@ let sid=0;
 const HUE={greet:212,insight:190,rescue:12,good:152,gold:44,recap:262,timer:218,sur:44};
 function sc(kind,o,kicker,beats,x){return Object.assign({id:++sid,kind,o:o||null,kicker,beats,hue:o&&!(x&&x.hue!=null)?bnHue(o.w.w):(HUE[kind]!=null?HUE[kind]:200),mood:'calm'},x||{});}
 const quote=o=>Wd(lc(o.w));
-function meaning(o,kk){return [bt('en',[eng(o.w)],{k:kk||lc(o.w)+' · english'}),o.w.b?bt('bn',[BN(ben(o.w))],{k:lc(o.w)+' · বাংলা'}):null].filter(Boolean);}
+function meaning(o,kk){return [bt('en',[eng(o.w)],{k:kk||lc(o.w)+' · english'}),o.w.b?bt('bn',[BN(ben(o.w))],{k:lc(o.w)+' · Bangla'}):null].filter(Boolean);}
 function extraBeat(o,force){
  const w=o.w,t=trickOf(w),rel=relOf(w),ex=exOf(w,128);
  if(t)return bt('tx',['hook:',clip(t,120)],{k:'memory hook'});
@@ -319,7 +319,7 @@ function rescueScene(o){
  const w=o.w,t=trickOf(w),ex=exOf(w,128);
  const bs=[bt('hk',['slipped on',quote(o),'? here’s a way in'],{k:'rescue · '+lc(w)})];
  bs.push(bt('en',[eng(w)],{k:lc(w)+' · english'}));
- if(w.b)bs.push(bt('bn',[BN(ben(w))],{k:lc(w)+' · বাংলা'}));
+ if(w.b)bs.push(bt('bn',[BN(ben(w))],{k:lc(w)+' · Bangla'}));
  const x=extraBeat(o,true);if(x)bs.push(x);
  return sc('rescue',o,'rescue · '+lc(w),bs,{mood:'think',hue:350+Math.round(rnd()*20)});}
 function lingerScene(o){const bs=[bt('hk',['lingering on',quote(o),'? a hook might help'],{k:'I noticed you pause'})];const x=extraBeat(o,true);bs.push(bt('en',[eng(o.w)],{k:lc(o.w)+' · english'}));if(x)bs.push(x);return sc('rescue',o,'I noticed you pause',bs,{hue:28});}
@@ -333,7 +333,7 @@ function badgeScene(e){return sc('gold',null,'✦ new badge',[bt('sr',['New badg
 function savedScene(o){const rel=relOf(o.w);return sc('insight',o,'saved ✦',[bt('hk',['saved',quote(o),'— I’ll surface its cousins'],{k:'saved ✦'}),rel.length?bt('tx',['family:'].concat(rel.slice(0,2).flatMap((r,i)=>(i?['·']:[]).concat([EM(r.n)]))),{k:'word family'}):null].filter(Boolean),{hue:44});}
 function listenScene(o){return sc('insight',o,'you listened',[bt('hk',['you listened to',quote(o),o.w.p?PR('/'+o.w.p+'/'):'— now say it back'].filter(Boolean)),bt('en',[eng(o.w)],{k:lc(o.w)+' · english'})],{});}
 function vcardScene(o){return sc('insight',o,'card made',[bt('hk',['a V-Card for',quote(o),'— making it yours'],{k:'good instinct'})],{});}
-function searchScene(e){const f=findWord(e.q);if(f)return sc('insight',f,'you searched “'+clip(e.q,18)+'”',[bt('hk',['found',quote(f)],{k:'you searched “'+clip(e.q,16)+'”'}),bt('en',[eng(f.w)],{k:lc(f.w)+' · english'})].concat(f.w.b?[bt('bn',[BN(ben(f.w))],{k:lc(f.w)+' · বাংলা'})]:[]),{});return sc('insight',null,'you searched',[bt('in',['No exact match for “'+clip(e.q,18)+'”. Try its root.'],{k:'you searched'})],{});}
+function searchScene(e){const f=findWord(e.q);if(f)return sc('insight',f,'you searched “'+clip(e.q,18)+'”',[bt('hk',['found',quote(f)],{k:'you searched “'+clip(e.q,16)+'”'}),bt('en',[eng(f.w)],{k:lc(f.w)+' · english'})].concat(f.w.b?[bt('bn',[BN(ben(f.w))],{k:lc(f.w)+' · Bangla'})]:[]),{});return sc('insight',null,'you searched',[bt('in',['No exact match for “'+clip(e.q,18)+'”. Try its root.'],{k:'you searched'})],{});}
 function timerScene(e){if(e.on&&e.phase==='focus')return sc('timer',null,'focus mode',[bt('in',['Focus on for '+e.min+' min. I’ll stay quiet.'],{k:'focus mode',mood:'think'})],{});if(e.on)return sc('timer',null,'break time',[bt('in',['Break time. Memory settles while you rest.'],{k:'break time'})],{});return sc('timer',null,'timer',[bt('in',['Round finished. Nice focus.'],{k:'timer',fx:'spark',mood:'joy'})],{});}
 function themeScene(){return sc('insight',null,'fresh look',[bt('in',['New look. Same words, easier on the eyes.'],{k:'fresh look'})],{});}
 function welcomeBackScene(ms){const m=Math.round(ms/60000),t=m>=120?Math.round(m/60)+' hours':m+' minutes';const c=collect().list.length;return sc('greet',null,'welcome back',[bt('in',['Back after '+t+'.',c?pl(c,'word')+' kept warm for you.':'A fresh start.'],{k:'welcome back'})],{});}
@@ -374,7 +374,7 @@ function insPOS(){const P=prog();if(!P||!P.f)return null;const miss=lsGet(MISS,{
  return sc('insight',null,'a pattern in your slips',[bt('in',['You miss more',EM(POSL[r[0][0]]+'s'),'('+Math.round(r[0][1]*100)+'%) than',POSL[r[r.length-1][0]]+'s.'],{k:'a pattern in your slips'})],{hue:20});}
 function insPace(){const t=today();if(t.n<8)return null;return sc('insight',null,'today',[bt('in',[EM(String(t.n)),'answers today'+(t.n?' · '+Math.round(t.ok/t.n*100)+'% right':'')+'.'],{k:'today'})],{hue:170});}
 function insConnect(){const P=prog();if(!P||!P.f)return null;const cands=[];BOOKS.forEach(b=>{const W=(P.f[b.id]||{}).w||{},L=words(b);Object.keys(W).forEach(i=>{if(L[i])cands.push({b,i:+i,w:L[i]});});});
- for(let t=0;t<30&&cands.length;t++){const a=pickT(cands),rel=relOf(a.w);for(const r of rel){const f=findWord(r.n);if(f&&keyOf(f)!==keyOf(a))return sc('insight',f,'hidden link ✦',[bt('hk',[quote(a),'is a cousin of',quote(f)],{k:'hidden link ✦'}),bt('en',[eng(f.w)],{k:lc(f.w)+' · english'})].concat(f.w.b?[bt('bn',[BN(ben(f.w))],{k:lc(f.w)+' · বাংলা'})]:[]),{hue:276,mood:'alert'});}}
+ for(let t=0;t<30&&cands.length;t++){const a=pickT(cands),rel=relOf(a.w);for(const r of rel){const f=findWord(r.n);if(f&&keyOf(f)!==keyOf(a))return sc('insight',f,'hidden link ✦',[bt('hk',[quote(a),'is a cousin of',quote(f)],{k:'hidden link ✦'}),bt('en',[eng(f.w)],{k:lc(f.w)+' · english'})].concat(f.w.b?[bt('bn',[BN(ben(f.w))],{k:lc(f.w)+' · Bangla'})]:[]),{hue:276,mood:'alert'});}}
  return null;}
 function insCross(){const P=prog();if(!P||!P.f)return null;const cands=[];BOOKS.forEach(b=>{const W=(P.f[b.id]||{}).w||{},L=words(b);Object.keys(W).forEach(i=>{if(L[i])cands.push({b,i:+i,w:L[i]});});});
  for(let t=0;t<40&&cands.length;t++){const a=pickT(cands),hits=(widx().get(lc(a.w))||[]).filter(x=>x.b.id!==a.b.id);if(hits.length)return sc('insight',a,'twice in your books',[bt('hk',[quote(a),'lives in',EM(a.b.folder),'and',EM(hits[0].b.folder)],{k:'twice in your books'}),bt('in',['Seeing it twice is a sign it matters.'],{k:'worth owning'})],{});}
@@ -600,7 +600,7 @@ function openSheet(cur,opt){
    h('div',{class:'rvh'},h('span',{class:'rve'},C.list.some(o=>o.b===b&&o.i===sel.i)?'Review word':'Word of the day'),h('button',{class:'rvx',type:'button','aria-label':'Close',onclick:close,html:ICON.x})),
    h('div',{class:'rvwd'},w.w.toLowerCase()),
    h('div',{class:'rvm'},pos?h('span',{class:'rvp'},pos):null,w.p?h('span',{class:'rvpr'},'/ '+w.p+' /'):null,n?h('span',{class:'iqrn'},'missed '+n+(n===1?' time':' times')):null),
-   h('div',{class:'rvb'},h('div',null,h('span',{class:'rvlab'},'English'),h('p',null,w.d)),h('div',null,h('span',{class:'rvlab bn'},'বাংলা'),h('p',{class:'bn'},w.b))),
+   h('div',{class:'rvb'},h('div',null,h('span',{class:'rvlab'},'English'),h('p',null,w.d)),h('div',null,h('span',{class:'rvlab bn'},'Bangla'),h('p',{class:'bn'},w.b))),
    ex?h('p',{class:'rvex'},ex.s.map(g=>g[0]==='h'?h('mark',null,g[1]):g[1])):null,
    why?h('div',{class:'rxwhy'},h('i',{class:'rxi'}),h('span',{html:why})):null,
    trick?h('div',{class:'rxtrick'},h('span',{class:'rvlab'},'Memory hook'),trick):null,

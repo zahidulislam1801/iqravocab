@@ -110,7 +110,7 @@ function entry(c,w,i,x,y,cw,sz,P,dr,part,cont){
  const nbx=Math.max(1,(O.en?1:0)+(O.bn?1:0)),cwid=(cw-g*(nbx-1))/nbx,tw=cwid-pad*2,lh=MS*1.42;
  c.font=`500 ${MS}px ${F.sent}`;const el=wrap(c,w.d,tw);c.font=`500 ${MS*1.04}px ${F.bn}`;const bl=wrap(c,w.b,tw);
  const bh=pad*1.4+lab*1.5+Math.max(O.en?el.length:0,O.bn?bl.length:0)*lh;
- if(dr)[O.en?[x,'ENGLISH MEANING',el,`500 ${MS}px ${F.sent}`,IQV31.col('pdf','en',P.ink),F.ui]:null,O.bn?[x+(O.en?cwid+g:0),'বাংলা অর্থ',bl,`500 ${MS*1.04}px ${F.bn}`,IQV31.col('pdf','bn',P.brand),F.bn]:null].filter(Boolean).forEach(([bx,lb,ln,ft,col,lf])=>{
+ if(dr)[O.en?[x,'ENGLISH MEANING',el,`500 ${MS}px ${F.sent}`,IQV31.col('pdf','en',P.ink),F.ui]:null,O.bn?[x+(O.en?cwid+g:0),'Bangla meaning',bl,`500 ${MS*1.04}px ${F.bn}`,IQV31.col('pdf','bn',P.brand),F.bn]:null].filter(Boolean).forEach(([bx,lb,ln,ft,col,lf])=>{
   shape(c,{x:bx,y,w:cwid,h:bh,r:8,fill:P.box,stroke:P.line,lw:.7});
   c.fillStyle=IQV31.col('pdf','lab',P.lab);c.font=`600 ${lf===F.ui?lab:lab*1.3}px ${lf}`;ls(c,lf===F.ui?1.4:.3);c.textAlign='left';c.fillText(lb,bx+pad,y+pad*.8+lab);ls(c,0);
   c.fillStyle=col;c.font=ft;ln.forEach((t,k)=>c.fillText(t,bx+pad,y+pad*.8+lab*1.5+MS*.95+k*lh));});
@@ -433,7 +433,7 @@ const ctxSents=(t,n)=>{t=String(t||'');const p=t.indexOf('\u0964')>=0?(t.match(/
 function xtra(c,w,x,y,cw,MS,ES,P,dr){
  const pad=MS*.8,lab=MS*.6,g=7,sw=cw-pad*2-5,els=ES*1.5,B=[],hlz=(p,px,bY,sz,fw)=>{shape(c,{x:px-1.2,y:bY-sz*.84,w:fw+2.4,h:sz*1.1,r:3,fill:P.hl});shape(c,{x:px-1.2,y:bY+sz*.2,w:fw+2.4,h:1.4,fill:P.amber});};
  if(O.ctx>0&&w.cx){const stem=String(w.w).toLowerCase().replace(/[^a-z]/g,''),CS=ES*1.02,cl2=CS*1.62,Lc=layCtx(c,ctxSents(w.cx,O.ctx),stem.slice(0,Math.max(4,stem.length-3))||'zzzz',CS,sw);
-  B.push({h:pad*1.4+lab*1.5+Lc.lines.length*cl2+ES*.3,lab:'CONTEXT  \u00B7  \u09AA\u09CD\u09B0\u09B8\u0999\u09CD\u0997',bar:P&&P.ink2,draw:by=>{
+  B.push({h:pad*1.4+lab*1.5+Lc.lines.length*cl2+ES*.3,lab:'CONTEXT',bar:P&&P.ink2,draw:by=>{
    Lc.lines.forEach((ln,j)=>{let px=x+pad+5;const bY=by+CS*1.05+j*cl2;ln.forEach((p,wi)=>{if(wi)px+=Lc.sp;c.font=Lc.f(p);if(p.h)hlz(p,px,bY,CS,p.w);c.fillStyle=p.h?IQV31.col('pdf','mk',P.ink):IQV31.col('pdf','ex',P.ink);c.fillText(p.t,px,bY);px+=p.w;});});}});}
  [[O.mg,w.mg,"MAGOOSH'S NOTE"],[O.mn,w.mn,"MANHATTAN'S NOTE"]].forEach(([on,nt,lb])=>{if(!on||!nt||!nt.length)return;
   const parts=nt.map(n=>{const segs=(n.s||[]).map(s=>s[0]==='h'?['h',s[1]]:['t',s[1]]);const L=lay(c,toks(segs,''),ES,sw);return{t:n.t||'',L};});
@@ -458,32 +458,32 @@ function practice(ws,seed,label){
  let sec=0,qn=0;const T=t=>O.types.indexOf(t)>=0,pick=(a,k)=>shufR(a,r).slice(0,k),nm=w=>String(w.w).toLowerCase();
  const H=(a,b)=>out.push({k:'pr',t:'h2',a:AL[sec++],b:a,c:b}),Q=o=>{qn++;out.push(Object.assign({k:'pr',t:'q'},o));};
  const first=out.length;
- if(T('match')){const sel=pick(ws,n),rt=shufR(sel,r);H('Match each word with its meaning','প্রতিটি শব্দের সঠিক অর্থ মেলাও');
+ if(T('match')){const sel=pick(ws,n),rt=shufR(sel,r);H('Match each word with its meaning','Match each word with its meaning');
   sel.forEach((w,i)=>{qn++;out.push({k:'pr',t:'m',l:(i+1)+'.  '+nm(w),r:AL[i]+'.  '+rt[i].b});});
   keyL.push('Match:  '+sel.map((w,i)=>(i+1)+'-'+AL[rt.indexOf(w)]).join(', '));}
  if(T('fill')){const cand=ws.filter(w=>w.x.some(e=>e.s.some(g=>g[0]==='h'))),sel=pick(cand,Math.min(n,cand.length));
-  if(sel.length){H('Fill in the blank (change the form if needed)','শূন্যস্থানে সঠিক শব্দ বসাও');
+  if(sel.length){H('Fill in the blank (change the form if needed)','Fill each blank with the right word');
    out.push({k:'pr',t:'bank',a:shufR(sel,r).map(nm).join('   \u00B7   ')});const ks=[];
    sel.forEach((w,i)=>{const e=w.x.find(e=>e.s.some(g=>g[0]==='h'));let hw='';
     const txt=e.s.map(g=>{if(g[0]==='h'){hw=g[1];return'________';}return g[1];}).join('').replace(/\s+/g,' ').trim();
     Q({n:(i+1)+'.',text:txt});ks.push((i+1)+'-'+hw);});
    keyL.push('Fill:  '+ks.join(', '));}}
- if(T('bn2en')){const sel=pick(ws,n);H('Write the English word for each Bangla meaning','বাংলা অর্থ দেখে ইংরেজি শব্দটি লেখো');
+ if(T('bn2en')){const sel=pick(ws,n);H('Write the English word for each Bangla meaning','Write the English word for each meaning');
   sel.forEach((w,i)=>Q({n:(i+1)+'.',text:w.b,ans:true}));keyL.push('Bangla to English:  '+sel.map((w,i)=>(i+1)+'-'+nm(w)).join(', '));}
- if(T('mcq')){const sel=pick(ws,n);H('Choose the word that matches the meaning','অর্থ অনুযায়ী সঠিক শব্দটি বেছে নাও');const ks=[];
+ if(T('mcq')){const sel=pick(ws,n);H('Choose the word that matches the meaning','Choose the word that matches');const ks=[];
   sel.forEach((w,i)=>{const d=pick(ws.filter(x=>x!==w),3),op=shufR([w].concat(d),r);Q({n:(i+1)+'.',text:w.d,opts:op.map((x,j)=>AL[j]+') '+nm(x))});ks.push((i+1)+'-'+AL[op.indexOf(w)]);});
   keyL.push('Meaning MCQ:  '+ks.join(', '));}
  if(T('close')){const cand=ws.filter(w=>w.c&&w.c.length),sel=pick(cand,Math.min(n,cand.length));
-  if(sel.length){H('Choose the closest word','অর্থে সবচেয়ে কাছের শব্দটি বেছে নাও');const ks=[];
+  if(sel.length){H('Choose the closest word','Choose the closest word');const ks=[];
    sel.forEach((w,i)=>{const ok=w.c[0],bad=pick(ws.filter(x=>x!==w&&w.c.indexOf(nm(x))<0).map(nm),3),op=shufR([ok].concat(bad),r);
     Q({n:(i+1)+'.',text:'Closest in meaning to \u201C'+nm(w)+'\u201D?',opts:op.map((x,j)=>AL[j]+') '+x)});ks.push((i+1)+'-'+AL[op.indexOf(ok)]);});
    keyL.push('Closest:  '+ks.join(', '));}}
- if(T('en2bn')){const sel=pick(ws.filter(w=>w.b),n);if(sel.length){H('Write the Bangla meaning of each word','শব্দগুলোর বাংলা অর্থ লেখো');
+ if(T('en2bn')){const sel=pick(ws.filter(w=>w.b),n);if(sel.length){H('Write the Bangla meaning of each word','Write the meaning of each word');
    sel.forEach((w,i)=>Q({n:(i+1)+'.',text:nm(w),ans:true}));keyL.push('English to Bangla:  '+sel.map((w,i)=>(i+1)+'-'+w.b).join(', '));}}
- if(T('opp')){const sel=pick(ws.filter(w=>w.a&&w.a.length),n);if(sel.length){H('Choose the opposite word','বিপরীত অর্থের শব্দটি বেছে নাও');const ks=[];
+ if(T('opp')){const sel=pick(ws.filter(w=>w.a&&w.a.length),n);if(sel.length){H('Choose the opposite word','Choose the opposite word');const ks=[];
    sel.forEach((w,i)=>{const ok=w.a[0],bad=pick(ws.filter(x=>x!==w&&w.a.indexOf(nm(x))<0).map(nm).filter(x=>x!==ok),3),op=shufR([ok].concat(bad),r);
     Q({n:(i+1)+'.',text:'Opposite in meaning to \u201C'+nm(w)+'\u201D?',opts:op.map((x,j)=>AL[j]+') '+x)});ks.push((i+1)+'-'+AL[op.indexOf(ok)]);});keyL.push('Opposite:  '+ks.join(', '));}}
- if(T('odd')){const sel=pick(ws.filter(w=>w.c&&w.c.length>=3),n);if(sel.length){H('Find the odd one out','যে শব্দটি দলের সাথে মেলে না সেটি বেছে নাও');const ks=[];
+ if(T('odd')){const sel=pick(ws.filter(w=>w.c&&w.c.length>=3),n);if(sel.length){H('Find the odd one out','Find the odd one out');const ks=[];
    sel.forEach((w,i)=>{const syn=pick(w.c,3),odd=pick(ws.filter(x=>x!==w&&w.c.indexOf(nm(x))<0&&!(x.c||[]).some(y=>w.c.indexOf(y)>=0)).map(nm),1)[0];if(!odd)return;const op=shufR([odd].concat(syn),r);
     Q({n:(i+1)+'.',text:'Which word is not close in meaning to \u201C'+nm(w)+'\u201D?',opts:op.map((x,j)=>AL[j]+') '+x)});ks.push((i+1)+'-'+AL[op.indexOf(odd)]);});if(ks.length)keyL.push('Odd one out:  '+ks.join(', '));else{out.pop();sec--;}}}
  if(out.length===first)return[];

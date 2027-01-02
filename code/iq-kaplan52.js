@@ -149,7 +149,7 @@ function openRecall(){
   var ans=h('div',{class:'k52-ans',hidden:true},
     h('div',{class:'k52-aw'},c.w.toLowerCase()),c.p?h('div',{class:'k52-ap'},'/ '+c.p+' /'):null,
     h('div',{class:'k52-am'},h('span',{class:'k52-al'},'English meaning'),h('div',null,(c.t&&c.t!==''?'('+c.t+') ':'')+(c.d||''))),
-    h('div',{class:'k52-am'},h('span',{class:'k52-al'},'বাংলা অর্থ'),h('div',{class:'k52-ab'},c.b||'')),
+    h('div',{class:'k52-am'},h('span',{class:'k52-al'},'Bangla meaning'),h('div',{class:'k52-ab'},c.b||'')),
     h('div',{class:'k52-ah'},h('span',{class:'k52-al'},'The hint, in full'),h('div',null,hintNodes(e))));
   var hint=h('div',{class:'k52-hb'},h('span',{class:'k52-hl'},h('span',{html:IC.bulb,style:'display:inline-flex'}),'Quick recall hint'),h('p',{class:'k52-hp'},maskHint(e.d.h,e.d.w)));
   var reveal=h('button',{type:'button',class:'k52-btn k52-pri',onclick:function(){shown=true;ans.hidden=false;reveal.hidden=true;opn.hidden=false;hint.classList.add('done');}},h('span',{html:IC.eye,style:'display:inline-flex'}),'Reveal answer');

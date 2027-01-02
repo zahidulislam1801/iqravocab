@@ -59,7 +59,7 @@ function rootCard(e){var r=e.R,s=r.src||r.bw,w=rootWord(e),TY={n:'noun',v:'verb'
  var ex=xs.length?xs.map(function(x){return h('div',{class:'ex'},x.s.map(seg2));}):(s?[]:[h('div',{class:'ex'},exSegs(e).map(segNode))]);
  return h('article',{class:'card wcard sc5-lc'},
   h('div',{class:'head'},h('div',{class:'stack'},h('div',{class:'row'},h('span',{class:'pill brand'},typ)),h('div',{class:'word'},w),s&&s.p?h('div',{class:'pron'},'/ '+s.p+' /'):null)),
-  h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},s?(s.d||e.de):e.de)),h('div',null,h('span',{class:'lab'},'\u09ac\u09be\u0982\u09b2\u09be \u0985\u09b0\u09cd\u09a5'),h('div',{class:'bnv'},s?(s.b||e.db):e.db))),
+  h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},s?(s.d||e.de):e.de)),h('div',null,h('span',{class:'lab'},'Bangla meaning'),h('div',{class:'bnv'},s?(s.b||e.db):e.db))),
   ex.length?h('div',{class:'exs'},ex):null,
   r.names.length?h('div',{class:'sc-ref'},r.names.join(' \u00b7 ')):null);}
 /* ---------- 4 · word list ---------- */

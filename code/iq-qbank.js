@@ -88,7 +88,7 @@ function greScreen(){var a=adm();return subScreen('GRE Antonym',a.gan,'GRE anton
 function oeScreen(){var a=adm();return subScreen('Other Exam Questions',a.oth,'Questions from other exams, each with its exam tag',[grp('Other Exam Ques.',a.oth+' exam questions',[['Practice Questions','oth'],['Quick revision','qr:oth']])])}
 function ojScreen(){var a=adm();return subScreen('Other Job Solutions',a.job,'Questions from other job exams',[grp('Other Job Ques.',a.job+' job exam questions',[['Practice Questions','job'],['Quick revision','qr:job']])])}
 /* ---------- Bank IBA Job Solve (Quick-revision style study + practice) ---------- */
-var TL={SYN:'Synonym',ANT:'Antonym',ONE:'One Word Substitution',SPC:'Spelling',ANA:'Analogy',BLK:'Fill in the Blank',MEAN:'Word Meaning / Idiom',ODD:'Odd Word',OTH:'\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF'};
+var TL={SYN:'Synonym',ANT:'Antonym',ONE:'One Word Substitution',SPC:'Spelling',ANA:'Analogy',BLK:'Fill in the Blank',MEAN:'Word Meaning / Idiom',ODD:'Odd Word',OTH:'Other'};
 function ldj(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function svj(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var RDK='iq.qb.read',BMK='iq.qb.bm',OPK='iq.qb.opt';
@@ -99,7 +99,7 @@ var BS={sort:'',typ:'',q:'',ex:'',filt:'all',rows:null,shown:0,last:null,lastIns
 var SRCT={ant:'IBA Based \u00B7 Antonym',syn:'IBA Based \u00B7 Synonym',uni:'Admission',job:'Other Job Solutions',bank:'Bank IBA Job Solve',gan:'GRE Antonym',oth:'Other Exam Questions'};
 function srcRows(id){var A={},B={},C={};try{A=JSON.parse($('rex-data').textContent)||{}}catch(e){}try{B=JSON.parse($('rex-data2').textContent)||{}}catch(e){}try{C=JSON.parse($('rex-data3').textContent)||{}}catch(e){}
  var src=id==='ant'?A.ant:id==='syn'?A.syn:id==='uni'?B.uni:id==='gan'?C.gan:id==='oth'?C.oth:B.job,T=(id==='ant'||id==='gan')?'ANT':id==='syn'?'SYN':'OTH',L='abcde',U='ABCDE',out=[];
- (src||[]).filter(function(x){return x&&(x.r||id==='oth')}).forEach(function(x,i){out.push({n:i+1,f:1,ex:SRCT[id],q:String(x.s||''),o:(x.o||[]).map(function(o,j){return L.charAt(j)+') '+o}),a:typeof x.k==='number'?U.charAt(x.k):'',nt:x.e?[['\u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE',String(x.e)]]:[],ref:x.r,t:T})});return out}
+ (src||[]).filter(function(x){return x&&(x.r||id==='oth')}).forEach(function(x,i){out.push({n:i+1,f:1,ex:SRCT[id],q:String(x.s||''),o:(x.o||[]).map(function(o,j){return L.charAt(j)+') '+o}),a:typeof x.k==='number'?U.charAt(x.k):'',nt:x.e?[['Explanation',String(x.e)]]:[],ref:x.r,t:T})});return out}
 function setSrc(id){if(SRC.id===id)return;SRC={id:id,title:SRCT[id]||'Bank IBA Job Solve'};BANK=null;tcache=null;
  RDK=id==='bank'?'iq.qb.read':'iq.qb.read.'+id;BMK=id==='bank'?'iq.qb.bm':'iq.qb.bm.'+id;QR=ldj(RDK,{});QB=ldj(BMK,{});
  BS={sort:'',typ:'',q:'',ex:'',filt:'all',rows:null,shown:0,last:null,lastIns:null,panel:false}}
@@ -116,8 +116,8 @@ function parseOpt(o){var m=String(o).match(/^([a-e])\)\s*([\s\S]*)$/),tx=m?m[2]:
 function ansSet(a){return String(a||'').toLowerCase().split(/[^a-e]+/).filter(Boolean)}
 function opt(o,ans){var p=parseOpt(o),on=p.k&&ansSet(ans).indexOf(p.k)>-1;
  return '<li'+(on?' class="a"':'')+'><span class="l">'+esc(p.k.toUpperCase())+'</span><span class="ot">'+esc(p.en)+(p.bn?' <small class="bn">('+esc(p.bn)+')</small>':'')+'</span></li>'}
-var LAB={S:'S \u00B7 \u09B6\u09AC\u09CD\u09A6\u09BE\u09B0\u09CD\u09A5 \u0993 \u09B8\u09AE\u09BE\u09A7\u09BE\u09A8',Shortcut:'\u09B6\u09B0\u09CD\u099F\u0995\u09BE\u099F'};
-function secs(q){var s='';(q.nt||[]).forEach(function(n){var l=n[0],t=n[1],lab=LAB[l]||l||'\u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE';s+='<div class="qb-sec'+(lab==='\u09B6\u09B0\u09CD\u099F\u0995\u09BE\u099F'?' qb-short':'')+'"><span class="lab">'+esc(lab)+'</span><div class="qb-nt">'+esc(t)+'</div></div>'});return s}
+var LAB={S:'S \u00B7 Meaning and solution',Shortcut:'Shortcut'};
+function secs(q){var s='';(q.nt||[]).forEach(function(n){var l=n[0],t=n[1],lab=LAB[l]||l||'Explanation';s+='<div class="qb-sec'+(lab==='Shortcut'?' qb-short':'')+'"><span class="lab">'+esc(lab)+'</span><div class="qb-nt">'+esc(t)+'</div></div>'});return s}
 function qcard(q){
  var done=!!QR[q.n],bm=!!QB[q.n],hasBn=(q.o||[]).some(function(o){return parseOpt(o).bn});
  var s='<article class="qb-q'+(done?' done':'')+'" id="qbq'+q.n+'" data-n="'+q.n+'"><div class="qb-qm"><span class="qb-no">Q.'+q.n+' \u00B7 <b>'+(done?'READ':'NEW')+'</b></span><button class="qb-bk" type="button" aria-label="Bookmark" aria-pressed="'+bm+'">'+(bm?'\u2605':'\u2606')+'</button><input class="qb-ck" type="checkbox" aria-label="Mark as read"'+(done?' checked':'')+'></div><div class="qb-qt">'+qtxt(q.q)+'</div>';
@@ -150,7 +150,7 @@ function renderMore(reset){
  for(var j=0;j<(reset?m.querySelectorAll('.qb-q').length:end-BS.shown);j++);
  [].forEach.call(m.querySelectorAll('.qb-q:not([data-ap])'),function(c){c.setAttribute('data-ap','1');applyCard(c)});
  BS.shown=end;stats();
- if(!BS.rows.length)m.innerHTML='<div class="qb-empty">\u0995\u09BF\u099B\u09C1 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF\u0964</div>'}
+ if(!BS.rows.length)m.innerHTML='<div class="qb-empty">Nothing found.</div>'}
 function refilter(){BS.rows=bank().filter(match);sortRows();renderMore(true);var m=root.querySelector('.qb-list');var sn=document.createElement('div');sn.className='qb-sent';m.append(sn);watch(sn)}
 function watch(sn){if(io)io.disconnect();io=new IntersectionObserver(function(es){if(es[0].isIntersecting&&BS.shown<BS.rows.length)renderMore(false)},{root:root,rootMargin:'900px'});io.observe(sn)}
 function dropCard(c,q){c.style.transition='opacity .18s ease,transform .18s ease';c.style.opacity='0';c.style.transform='scale(.98)';setTimeout(function(){var i=BS.rows.indexOf(q);if(i>-1){BS.rows.splice(i,1);if(i<BS.shown)BS.shown--}c.remove();stats()},190)}
@@ -171,19 +171,19 @@ function markVisible(){
  if(BS.filt==='unread'){refilter()}else{[].forEach.call(root.querySelectorAll('.qb-q'),function(c){if(QR[+c.dataset.n]){c.classList.add('done');var ck=c.querySelector('.qb-ck');if(ck)ck.checked=true;var nb=c.querySelector('.qb-no b');if(nb)nb.textContent='READ'}});stats()}
  toast(ch.length+' questions marked as read',function(){ch.forEach(function(n){delete QR[n]});svj(RDK,QR);if(BS.filt==='read')refilter();else{[].forEach.call(root.querySelectorAll('.qb-q'),function(c){if(!QR[+c.dataset.n]){c.classList.remove('done');var ck=c.querySelector('.qb-ck');if(ck)ck.checked=false;var nb=c.querySelector('.qb-no b');if(nb)nb.textContent='NEW'}});stats()}})}
 function chipsHtml(){if(SRC.id!=='bank')return '';var all=bank();if(!tcache){tcache={};all.forEach(function(q){tcache[q.t]=(tcache[q.t]||0)+1})}
- var s='<button class="qb-chip" type="button" aria-pressed="'+(!BS.typ)+'" data-t="">\u09B8\u09AC<small>'+all.length+'</small></button>';
+ var s='<button class="qb-chip" type="button" aria-pressed="'+(!BS.typ)+'" data-t="">All<small>'+all.length+'</small></button>';
  Object.keys(TL).forEach(function(k){if(tcache[k])s+='<button class="qb-chip" type="button" aria-pressed="'+(BS.typ===k)+'" data-t="'+k+'">'+TL[k]+'<small>'+tcache[k]+'</small></button>'});return s}
 function bankScreen(){
- var all=bank(),seen={},opts=[h('option',{value:''},'\u09B8\u09AC \u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE')];
+ var all=bank(),seen={},opts=[h('option',{value:''},'All exams')];
  all.forEach(function(q){if(!seen[q.ex]){seen[q.ex]=1;opts.push(h('option',{value:q.ex},q.ex))}});
  var sel=h('select',{class:'qb-sel','aria-label':'Exam',onchange:function(){BS.ex=sel.value;refilter()}},opts);sel.value=BS.ex;if(SRC.id!=='bank')sel.style.display='none';
- var st;var si=h('input',{class:'qb-in',type:'search',placeholder:'\u09AA\u09CD\u09B0\u09B6\u09CD\u09A8, \u09B6\u09AC\u09CD\u09A6 \u09AC\u09BE \u0985\u09B0\u09CD\u09A5 \u0996\u09C1\u0981\u099C\u09C1\u09A8',value:BS.q,'aria-label':'Search',oninput:function(){clearTimeout(st);st=setTimeout(function(){BS.q=si.value.trim().toLowerCase();refilter()},160)}});
- var ji=h('input',{class:'qb-in qb-jump',type:'number',inputmode:'numeric',placeholder:'\u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u09A8\u0982','aria-label':'Question number',onchange:function(){
+ var st;var si=h('input',{class:'qb-in',type:'search',placeholder:'Search question, word or meaning',value:BS.q,'aria-label':'Search',oninput:function(){clearTimeout(st);st=setTimeout(function(){BS.q=si.value.trim().toLowerCase();refilter()},160)}});
+ var ji=h('input',{class:'qb-in qb-jump',type:'number',inputmode:'numeric',placeholder:'Question no.','aria-label':'Question number',onchange:function(){
   var n=parseInt(ji.value,10);if(!n)return;si.value='';sel.value='';BS.q='';BS.ex='';BS.typ='';BS.filt='all';chips.innerHTML=chipsHtml();refilter();
   var i=BS.rows.findIndex(function(q){return q.n>=n});if(i<0)return;while(BS.shown<=i&&BS.shown<BS.rows.length)renderMore(false);
   var el=root.querySelector('#qbq'+BS.rows[i].n);if(el)el.scrollIntoView({block:'center'})}});
  var chips=h('div',{class:'qb-types',html:chipsHtml(),onclick:function(e){var b=e.target.closest('.qb-chip');if(!b)return;BS.typ=b.getAttribute('data-t');chips.innerHTML=chipsHtml();refilter()}});
- var panel=h('div',{class:'qb-fp',hidden:!BS.panel},h('p',{class:'qb-intro'},'\u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u09E7 \u09A5\u09C7\u0995\u09C7 '+all.length+' (\u09AA\u09C1\u09A8\u09B0\u09BE\u09AC\u09C3\u09A4\u09CD\u09A4 \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u098F\u0995\u09A4\u09CD\u09B0 \u0995\u09B0\u09BE) \u00B7 \u0985\u09AA\u09B6\u09A8\u09C7\u09B0 \u0985\u09B0\u09CD\u09A5, \u0989\u09A4\u09CD\u09A4\u09B0, \u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE \u0993 \u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE\u09B0 \u09B0\u09C7\u09AB\u09BE\u09B0\u09C7\u09A8\u09CD\u09B8\u09B8\u09B9'),h('div',{class:'qb-ctl'},si,ji,sel),chips);
+ var panel=h('div',{class:'qb-fp',hidden:!BS.panel},h('p',{class:'qb-intro'},'Questions 1 to '+all.length+' (repeated questions merged) \u00B7 with option meanings, answers, explanations and exam references'),h('div',{class:'qb-ctl'},si,ji,sel),chips);
  function tg(label,key){var b=h('button',{class:'qb-tgl',type:'button','aria-pressed':String(!!QO[key]),onclick:function(){QO[key]=QO[key]?0:1;svj(OPK,QO);b.setAttribute('aria-pressed',!!QO[key]);applyAll()}},label);return b}
  var fb=function(id,f,l){return h('button',{class:'qb-fchip',id:id,type:'button',onclick:function(){BS.filt=f;refilter()}},l)};
  var sticky=h('div',{class:'qb-sticky'},

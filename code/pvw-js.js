@@ -25,12 +25,12 @@ var IC={left:svg('<path d="M19 12H5M12 19l-7-7 7-7"/>'),right:svg('<path d="m9 6
  cards:svg('<rect x="3" y="5" width="14" height="14" rx="2.5"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',2),shuf:svg('<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',2),
  srch:svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',2.2),down:svg('<path d="M12 5v14M19 12l-7 7-7-7"/>',2.4),eyeoff:svg('<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.5 7.6A16 16 0 0 0 2 12s3.6 6 10 6a9.4 9.4 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',2),ok:svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',2.2),note:svg('<path d="M4 4h16v13H8l-4 4z"/><path d="M8 9h8M8 13h5"/>',2),lesson:svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',2),prac:svg('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',2)};
 var META=[
- {en:'One Word Substitution',bn:'এক কথায় প্রকাশ',hue:152,ic:svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')},
- {en:'Idioms & Phrases',bn:'বাগধারা ও বাক্যাংশ',hue:28,ic:svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')},
- {en:'Synonyms',bn:'সমার্থক শব্দ',hue:212,ic:svg('<path d="M5 9h14M5 15h14"/>')},
- {en:'Antonyms',bn:'বিপরীত শব্দ',hue:340,ic:svg('<path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/>')},
- {en:'Spelling Check',bn:'বানান শুদ্ধি',hue:268,ic:svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')},
- {en:'Proverbs',bn:'প্রবাদ-প্রবচন',hue:48,ic:svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')}];
+ {en:'One Word Substitution',bn:'One word substitution',hue:152,ic:svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')},
+ {en:'Idioms & Phrases',bn:'Idioms and phrases',hue:28,ic:svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')},
+ {en:'Synonyms',bn:'Synonyms',hue:212,ic:svg('<path d="M5 9h14M5 15h14"/>')},
+ {en:'Antonyms',bn:'Antonyms',hue:340,ic:svg('<path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/>')},
+ {en:'Spelling Check',bn:'Spelling',hue:268,ic:svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')},
+ {en:'Proverbs',bn:'Proverbs',hue:48,ic:svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')}];
 var LV=['New','Learning','Reviewing','Mastered'],IV=[0,1,2,4,8,16,32];
 /* ---------- data model ---------- */
 var nz=function(x){return String(x||'').toLowerCase().replace(/[^a-z]/g,'');};
@@ -122,7 +122,7 @@ function solNodes(q,withBn,noRows){var p=parseSol(q.s),out=[];
  if(p.main){var ls=p.main.split('\n'),first=ls.shift();ls=ls.filter(function(l){return !/^\s*Source:/i.test(l);});if(noRows&&p.rows.length)ls=[];var onlyAns=!/^\s*Sol\./.test(String(q.s||''))&&/^\([a-e]\)\s/.test(first)&&!ls.some(function(l){return l.trim();});if(!onlyAns)out.push(h('div',{class:'mi-sol'},h('b',null,first),ls.length?ls.join('\n'):null));}
  if(p.rows.length&&!noRows)out.push(h('div',{class:'mi-mt'},p.rows.map(function(r){return h('div',{class:'mi-mr'+(r.ok?' ok':'')},h('b',null,r.w,r.ok?h('i',null,'✓'):null),S.o.bn?h('span',{class:'bn'},r.bn):h('span'),h('span',{class:'en'},r.en));})));
  p.rel.forEach(function(r){var ls=r.replace(/^▶\s*/,'').split('\n'),f=ls.shift();out.push(h('div',{class:'mi-rel'},h('b',null,f),ls.join('\n').trim()));});
- if(q.b&&withBn)out.push(h('div',{class:'mi-bn'},h('span',{class:'l'},'বাংলায় বুঝে নাও'),q.b));
+ if(q.b&&withBn)out.push(h('div',{class:'mi-bn'},h('span',{class:'l'},'Bangla explanation'),q.b));
  return out;}
 function stemNode(q,ci){var blank=!q.st;return h('p',{class:'mi-stem'+(blank?' dim':'')},blank?(ci===4?'Which one is spelt incorrectly?':'—'):q.st);}
 /* ---------- state, navigation ---------- */
@@ -184,7 +184,7 @@ function setOf(sc){var items=[],m,L;
  m=M[sc.ci];if(sc.v==='all'){var all=[];m.lessons.forEach(function(L){L.items.forEach(function(it){all.push(it);});});return{name:'Quick revision',sub:m.meta.en+' · '+all.length+' items',items:all,hue:m.meta.hue,crumb:'Quick revision',m:m};}
  L=m.lessons[sc.li];return{name:L.name,sub:m.meta.en+' · Lesson '+(sc.li+1)+' of '+m.lessons.length,items:L.items,hue:m.meta.hue,crumb:'Lesson '+(sc.li+1),m:m,L:L};}
 function vis(items){var f=S.o.fl;return items.filter(function(it){return f==='all'||(f==='unread'&&!iKnown(it))||(f==='read'&&iKnown(it))||(f==='saved'&&iSaved(it));});}
-function bxNote(t){return h('div',{class:'mi-note'},h('span',{class:'l'},'বাংলা ব্যাখ্যা'),t);}
+function bxNote(t){return h('div',{class:'mi-note'},h('span',{class:'l'},'Bangla explanation'),t);}
 /* the pieces of one item: title, meaning, extras */
 function pieces(it,big){var d=it.d,T,Mn=[],X=[],bxt='';
  if(it.type==='w'){T=h('div',{class:big?'big':'lw'},d.w);Mn=[h('p',{class:'lm'},d.d)];bxt=it.ci===4?'':d.x;}
@@ -238,7 +238,7 @@ function lcard(it){var hue=M[it.ci].meta.hue,k=bmk(it),ty=it.type,on=iKnown(it),
   body=[h('div',{class:'mi-cv'},Mn,(bxt&&showB)?bxNote(bxt):null),showE?p.X.filter(function(n){return showN||true;}):null];
   cps=[C(covered?'Show':'Cover',covered,function(){CV[k]=!covered;},'Cover or show the meaning')];
   if(ty==='i'){if(it.d.bn)cps.push(C('Bangla',showN,function(){BNO[k]=!showN;}));if(it.d.ex.length)cps.push(C('Examples',showE,function(){EXO[k]=!showE;}));}
-  if(bxt)cps.push(C(ty==='p'?'ব্যাখ্যা':'বাংলা',showB,function(){BXO[k]=!showB;},'Bangla explanation'));}
+  if(bxt)cps.push(C(ty==='p'?'Explanation':'Bangla',showB,function(){BXO[k]=!showB;},'Bangla explanation'));}
  el=h('article',{class:'lcard mi-lc mi-g'+(ty==='q'?' mi-lq':'')+(on?' ok':'')+(covered?' cvd':''),style:'--h:'+hue,'data-k':k,onclick:function(ev){if(covered){CV[k]=false;save();redo();}else if(ty!=='q'&&ev&&ev.target&&ev.target.closest&&ev.target.closest('.mi-cv')&&(function(){try{return localStorage.getItem('iq.tapblur')==='1';}catch(x){return false;}})()){CV[k]=true;save();redo();}}},
   ghost(ty==='q'?String(it.no):((itTitle(it).match(/[A-Za-z]/)||['•'])[0]),0,ty==='q'?'':[].concat(Array.from(String((ty==='w'?it.d.x:ty==='i'?it.d.bn:it.d.bn)||'').trim()))[0]),head,body,ty==='q'?srcNode(it.d):null,h('div',{class:'mi-cr'},cps));
  if(it.d&&it.d.pl){el.classList.add('mi-pri');el.append(h('span',{class:'iq-pl iq-pl-top'},'Priority labelled'));}
@@ -446,7 +446,7 @@ function pracScreen(){var r=RUN;if(!r){setTimeout(back,0);return{top:topbar([[NA
   return{top:topbar([[NAME,toDepth(0)],[mt.en,toDepth(1)],['Practice · '+tt]]),main:h('main',{class:'wrap'},h('div',{class:'mi-ptb'},prow,pgear),pp,h('div',{class:'mi-pg'},h('div',{class:'meter','aria-hidden':'true'},fillE),cnt,fire,score),holder),after:function(){PV.timer();}};}
 function resultScreen(){var r=LAST;if(!r){setTimeout(back,0);return{top:topbar([[NAME]]),main:h('main',{class:'wrap'})};}
  var m=M[r.ci],mt=m.meta,p=Math.round(r.right/r.n*100),st=p>=90?3:p>=70?2:p>=50?1:0,
-  msg=p>=90?['Outstanding!','অসাধারণ! এই ধারা ধরে রাখো।']:p>=70?['Great work','খুব ভালো, আর একটু হলেই নিখুঁত।']:p>=50?['Good start','চালিয়ে যাও, ভুলগুলো দেখে নাও।']:['Keep going','লেসনটা আবার দেখে নিয়ে নতুন করে চেষ্টা করো।'],
+  msg=p>=90?['Outstanding!','Excellent! Keep this streak.']:p>=70?['Great work','Very good, almost perfect.']:p>=50?['Good start','Keep going, review your mistakes.']:['Keep going','Review the lesson and try again.'],
   ms=mist(r.ci),hasNext=r.mode==='set'&&r.si<m.sets.length-1;
  var card=h('section',{class:'card mi-res mi-g',style:'--h:'+mt.hue},ghost('إقرأ',1),
   h('span',{class:'eyebrow'},mt.en+' · '+(r.mode==='set'?m.sets[r.si].name:r.mode==='miss'?'Mistakes':'Quick mix')),

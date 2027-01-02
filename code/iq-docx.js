@@ -61,10 +61,10 @@ async function build(o){ID=0;
  return zip(files);}
 /* Master switch (config/signup field "word"). Off unless the master turned it on; last answer is kept for offline. */
 const URL_='https://firestore.googleapis.com/v1/projects/iqravocab-c3e63/databases/(default)/documents/config/signup?key=AIzaSyDNgKIh4CYkbCMbbvsyhb0aCPG4fsSAixs';
-const on=()=>{try{return localStorage.getItem('iq.wordon')==='1';}catch(e){return false;}};
+const on=()=>{try{return localStorage.getItem('iq.wordon')!=='0';}catch(e){return true;}};
 const show=()=>document.querySelectorAll('[data-iqword]').forEach(b=>{b.style.display=on()?'':'none';});
 const set=v=>{try{localStorage.setItem('iq.wordon',v?'1':'0');}catch(e){}show();};
-const check=()=>fetch(URL_,{cache:'no-store'}).then(r=>{if(r.status===404)return set(false);if(!r.ok)return;return r.json().then(j=>set(!!(j.fields&&j.fields.word&&j.fields.word.booleanValue)));}).catch(()=>{}).then(on);
+const check=()=>fetch(URL_,{cache:'no-store'}).then(r=>{if(r.status===404)return set(true);if(!r.ok)return;return r.json().then(j=>set(!(j.fields&&j.fields.word&&j.fields.word.booleanValue===false)));}).catch(()=>{}).then(on);
 window.IQDOCX={build:o=>on()?build(o):Promise.reject(new Error('Word download is off')),on,set,check};
 check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(!document.hidden)check();},300000);
 })();

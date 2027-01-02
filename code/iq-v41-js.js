@@ -22,7 +22,7 @@ function fitRow(row){
 function fitRows(){[].forEach.call(document.querySelectorAll('.head .wbx-row,.head .nb-row'),function(r){try{fitRow(r);}catch(e){}});}
 /* ---- 2 · exam questions: direction label ---- */
 var HAS=/synonym|antonym|opposite|similar|same meaning|nearest|closest|select|choose|identify|odd word|spelt|spelling|meaning|means|substitute|idiom|phrase|proverb|\?|:\s*$/i;
-var LB={s:['Choose the synonym \u00B7 \u09B8\u09AE\u09BE\u09B0\u09CD\u09A5\u0995 \u09B6\u09AC\u09CD\u09A6','syn'],a:['Choose the antonym \u00B7 \u09AC\u09BF\u09AA\u09B0\u09C0\u09A4 \u09B6\u09AC\u09CD\u09A6','ant'],o:['Choose the one word for this meaning \u00B7 \u098F\u0995 \u0995\u09A5\u09BE\u09DF \u09AA\u09CD\u09B0\u0995\u09BE\u09B6','v41o'],i:['Choose the meaning of the idiom \u00B7 \u09AC\u09BE\u0997\u09A7\u09BE\u09B0\u09BE','v41i'],p:['Choose the correct spelling \u00B7 \u09B6\u09C1\u09A6\u09CD\u09A7 \u09AC\u09BE\u09A8\u09BE\u09A8','v41p']};
+var LB={s:['Choose the synonym','syn'],a:['Choose the antonym','ant'],o:['Choose the one word for this meaning \u00B7 \u098F\u0995 \u0995\u09A5\u09BE\u09DF \u09AA\u09CD\u09B0\u0995\u09BE\u09B6','v41o'],i:['Choose the meaning of the idiom \u00B7 \u09AC\u09BE\u0997\u09A7\u09BE\u09B0\u09BE','v41i'],p:['Choose the correct spelling \u00B7 \u09B6\u09C1\u09A6\u09CD\u09A7 \u09AC\u09BE\u09A8\u09BE\u09A8','v41p']};
 function label(){
  [].forEach.call(document.querySelectorAll('.xq-c:not([data-v41])'),function(c){
   var ex=c.querySelector('.xq-ex'),os=c.querySelector('.xq-os');if(!ex||!os)return;

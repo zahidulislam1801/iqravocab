@@ -41,7 +41,7 @@ function wordAdmin(){
   fb().then(function(f){if(!f||MASTER.indexOf(String(f.u.email).toLowerCase())<0){s.textContent='Sign in with the master account.';return;}
     var ref=f.fs.doc(f.db,'config','signup');
     return f.fs.getDoc(ref).then(function(r){var v=r.exists()&&r.data().word===true,b=document.createElement('button');
-      function paint(){s.textContent=v?'Now ON: everyone sees Download Word. (\u099a\u09be\u09b2\u09c1)':'Now OFF: nobody sees Download Word. (\u09ac\u09a8\u09cd\u09a7)';b.textContent=v?'Turn off':'Turn on';
+      function paint(){s.textContent=v?'Now ON: everyone sees Download Word.':'Now OFF: nobody sees Download Word.';b.textContent=v?'Turn off':'Turn on';
         b.style.cssText='width:100%;border-radius:14px;padding:12px;font:700 15px system-ui;'+(v?'background:#fff;color:#7a1431;border:1px solid #e5d3a8':'background:linear-gradient(135deg,#7a1431,#a32a4a);color:#fff;border:0');}
       paint();l.append(b);
       b.onclick=function(){b.disabled=true;f.fs.setDoc(ref,{word:!v},{merge:true}).then(function(){v=!v;if(window.IQDOCX)IQDOCX.set(v);paint();b.disabled=false;},function(){s.textContent='Not saved. Check your internet and rules.';b.disabled=false;});};});

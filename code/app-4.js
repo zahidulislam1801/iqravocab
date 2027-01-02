@@ -584,7 +584,7 @@ function tpPage(j){
       <div class="tp-row"><span class="tp-pill">noun</span><span class="tp-pips"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
       <div class="tp-word">milieu</div><div class="tp-pr">/ mil YOO /</div>
       <div class="tp-mean"><small>ENGLISH MEANING</small><p>environment; surroundings</p></div>
-      <div class="tp-mean"><small>বাংলা অর্থ</small><p class="tp-bn">পরিবেশ</p></div>
+      <div class="tp-mean"><small>Bangla meaning</small><p class="tp-bn">পরিবেশ</p></div>
       <div class="tp-ex">She thrived in the <mark>milieu</mark> of the busy newsroom.</div></div>
     <div class="tp-row"><span class="tp-ghostbtn">Still learning</span><span class="tp-btn sm">✓ I know this</span></div>`;
   return `<div class="tp-card tp-mk"><span class="tp-gh">94</span>
@@ -2119,7 +2119,7 @@ function flash(){
         TG.rowB(CUR,w.w,say(w),fcStar(()=>IQV.ws(w,CUR)))),
       h('div',{class:'mean'},
         h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},w.d)),
-        h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'বাংলা অর্থ'),h('div',{class:'bnv'},w.b))),
+        h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},w.b))),
       h('div',{class:'exs'},ctxLab(w),
         w.x.map(x=>h('div',{class:'ex'},segNodes(x.s,'mark'))),
         w.o.map(t=>h('div',{class:'note'},t))),
@@ -2160,7 +2160,7 @@ function bflash(){
       h('span',{class:'ghost','aria-hidden':'true'},it.I.i[0]),bnG(it.I.b),
       h('div',{class:'fc-scroll'},
         h('div',{class:'head'},h('div',{class:'stack',style:'gap:6px'},h('div',{class:'row'},h('span',{class:'pill brand'},'Idiom')),h('div',{class:'word',style:'font-size:clamp(1.7rem,7vw,2.4rem)'},it.I.i)),say(it.I.i)),
-        h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'Meaning'),h('div',{class:'en'},it.I.m)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'বাংলা অর্থ'),h('div',{class:'bnv'},it.I.b))),
+        h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'Meaning'),h('div',{class:'en'},it.I.m)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},it.I.b))),
         h('p',{class:'ex gw',html:bGl(it.I.x)})));
     const q=wInfo(it);
     return h('div',{class:'card wcard fc-face fc-back',style:`--h:${mkHue(strN(q.x.w))}`},
@@ -2172,7 +2172,7 @@ function bflash(){
             h('div',{class:'row'},q.pos?h('span',{class:'pill brand'},q.pos):null,it.day?h('span',{class:'pill'},'Day '+it.day):null,q.refs.map(r=>h('span',{class:'pill good'},icon('check'),bRefLabel(r)))),
             h('div',{class:'word'},q.x.w.toLowerCase()),q.pr?h('div',{class:'pron'},`/ ${q.pr} /`):null),
           TG.rowB(2,q.x.w,say(q.x.w),fcStar(()=>IQV.bw(q.x,q.refs,BD[wn-1].days[(it.day||dn||1)-1])))),
-        h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},q.x.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'বাংলা অর্থ'),h('div',{class:'bnv'},q.x.b))),
+        h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},q.x.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},q.x.b))),
         bWsBlock(q.x)));
   };
   return fcDeck(st,{front,back,reset:()=>bFlashItems(wn,dn)});
@@ -2472,7 +2472,7 @@ function study(){
         TG.wrap(CUR,w.w,h('div',{class:'sayc'},h('button',{class:'say',onclick:()=>speak(w),'aria-label':'Hear the word'},icon('say'),'Listen'),IQV.ws(w,CUR)))),
       h('div',{class:'mean'},
         h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},w.d)),
-        h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'বাংলা অর্থ'),h('div',{class:'bnv'},w.b))),
+        h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},w.b))),
       h('div',{class:'exs'},ctxLab(w),
         w.x.map(x=>h('div',{class:'ex'+(x.c?' cxex':'')},segNodes(x.s,'mark'),x.c?IQX.delBtn(w,x,()=>{const y=window.scrollY;render();window.scrollTo(0,y);}):null)),
         IQX.btn(w,()=>{const y=window.scrollY;render();window.scrollTo(0,y);}),
@@ -2600,7 +2600,7 @@ function practice(){
         h('div',{class:'sayc'},h('button',{class:'say',onclick:()=>speak(w),'aria-label':'Hear the word'},icon('say'),'Listen'),IQV.ws(w,CUR))),
       h('div',{class:'fbm'},
         h('div',null,h('span',{class:'lab'},'English meaning'),h('p',null,w.d)),
-        h('div',null,h('span',{class:'lab'},'বাংলা অর্থ'),h('p',{class:'bnv'},w.b))),
+        h('div',null,h('span',{class:'lab'},'Bangla meaning'),h('p',{class:'bnv'},w.b))),
       qrEx(w),
       ok?null:h('div',{class:'chosen'},'You chose ',h('b',null,lc(chosen)),': ',chosen.d,' · ',h('span',{class:'bn'},chosen.b)),
       w.o.length?h('div',{class:'note'},w.o[0]):null,greWs(w));
@@ -3012,7 +3012,7 @@ function snippet(w,r,toks){
   const cut=t.slice(at,at+130);
   return h('div',{class:'sr-x'},at>0?'\u2026':'',markText(cut,toks),at+130<t.length?'\u2026':'');
 }
-const GROUPS=[['Words',['word','form']],['English meaning',['en']],['\u09AC\u09BE\u0982\u09B2\u09BE \u0985\u09B0\u09CD\u09A5',['bn']],['Close spellings',['fuzzy']],['In examples and notes',['ex','bg','pron']]];
+const GROUPS=[['Words',['word','form']],['English meaning',['en']],['Bangla meaning',['bn']],['Close spellings',['fuzzy']],['In examples and notes',['ex','bg','pron']]];
 const WHY={form:'Form of this word',fuzzy:'Close spelling',ex:'In an example or note',bg:'Bangla hint in an example',pron:'Pronunciation'};
 const PAGE=40;
 function resultRow(r,idx,toks){
@@ -3115,7 +3115,7 @@ function openWord(fi,i){
 }
 function initSearch(){
   setTimeout(()=>warmSearch(1),3500);
-  const input=h('input',{type:'search',class:'sinput',placeholder:'Search a word, English or \u09ac\u09be\u0982\u09b2\u09be meaning',autocomplete:'on',autocapitalize:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'search',role:'combobox','aria-label':`Search all ${ALLN()} words in all three folders by spelling, English meaning or Bangla meaning`,'aria-expanded':'false','aria-controls':'sresults','aria-autocomplete':'list'});
+  const input=h('input',{type:'search',class:'sinput',placeholder:'Search a word, English or Bangla meaning',autocomplete:'on',autocapitalize:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'search',role:'combobox','aria-label':`Search all ${ALLN()} words in all three folders by spelling, English meaning or Bangla meaning`,'aria-expanded':'false','aria-controls':'sresults','aria-autocomplete':'list'});
   const sico=h('button',{class:'sico','aria-label':'Search a word with English or Bangla meaning',type:'button',onclick:()=>{if(!SB.open)openSearch();input.focus();}},icon('search'));
   const clear=h('button',{class:'sclear','aria-label':'Clear search',type:'button',onclick:()=>{input.value='';wrap.classList.remove('has');closeSearch(true);}},icon('x'));
   const wrap=h('div',{class:'sbox',role:'search'},sico,input,clear,h('kbd',{class:'skbd','aria-hidden':'true'},'/'));
@@ -3237,7 +3237,7 @@ function bWsBlock(x,rf,eb){
   const grp=(cls,title,arr)=>arr.length?h('div',{class:cls},h('h4',null,title,h('small',null,' Tap each word')),h('div',{class:'rlist'},arr.map(([e,fi])=>bRelItem(e,fi)))):null;
   return h('div',{class:'wsref'},
     h('span',{class:'eyebrow'},eb||'From Word Smart'),
-    h('div',{class:'mean'},refs.map(({w})=>[h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},w.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'\u09ac\u09be\u0982\u09b2\u09be \u0985\u09b0\u09cd\u09a5'),h('div',{class:'bnv'},w.b))]).slice(0,1)),
+    h('div',{class:'mean'},refs.map(({w})=>[h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},w.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},w.b))]).slice(0,1)),
     exs.length?h('div',{class:'exs'},exs.map(({e,w,fi})=>h('div',{class:'ex'},bSeg(e.s,w,fi))),notes.map(t=>h('div',{class:'note'},t))):null,
     (syn.length||ant.length)?h('div',{class:'rel',style:'margin-top:0'},grp('syn','Closest words',syn),grp('ant','Antonyms / opposite',ant)):null);
 }
@@ -3269,7 +3269,7 @@ function bPop(o){
     h('div',{class:'wph'},h('div',null,h('div',{class:'wpw'},o.w),o.p?h('div',{class:'wpp'},`/ ${o.p} /`):null),
       h('button',{class:'wpx','aria-label':'Close',onclick:bClosePop},icon('x'))),
     h('div',{class:'row',style:'gap:6px'},o.pos?h('span',{class:'pill brand'},o.pos):null,o.refs.concat(bXRefs(o.w)).map(r=>h('span',{class:'pill good'},icon('check'),bRefLabel(r)))),
-    h('div',{class:'wpm'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},o.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'\u09ac\u09be\u0982\u09b2\u09be \u0985\u09b0\u09cd\u09a5'),h('div',{class:'bnv'},o.b))),
+    h('div',{class:'wpm'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},o.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},o.b))),
     chips(o.syn,'s'),chips(o.ant,'a'),
     h('div',{class:'row',style:'gap:8px'},h('div',{class:'sayc'},h('button',{class:'say',onclick:()=>bSay(o.w)},icon('say'),'Listen'),IQV.bi(o,(S.bw&&S.bd&&BD[S.bw-1]&&BD[S.bw-1].days[S.bd-1])||null))));
   BPOP=h('div',{class:'wpv',onclick:e=>{if(e.target===BPOP)bClosePop();}},card);
@@ -3345,7 +3345,7 @@ function bLesson(){
       TG.line(2,x.w),
       h('div',{class:'head'},h('div',{class:'stack',style:'gap:8px'},bRefTags(x,refs,`Word ${st+1} of ${nW}`),h('div',{class:'row'},r0?h('span',{class:'pill brand'},POS[r0.t]||r0.t):null,r0?pips(r0):h('span',{class:'pips'},[1,2,3,4].map(()=>h('i',null)))),h('div',{class:'word'},x.w.toLowerCase()),h('div',{class:'pron'},pr?`/ ${pr} /`:'')),
         TG.wrap(2,x.w,h('div',{class:'sayc'},h('button',{class:'say bsay',onclick:()=>bSay(x.w),'aria-label':'Hear the word'},icon('say'),'Listen'),IQV.bw(x,refs,D)))),
-      refs.length?bWsBlock(x):h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},x.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'\u09ac\u09be\u0982\u09b2\u09be \u0985\u09b0\u09cd\u09a5'),h('div',{class:'bnv'},x.b))));
+      refs.length?bWsBlock(x):h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'English meaning'),h('div',{class:'en'},x.d)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},x.b))));
   }else if(st===nW){
     const stems=words.map(x=>x.w.slice(0,Math.max(4,x.w.length-3)).toLowerCase());
     const re=new RegExp('\\b('+stems.join('|')+')\\w*','gi');
@@ -3355,7 +3355,7 @@ function bLesson(){
       h('p',{style:'margin:0;color:var(--ink-3);font-size:.82rem'},'Tap a highlighted word to see its meaning.'));
   }else{const I=D.id;
     body=h('article',{class:'card wcard',style:`--h:${bHue(W.n)}`},bnG(I.b),h('span',{class:'eyebrow'},'Today\u2019s idiom'),h('div',{class:'word',style:'font-size:2rem'},I.i),
-      h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'Meaning'),h('div',{class:'en'},I.m)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'\u09ac\u09be\u0982\u09b2\u09be \u0985\u09b0\u09cd\u09a5'),h('div',{class:'bnv'},I.b))),
+      h('div',{class:'mean'},h('div',null,h('span',{class:'lab'},'Meaning'),h('div',{class:'en'},I.m)),h('div',null,h('span',{class:'lab',style:'font-family:var(--f-ui)'},'Bangla meaning'),h('div',{class:'bnv'},I.b))),
       h('p',{class:'ex gw',html:bGl(I.x)}));
   }
   return lnPage(h('main',{class:'wrap'},
@@ -3423,7 +3423,7 @@ function bApply(W,D){
         h('div',{class:'bq-dots','aria-label':'Results so far'},Array.from({length:10},(_,n)=>{const r=(S.bsc.r||[])[n];return h('i',{class:r===1?'ok':r===0?'no':n===q?'cur':''});}))),
       ...head,h('div',{class:'opts'},opts),
       done?h('div',{class:'fb '+(ok?'ok':'no')},h('h3',null,icon(ok?'check':'x'),ok?iqSay(1):iqSay(0)),
-        h('div',{class:'fbm'},h('div',null,h('span',{class:'lab'},'English'),h('p',null,rw.d)),h('div',null,h('span',{class:'lab'},'\u09ac\u09be\u0982\u09b2\u09be'),h('p',{class:'bnv'},rw.b))),(!ok&&isS)?bFull(D.s[i],D.sa[i].a,words[right]):null):null),
+        h('div',{class:'fbm'},h('div',null,h('span',{class:'lab'},'English'),h('p',null,rw.d)),h('div',null,h('span',{class:'lab'},'Bangla'),h('p',{class:'bnv'},rw.b))),(!ok&&isS)?bFull(D.s[i],D.sa[i].a,words[right]):null):null),
     done?h('div',{class:'contbar '+(ok?'ok':'no')},h('div',{class:'cbmid'},h('b',null,icon(ok?'check':'x'),ok?iqSay(1):iqSay(0))),
       navBtn('next',q===9?'See results':'Next',false,()=>{S.bst++;S.bopts=null;S.bsel=null;render();window.scrollTo(0,0);},'nextBtn')):null);
 }
@@ -3511,7 +3511,7 @@ function rvzWord(word,hue){const f=bHintFind(word),card=h('div',{class:'rvzw',st
  card.append(h('span',{class:'ghost','aria-hidden':'true'},x.w[0]),
   h('div',{class:'rvzw-ch'},h('span',{class:'rvzw-word'},x.w.toLowerCase()),info.pos?h('span',{class:'pill brand'},info.pos):null),
   x.p?h('div',{class:'rvzw-p'},'/ '+x.p+' /'):null,
-  h('div',null,rvzLab('\u09ac\u09be\u0982\u09b2\u09be \u0985\u09b0\u09cd\u09a5'),h('div',{class:'rvzw-bn'},x.b)),
+  h('div',null,rvzLab('Bangla meaning'),h('div',{class:'rvzw-bn'},x.b)),
   h('div',null,rvzLab('English meaning'),h('div',{class:'rvzw-en'},x.d)));
  if(info.syn&&info.syn.length)card.append(h('div',{class:'rvzw-ch'},rvzLab('Closest'),info.syn.slice(0,6).map(n=>h('span',{class:'c'},n))));
  if(info.ant&&info.ant.length)card.append(h('div',{class:'rvzw-ch'},rvzLab('Opposite'),info.ant.slice(0,6).map(n=>h('span',{class:'c'},n))));
@@ -3529,7 +3529,7 @@ const rvzEsc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot
 function bIdmHtml(text){const hs=bIdmIn(text);let o='',p=0;hs.forEach(x=>{o+=rvzEsc(text.slice(p,x.s))+'<span class="rvz-idm" role="button" tabindex="0" data-idm="'+x.d.k+'">'+rvzEsc(text.slice(x.s,x.e))+'</span>';p=x.e;});return o+rvzEsc(text.slice(p));}
 function rvzIdiom(key,hue){const d=bIdms().find(x=>x.k===key),card=h('div',{class:'rvzw',style:'--h:'+hue});if(!d){card.append('No details available.');return card;}
  card.append(h('span',{class:'ghost','aria-hidden':'true'},'\u201c'),h('div',{class:'rvzw-ch'},h('span',{class:'rvzw-word'},d.id.i.replace(rvzBn,'')),h('span',{class:'pill brand'},'Idiom')),
-  h('div',null,rvzLab('Meaning'),h('div',{class:'rvzw-en',style:'font-style:normal'},d.id.m)),h('div',null,rvzLab('\u09ac\u09be\u0982\u09b2\u09be \u0985\u09b0\u09cd\u09a5'),h('div',{class:'rvzw-bn'},d.id.b)),
+  h('div',null,rvzLab('Meaning'),h('div',{class:'rvzw-en',style:'font-style:normal'},d.id.m)),h('div',null,rvzLab('Bangla meaning'),h('div',{class:'rvzw-bn'},d.id.b)),
   d.id.x?h('div',null,rvzLab('In context'),h('div',{class:'rvzw-ex gw',html:bGl(d.id.x)})):null,h('div',{class:'rvzw-s'},'Idiom from '+bwl(d.W.n)+' \u00b7 Day '+(d.i+1)));return card;}
 function rvzDrop(after,card,key){let nx=after.nextElementSibling;const same=nx&&nx.classList.contains('rvz-drop')&&nx.dataset.k===key;
  document.querySelectorAll('.rvz-drop.open[data-t="d"]').forEach(d=>{d.style.maxHeight='0px';d.classList.remove('open');setTimeout(()=>d.remove(),420);});

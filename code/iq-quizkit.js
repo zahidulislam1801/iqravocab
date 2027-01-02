@@ -1269,7 +1269,7 @@ function studio(){
       E('div',{style:'margin-top:8px'},toggle('IQRA ghost letters behind question paper, key and solutions',true,function(v){o.ghost=v;})),
       E('div',{class:'qm',style:'margin-top:8px'},'Watermark text (leave empty for none)'),E('input',{class:'q-in',placeholder:'e.g. Pathfinder Cadet Care',oninput:function(){o.wm=this.value;}}),
       url?toggle('Put a QR code that opens the live quiz link',true,function(v){o.qr=v;}):E('p',{class:'qm'},'Make a link first so the QR code opens the live quiz.'),
-      E('div',{class:'qsec'},'OMR sheet'),E('div',{class:'qm'},'Sheet language'),seg([['en','English'],['bn','\u09AC\u09BE\u0982\u09B2\u09BE']],oc.lang==='bn'?'bn':'en',function(v){oc.lang=v;if(!oc.examsEdited)delete oc.exams;saveS();}),
+      E('div',{class:'qsec'},'OMR sheet'),E('div',{class:'qm'},'Sheet language'),seg([['en','English'],['bn','Bangla']],oc.lang==='bn'?'bn':'en',function(v){oc.lang=v;if(!oc.examsEdited)delete oc.exams;saveS();}),
       csvIn('Class options, separated by commas (up to 5)',(oc.classes||['4','5','6','7']).join(', '),'4, 5, 6, 7',function(a){oc.classes=a.slice(0,5);}),
       csvIn('Exam options, separated by commas (up to 5)',(oc.exams||[]).join(', '),'Weekly, Fortnightly, Monthly, Model Test',function(a){oc.exams=a.slice(0,5);oc.examsEdited=a.length>0;}),
       E('div',{class:'qm',style:'margin-top:8px'},'Roll / index number digits'),seg([[5,'5 digits'],[6,'6 digits']],oc.roll===5?5:6,function(v){oc.roll=v;saveS();}),

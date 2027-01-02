@@ -44,7 +44,7 @@ var Wd=function(s){return{w:s};},BN=function(s){return{bn:s};},EM=function(s){re
 var sid=0;
 function sc(kind,k,kicker,beats,x){return Object.assign({id:++sid,kind:kind,k:k==null?null:k,kicker:kicker,beats:beats.filter(Boolean),hue:200,mood:'calm'},x||{});}
 var quote=function(w){return Wd(lc(w));};
-function meaning(w,kk){var p=posOf(w),b=[];b.push(bt('en',(p.length?[PR(p.join(' / ')+'.')]:[]).concat([eng(w)]),{k:kk||lc(w)+' · english'}));if(w.b)b.push(bt('bn',[BN(ben(w))],{k:lc(w)+' · বাংলা'}));return b;}
+function meaning(w,kk){var p=posOf(w),b=[];b.push(bt('en',(p.length?[PR(p.join(' / ')+'.')]:[]).concat([eng(w)]),{k:kk||lc(w)+' · english'}));if(w.b)b.push(bt('bn',[BN(ben(w))],{k:lc(w)+' · Bangla'}));return b;}
 function extraBeat(w,force){
  var t=trickOf(w),rel=relOf(w),ex=exOf(w,140);
  if(t)return bt('tx',['hook:',clip(t,130)],{k:'memory hook'});

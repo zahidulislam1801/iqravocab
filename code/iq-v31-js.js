@@ -94,7 +94,7 @@ var FT=[
  {k:'word',n:'Word',sub:'The big word at the top of the card',g:'zw',sel:'.word,.opt .ow,.copt .cw,.lcard .lw,.missed .mrow b,.rvt,.rvcard .rvwd'},
  {k:'pron',n:'Pronunciation',sub:'The sounds-like line under the word',sel:'.pron,.rvpr'},
  {k:'tag',n:'Word type',sub:'The small noun / verb / adjective tag',sel:'.wcard .head .pill:not(.bx-btn)'},
- {k:'lab',n:'Section labels',sub:'“English meaning” and “বাংলা অর্থ” captions',sel:'.mean .lab'},
+ {k:'lab',n:'Section labels',sub:'“English meaning” and “Bangla meaning” captions',sel:'.mean .lab'},
  {k:'en',n:'English meaning',sub:'The meaning box and definitions',g:'zs',sel:'.mean .en,.deftext,.lcard .lm'},
  {k:'bn',n:'Bangla meaning',sub:'Bangla meanings and Bangla words',g:'zb',sel:'.bnv,.lcard .lb,.opt .ob,.copt .ob,.rvcard .rvb p.bn'},
  {k:'ex',n:'Example sentences',sub:'Every example sentence',g:'zs',sel:'.exs .ex,.sent,.exsent,.copt .t,.lcard .lx,.rvex'},

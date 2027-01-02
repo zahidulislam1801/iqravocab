@@ -295,9 +295,9 @@ function learnScreen(sc){
       h('div',{class:'fbm'},
         h('div',{style:'grid-column:1/-1'},h('span',{class:'lab'},'Correct answer'),h('p',{class:'gsc5-ans'},LET[q.k].toUpperCase()+')  '+A[0])),
         h('div',{style:'grid-column:1/-1'},h('span',{class:'lab'},'Complete sentence'),h('p',{class:'gsc5-fs'},fsNode(X))),
-        h('div',{style:'grid-column:1/-1'},h('span',{class:'lab'},'বাক্যের অর্থ'),h('div',{class:'bnv gsc5-bt'},X.bs)),
+        h('div',{style:'grid-column:1/-1'},h('span',{class:'lab'},'Sentence meaning'),h('div',{class:'bnv gsc5-bt'},X.bs)),
         h('div',{style:'grid-column:1/-1'},h('span',{class:'lab'},'English meaning'),h('p',{class:'gra-lp'},X.de)),
-        h('div',{style:'grid-column:1/-1'},h('span',{class:'lab'},'বাংলা অর্থ'),h('div',{class:'bnv'},X.db))),
+        h('div',{style:'grid-column:1/-1'},h('span',{class:'lab'},'Bangla meaning'),h('div',{class:'bnv'},X.db))),
       more,
       ok?null:h('div',{class:'chosen'},'You chose ',h('b',null,LET[st.sel].toUpperCase()+') '+q.o[st.sel][0])));}
   var bmOn=!!S.bm[g],ribNew=bmOn&&!RIBSHOWN[g];if(bmOn)RIBSHOWN[g]=1;else delete RIBSHOWN[g];

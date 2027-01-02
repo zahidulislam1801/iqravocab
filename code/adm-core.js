@@ -512,7 +512,7 @@ function wordsModal(o){
   if(o.newBook)sel.value='__new';else{var cur=A.FOLDERS[A.CUR];if(cur&&!cur.custom)sel.value=cur.id;}syncName();
   var w=H('input',{type:'text',placeholder:'Word',autocapitalize:'off'}),p=H('input',{type:'text',placeholder:'How to say it, e.g. mil YOO'});
   var t=H('select');POS.forEach(function(x){t.append(H('option',{value:x[0]},x[1]));});
-  var d=H('input',{type:'text',placeholder:'Meaning in English'}),b=H('input',{type:'text',placeholder:'\u09AC\u09BE\u0982\u09B2\u09BE \u0985\u09B0\u09CD\u09A5'});
+  var d=H('input',{type:'text',placeholder:'Meaning in English'}),b=H('input',{type:'text',placeholder:'Bangla meaning'});
   var x1=H('textarea',{placeholder:'Example sentence containing the word',style:'min-height:60px'}),x2=H('textarea',{placeholder:'Second example sentence (optional)',style:'min-height:60px'});
   var cnt=H('div',{class:'adm-note good',style:'display:none'});
   var bulk=H('textarea',{placeholder:'one word per line:\nword | pronunciation | n | English meaning | \u09AC\u09BE\u0982\u09B2\u09BE | example sentence',style:'min-height:120px;font-size:13px'});

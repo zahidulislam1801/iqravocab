@@ -253,7 +253,7 @@ function messages(c){
   add('f2',6,`Jumma Mubarak${nm(n)}!`,'Seeking knowledge is a blessing on this blessed day.',c.fri);
   add('w1',9,`Welcome${nm(n)}.`,'Let us start with one word and see where it goes.',c.first);
   add('l1',2,`Assalamu alaikum${nm(n)}.`,'Peace be upon you. Ready for a new word?');
-  add('l2',2,`স্বাগতম${nm(n)}!`,'আজ নতুন একটি শব্দ দিয়ে শুরু হোক।');
+  add('l2',2,`Welcome${nm(n)}!`,'আজ নতুন একটি শব্দ দিয়ে শুরু হোক।');
   add('l3',1,`Ahlan wa sahlan${nm(n)}.`,'A warm Arabic welcome. Your words await.');
   add('l4',1,`Bienvenue${nm(n)}.`,'That is welcome in French.');
   add('l5',1,`Bienvenido${nm(n)}.`,'That is welcome in Spanish.');
