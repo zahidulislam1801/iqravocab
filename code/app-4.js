@@ -3117,7 +3117,7 @@ function initSearch(){
   setTimeout(()=>warmSearch(1),3500);
   const input=h('input',{type:'search',class:'sinput',placeholder:'Search a word, English or \u09ac\u09be\u0982\u09b2\u09be meaning',autocomplete:'on',autocapitalize:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'search',role:'combobox','aria-label':`Search all ${ALLN()} words in all three folders by spelling, English meaning or Bangla meaning`,'aria-expanded':'false','aria-controls':'sresults','aria-autocomplete':'list'});
   const sico=h('button',{class:'sico','aria-label':'Search a word with English or Bangla meaning',type:'button',onclick:()=>{if(!SB.open)openSearch();input.focus();}},icon('search'));
-  const clear=h('button',{class:'sclear','aria-label':'Clear search',type:'button',onclick:()=>{if(input.value){input.value='';input.focus();updateSearch();}else closeSearch(true);}},icon('x'));
+  const clear=h('button',{class:'sclear','aria-label':'Clear search',type:'button',onclick:()=>{input.value='';wrap.classList.remove('has');closeSearch(true);}},icon('x'));
   const wrap=h('div',{class:'sbox',role:'search'},sico,input,clear,h('kbd',{class:'skbd','aria-hidden':'true'},'/'));
   const panel=h('div',{class:'spanel',id:'sresults',role:'listbox','aria-label':'Search results',hidden:true});
   Object.assign(SB,{wrap,input,panel,clear,sico});
@@ -3135,7 +3135,7 @@ function initSearch(){
   });
   panel.addEventListener('mousedown',e=>e.preventDefault());
   panel.addEventListener('click',e=>{const ch=e.target.closest&&e.target.closest('.sch');if(ch){const k=ch.dataset.k;if(k==='null')SB.sc.clear();else{const n=+k;SB.sc.has(n)?SB.sc.delete(n):SB.sc.add(n);}updateSearch();return;}const row=e.target.closest&&e.target.closest('.sres');if(row){const r=SB.flat[+row.dataset.i];if(r)openWord(r.e.fi,r.e.w.i);}});
-  document.addEventListener('pointerdown',e=>{if(SB.open&&!wrap.contains(e.target)&&!panel.contains(e.target))closeSearch(false);});
+  document.addEventListener('pointerdown',e=>{if(SB.open&&!wrap.contains(e.target)&&!panel.contains(e.target))closeSearch(true);},true);
   addEventListener('resize',()=>{if(SB.open)placePanel();});
   document.addEventListener('keydown',e=>{
     if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey)return;
