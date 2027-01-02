@@ -2157,7 +2157,7 @@ function boot(){const root=document.getElementById('app')||document.body;new Mut
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=d60538fb" data-code></script>
+<!--ADM-CORE--><script id="adm-core" src="code/adm-core.js?v=d6645d52" data-code></script>
 <style id="iq-pf-css">
 /* ======================= IQRA VOCAB · profile, welcome bar, share, quote card (additive) ======================= */
 /* toast */
@@ -5795,6 +5795,8 @@ body.vfl-on .wpv.vfv,body.vfl-on .vfv{z-index:3400}
 /* moving the text (hold 3 seconds, then drag) */
 .vfl-stage .vfl-card{touch-action:none}
 .vfl-card.vfl-mv{outline:2px dashed var(--brand,#2338C9);outline-offset:-6px;cursor:grabbing}
+/* phone on its side: the Start bar becomes one slim row so the style cards stay visible */
+@media (orientation:landscape) and (max-height:500px){html body .vfl-sheet .vfl-dock{flex-wrap:nowrap;align-items:center;padding:5px 7px}html body .vfl-sheet .vfl-dsum{flex:0 1 28%}html body .vfl-sheet .vfl-dsum{flex-direction:column;gap:0}html body .vfl-sheet .vfl-dsum small{white-space:normal}html body .vfl-sheet .vfl-start{flex:1 1 auto;height:38px}html body .vfl-sheet .vfl-genbtn{height:38px}}
 </style>
 <script id="iq-vflow-cfg">
 /* The sidebar's "Change Font" list, read-only copy of the app's own VF_STACK (same ids, names and font families,
@@ -5843,7 +5845,7 @@ window.IQVFLOW_CFG=Object.assign({
 
 },window.IQVFLOW_CFG||{});
 </script>
-<script id="iq-vflow" src="code/iq-vflow.js?v=553277c9" data-code></script>
+<script id="iq-vflow" src="code/iq-vflow.js?v=46310861" data-code></script>
 <style id="iq-addon-css">
 /* ===== add-on: set-page practice rows, V Flow button, locked set chips, quiz retry / review ===== */
 .step .actions.duo.trio,html.dsk .step .actions.duo.trio{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) minmax(0,.86fr);gap:6px;flex-wrap:nowrap}
@@ -13748,6 +13750,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="iq-offline" src="code/iq-offline.js?v=da538750" data-code></script>
 <script id="iq-me" src="code/iq-me.js?v=f6d33093" data-code></script>
 <script id="iq-join" src="code/iq-join.js?v=d20a8953" data-code></script>
+<script id="iq-switch" src="code/iq-switch.js?v=83c1abd5" data-code></script>
 <script id="iq-master" src="code/iq-master.js?v=eb945f1d" data-code></script>
 <script id="iq-quizlink" src="code/iq-quizlink.js?v=d727e100" data-code></script>
 <style id="iq-qrev-css">
