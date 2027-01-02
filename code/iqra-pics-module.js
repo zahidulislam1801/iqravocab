@@ -312,11 +312,21 @@
   ];
   function verSpec(v) { return VERSIONS.filter(function (x) { return x.v === v; })[0] || null; }
   function verButtons() { return VERSIONS.filter(function (x) { return x.show; }).map(function (x) { return '<button type="button" data-v="' + x.v + '" aria-pressed="false" aria-label="' + x.name + ' pictures"><b>' + x.name + '</b></button>'; }).join(''); }
-  function versionItem(it, v) {
-    var slug = String((it && it._f) || '').split('~')[0];
-    if (!slug || !verSpec(v)) return Promise.resolve(null);
-    return mirrorFolder(slug).then(function (r) { return (v === 1 ? r.m[it.n] : (r.f.alts || []).filter(function (a) { return a.n === it.n && a.ver === v; })[0]) || null; }, function () { return null; });
+  function versionStrict(it, v) {  /* looks in every folder that has the word; null = not in the library, error = list not loaded */
+    var home = String((it && it._f) || '').split('~')[0], w = String((it && it.w) || '').toLowerCase();
+    if (!home || !verSpec(v)) return Promise.resolve(null);
+    return wordsJson().then(function (ws) {
+      var places = [[home, it.n]];
+      (ws[w] || []).forEach(function (h) { if (h[0] !== home) places.push([h[0], h[1]]); });
+      var i = 0, bad = null;
+      return (function next() {
+        if (i >= places.length) { if (bad) throw bad; return null; }
+        var p = places[i++];
+        return mirrorFolder(p[0]).then(function (r) { var x = v === 1 ? r.m[p[1]] : (r.f.alts || []).filter(function (a) { return a.n === p[1] && a.ver === v; })[0]; return x || next(); }, function (e) { bad = e; return next(); });
+      })();
+    });
   }
+  function versionItem(it, v) { return versionStrict(it, v).catch(function () { return null; }); }
   function curVer() { var s = verSpec(cfg.gver); return s && s.show ? s.v : 2; } /* wide pictures (version 2) by default; in version 2 a word without a wide picture falls back to its square picture, versions 3 to 6 show only their own pictures */
   function paintVer() { if (!GAL) return; $$('.iqpic-gv button', GAL.el).forEach(function (b) { b.setAttribute('aria-pressed', String((parseInt(b.getAttribute('data-v'), 10) || 1) === curVer())); }); styleGrid(); paintOpts(); }
   /* সেটিংস: প্রতিটি ভার্সনের নিজস্ব মান (gc/gs/gf + ভার্সন-নম্বর)। ডিফল্ট: ভার্সন ১ = আগের মতো (স্বয়ংক্রিয় কলাম, বর্গ, ভরাট); ভার্সন ২ = ২ কলাম, চওড়া, পুরো ছবি */
@@ -596,6 +606,6 @@
       mismatches: audit(), noPicture: st.none
     };
   }
-  window.IqraPics = { selfTest: selfTest, cfg: cfg, status: st, rescan: tick, audit: audit, lookup: lookup, openGallery: openGal, VERSIONS: VERSIONS, version: versionItem };
+  window.IqraPics = { selfTest: selfTest, cfg: cfg, status: st, rescan: tick, audit: audit, lookup: lookup, openGallery: openGal, VERSIONS: VERSIONS, version: versionItem, versionStrict: versionStrict };
 })();
 
