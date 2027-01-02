@@ -13945,7 +13945,7 @@ function build(){
  function chk(lbl,key){var l=el('label'),i=el('input');i.type='checkbox';i.checked=!!cfg[key];i.onchange=function(){cfg[key]=i.checked;sv(KEY,cfg);flags()};l.append(i,document.createTextNode(lbl));s.appendChild(l)}
  function sel(lbl,key,opts){var l=el('label');l.append(document.createTextNode(lbl));var e=el('select');opts.forEach(function(p){var o=el('option',null,p[1]);o.value=p[0];e.appendChild(o)});e.value=cfg[key];e.onchange=function(){cfg[key]=e.value;sv(KEY,cfg);draw()};l.appendChild(e);s.appendChild(l)}
  chk('Cover the meanings (tap a card to reveal)','cover');chk('Show examples','ex');chk('Show Bangla','bn');chk('Show closest words','cl');if(cfg.an===undefined)cfg.an=true;chk('Show antonyms','an');
- if(!cfg.pic)cfg.pic='3';sel('Picture','pic',[['1','Square'],['2','Wide'],['3','B&W plain'],['4','B&W'],['5','Colour plain'],['6','Colour']]);
+ if(!cfg.pic||cfg.pic==='2')cfg.pic='3';sel('Picture','pic',[['1','Square'],['3','B&W plain'],['4','B&W'],['5','Colour plain'],['6','Colour']]);
  sel('Order','order',[['sets','In sets'],['alpha','Alphabetical'],['group','Closest groups'],['freq','Most in exams first']]);
  g.onclick=function(){g.classList.toggle('on',s.classList.toggle('on'))};x.onclick=function(){s.classList.remove('on');close()};
  lst=el('div','ql');toast=el('div','tz');toast.hidden=true;
@@ -15301,7 +15301,7 @@ window.__IQWQ_T={listFor:listFor,wordKeys:wordKeys};
 .pdf-ov .pdf3-in{box-sizing:border-box;width:100%;min-width:0;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 .9rem var(--f-ui)}
 .pdf-ov .qz .qzsets{display:flex;flex-wrap:wrap;gap:6px}
 </style>
-<script id="iq-jobs" src="code/iq-jobs.js?v=1f12e68e" data-code></script>
+<script id="iq-jobs" src="code/iq-jobs.js?v=0945948f" data-code></script>
 <script id="iq-docx-js" src="code/iq-docx.js?v=4a002395" data-code></script>
 <script id="iq-pdf3-js" src="code/iq-pdf3-js.js?v=cbbe043b" data-code></script>
 <style id="iq-v41-css">
@@ -17610,9 +17610,9 @@ async function picData(w,v){v=v||1;
  var P=window.IqraPics,M=window.IqraMedia,out=null,final=false;if(!P||!P.lookup||!M)return null;
  try{var it=await P.lookup(w,'');
   if(!it||String(it.w||'').toLowerCase()!==w){final=true}
-  else{if(v>1&&P.version){var vx=null;try{vx=await P.version(it,v)}catch(x){}if(!vx)return null;it=vx}var urls=[];try{urls=M.urls(it,'m')||[]}catch(x){}
+  else{if(v>1&&P.version){var vx=null,gone=false;try{vx=await (P.versionStrict||P.version)(it,v);gone=!vx}catch(x){window.__PICWHY='picture list not loaded'}if(gone)PICC[w+'|'+v]=null;if(!vx)return null;it=vx}var urls=[];try{urls=M.urls(it,'m')||[]}catch(x){}
    var blob=null;
-   for(var i=0;i<urls.length&&!blob;i++)for(var tr=0;tr<3&&!blob;tr++){try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},8000),r=await picGet(urls[i],ac.signal);clearTimeout(tm);if(r.ok){var b=await r.blob();if(b.size>500)blob=b}else if(r.status===404)break}catch(x){clearTimeout(tm)}}
+   for(var i=0;i<urls.length&&!blob;i++)for(var tr=0;tr<3&&!blob;tr++){try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},25000),r=await picGet(urls[i],ac.signal);clearTimeout(tm);if(r.ok){var b=await r.blob();if(b.size>500)blob=b}else{window.__PICWHY=r.status+' at '+urls[i];if(r.status===404)break}}catch(x){clearTimeout(tm);window.__PICWHY='no answer from '+urls[i]}}
    var src=null;if(blob)src=URL.createObjectURL(blob);else{try{var im=new Image();await M.open(im,it);src=im.currentSrc||im.src}catch(x){}}
    if(src){var raw=src;src=await blurSrc(src,it);if(blob&&src!==raw)URL.revokeObjectURL(raw);out=v>1?await toVer(src,560,v===3||v===4&&it.ver===4):await toSq(src,450);if(blob)URL.revokeObjectURL(src)}}
  }catch(x){}
@@ -18915,9 +18915,9 @@ async function mqPics(j,units){var o=j.o,gap=2,round=0,L=[],seen={};j.skip=false
   if(week){if(alb){add(e.w,1);add(e.w,'w')}if(pics&&!j.alb)add(e.w,3)}else if(alb&&!u.sp)add(e.w,av===2?'w':av)})});
  var one1=async function(p){var w=p[0],v=p[1],d=v==='w'?await picWide(w):v==='hd'?await picHD(w):await picData(w,v);return!!d||(v==='w'?w in PICWC:(w+'|'+(v==='hd'?1:v)) in PICC)};
  var halt=function(){return j.abort||j.skip},total=L.length;
- while(L.length&&!halt()){var i=0,miss=[],got=total-L.length,one=async function(){while(i<L.length&&!halt()){var p=L[i++];if(await one1(p)){got++;var el=(Date.now()-(j.pt||(j.pt=Date.now())))/1000,lf=Math.round(el*(total-got)/got);j.note='Pictures '+got+' of '+total+(el>1&&lf>0?' \u00b7 ~'+(lf>89?Math.round(lf/60)+' min':lf+' s')+' left':'');var e=W[p[0]]||{};j.feed.push({w:e.w||p[0],t:e.d||'',s:[].concat(e.ex||'')[0]||'',src:PICC[p[0]+'|'+(p[1]==='hd'?1:p[1])]||''});if(j.feed.length>4)j.feed.shift()}else if(p[1]!=='w'&&PICC[p[0]+'|'+(p[1]==='hd'?1:p[1])]===null){none[p[0]]=1;got++;j.noPic=Object.keys(none)}else miss.push(p);j.note='Pictures '+got+' of '+total}};
-  var all=Promise.all(Array.from({length:10},one));while(!halt()&&!(await Promise.race([all.then(function(){return true}),new Promise(function(r){setTimeout(r,300,false)})])));
-  if(halt())break;L=miss;if(!L.length||j.skip)break;if(j.T&&j.T.stuck)j.T.stuck(function(){j.skip=true},function(){j.now=true},L.length);j.note='Pictures '+got+' of '+total+'. Still trying: '+Array.from(new Set(L.map(function(p){return p[0]}))).slice(0,6).join(', ')+'…';
+ while(L.length&&!halt()){var i=0,miss=[],got=total-L.length,one=async function(){while(i<L.length&&!halt()){var p=L[i++];if(await one1(p)){got++;var el=(Date.now()-(j.pt||(j.pt=Date.now())))/1000,lf=Math.round(el*(total-got)/got);j.note='Pictures '+got+' of '+total+(el>1&&lf>0?' \u00b7 ~'+(lf>89?Math.round(lf/60)+' min':lf+' s')+' left':'');var e=W[p[0]]||{};var ex=[].concat(e.ex||'')[0]||'';if(typeof ex!=='string')ex=String(ex.s||ex.en||ex.e||ex.t||ex[0]||'');j.feed=j.feed.filter(function(a){return a.w!==(e.w||p[0])});j.feed.push({w:e.w||p[0],t:e.d||'',s:ex,src:PICC[p[0]+'|'+(p[1]==='hd'?1:p[1])]||''});if(j.feed.length>4)j.feed.shift()}else if(p[1]!=='w'&&PICC[p[0]+'|'+(p[1]==='hd'?1:p[1])]===null){none[p[0]]=1;got++;j.noPic=Object.keys(none)}else miss.push(p);j.note='Pictures '+got+' of '+total}};
+  var all=Promise.all(Array.from({length:6},one));while(!halt()&&!(await Promise.race([all.then(function(){return true}),new Promise(function(r){setTimeout(r,300,false)})])));
+  if(halt())break;L=miss;if(!L.length||j.skip)break;if(j.T&&j.T.stuck)j.T.stuck(function(){j.skip=true},function(){j.now=true},L.length);j.note=(window.__PICWHY?'Problem: '+window.__PICWHY+'. ':'')+'Pictures '+got+' of '+total+'. Still trying: '+Array.from(new Set(L.map(function(p){return p[0]}))).slice(0,6).join(', ')+'…';
   for(var t=0;t<gap*4&&!halt()&&!j.now;t++)await new Promise(function(r){setTimeout(r,250)});gap=j.now?2:Math.min(15,gap*2);j.now=false}
  if(j.skip)L.forEach(function(p){if(p[1]!=='w')PICC[p[0]+'|'+(p[1]==='hd'?1:p[1])]=null});j.note='';if(j.T&&j.T.stuck)j.T.stuck(null)}
 var MQN=0,MQA;
@@ -19420,9 +19420,11 @@ function load(c,n){var P=window.IqraPics,M=window.IqraMedia,w=c.querySelector('.
  function later(){if(n<4&&c.isConnected)setTimeout(function(){load(c,n+1);},[1000,3000,8000,20000][n]);}
  if(!w||(P&&P.cfg&&P.cfg.on===false))return;if(!P||!M||!P.lookup)return later();
  var word=w.textContent.trim().toLowerCase();
+ var v=3;try{v=+JSON.parse(localStorage.getItem('iq.qrev.v3')||'{}').pic||3}catch(x){}if(v===2)v=3;
  P.lookup(word,'').then(function(it){if(!it||String(it.w||'').toLowerCase()!==word)return;
-  var im=document.createElement('img');im.className='iq-qrimg';im.alt=word;im._eager=true;var old=c.querySelector(':scope>.iq-qrimg');if(old)old.remove();c.prepend(im);
-  return M.show(im,it).catch(function(){im.remove();later();});}).catch(later);}
+  return (v>1?P.versionStrict(it,v):Promise.resolve(it)).then(function(it){if(!it||!c.isConnected)return;
+  var im=document.createElement('img');im.className='iq-qrimg';im.alt=word;im._eager=true;var old=c.querySelector(':scope>.iq-qrimg');if(old)old.remove();if(v===3)im.style.mixBlendMode='multiply';c.prepend(im);
+  return M.show(im,it).catch(function(){im.remove();later();});});}).catch(later);}
 var t=0;function scan(){t=0;document.querySelectorAll('article.qc:not([data-qp])').forEach(function(c){if(c.closest('#iqpr,#iqq'))return;c.setAttribute('data-qp','1');io.observe(c);});}
 new MutationObserver(function(){if(!t)t=setTimeout(scan,120);}).observe(document.body,{childList:true,subtree:true});})();</script>
 <script id="iq-g" src="code/iq-g.js?v=a661a4c1" data-code></script>
@@ -20482,7 +20484,7 @@ window.IQRA_PICS_CONFIG = {
 };
 
 </script>
-<script id="iqra-pics-module" src="code/iqra-pics-module.js?v=c1407dce" data-code></script>
+<script id="iqra-pics-module" src="code/iqra-pics-module.js?v=a88518cb" data-code></script>
 <!-- IQRA-PICS:END -->
 
 <!-- IQRA-SF:START -->
