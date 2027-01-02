@@ -1763,6 +1763,7 @@ async function build(i,tok){
  if(!ST||tok!==ST.tok)return;
  ST.cw=L.clientWidth;ST.ch=L.clientHeight;cw=ST.cw;ch=ST.ch;
  var wide=cw/ch>1.3;var u=wide?Math.min(cw,ch*.9):Math.min(cw,ch*.64);
+ var low=wide&&ch<420;if(low)u=Math.min(cw*.55,380);   /* phone on its side: size by width so the text stays readable; the fit loops below shrink whatever does not fit */
  px=Math.round(clamp(u*.062,16,30));inner=cw-2*px;
  L.style.setProperty('--px',px+'px');L.style.setProperty('--lx',Math.round(px*.62)+'px');
  var zw=F.zw||1,ze=F.ze||1,zb=F.zb||1,zs=F.zs||1;
@@ -1780,7 +1781,7 @@ async function build(i,tok){
  var wordW=textW(wi);
  var pronFs=clamp(u*.042*zs,11,28)*(F.zpr||1);if(pron)pron.style.fontSize=pronFs+'px';
  var yo=Math.max(0,Math.round((ch-u*1.5)*.5));
- var topA=Math.round(ch*.15)+yo,gapA=Math.round(clamp(u*.045,10,20));
+ var topA=Math.max(Math.round(ch*.15)+yo,low&&meta?meta.offsetTop+meta.offsetHeight+10:0),gapA=Math.round(clamp(u*.045,10,20));
  wordEl.style.top=topA+'px';
  uline.style.top=Math.round(fsA*.98)+'px';uline.style.width=Math.round(Math.max(36,wordW*.46))+'px';
  if(pron)pron.style.marginTop=Math.round(fsA*.12+4)+'px';
@@ -2718,7 +2719,8 @@ async function buildSingle(i,tok){
  await nextFrame();await fontsReady();
  if(!ST||tok!==ST.tok)return;
  ST.cw=L.clientWidth;ST.ch=L.clientHeight;cw=ST.cw;ch=ST.ch;
- var wide=cw/ch>1.3,u=wide?Math.min(cw,ch*.9):Math.min(cw,ch*.64);
+ var wide=cw/ch>1.3,low=wide&&ch<420,u=wide?Math.min(cw,ch*.9):Math.min(cw,ch*.64);
+ if(low)u=Math.min(cw*.55,380);
  px=Math.round(clamp(u*.062,16,30));var inner=cw-2*px;
  L.style.setProperty('--px',px+'px');
  var zw=F.zw||1,ze=F.ze||1,zb=F.zb||1,zs=F.zs||1;
@@ -2730,6 +2732,7 @@ async function buildSingle(i,tok){
  var pronFs=clamp(u*.045*zs,11,30)*(F.zpr||1);if(pron)pron.style.fontSize=pronFs+'px';
  if(prow)prow.style.marginTop=Math.round(fsW*.1+4)+'px';
  var fsEn=clamp(u*.05*ze,12,60),fsBn=clamp(u*.06*zb,13,72);
+ if(low){fsEn*=1.5;fsBn*=1.5;}
  if(enEl){enEl.style.fontSize=fsEn+'px';enEl.style.lineHeight='1.4';enEl.style.marginTop=Math.round(fsW*.16+6)+'px';}
  if(bnEl){bnEl.style.fontSize=fsBn+'px';bnEl.style.lineHeight='1.45';}
  if(refEl)refEl.style.top='10px';
@@ -2737,7 +2740,7 @@ async function buildSingle(i,tok){
  var Hh=hd.offsetHeight||1;
  var s1=Math.min(1,(ch*.8)/Hh);
  var hasItems=IT.length>0;
- var s2=Math.min(s1,.72,(ch*.36)/Hh);
+ var s2=Math.min(s1,low?.9:.72,(ch*(low?.5:.36))/Hh);
  var y2=topPad,y1=Math.max(topPad,Math.round((ch-Hh*s1)/2)-Math.round(ch*.02));
  if(!hasItems){s2=s1;y2=y1;}
  /* side by side: while the header moves up, the two meanings become two columns. The columns are planned and measured here,
@@ -2777,7 +2780,7 @@ async function buildSingle(i,tok){
     eB.style.left=x0+'px';bB.style.left=Math.round(x0+pick.cE+gC)+'px';
     eB.style.top=Math.round(yc+(Hc-pick.hE)/2)+'px';bB.style.top=Math.round(yc+(Hc-pick.hB)/2)+'px';
     dB.style.cssText='position:absolute;opacity:0;pointer-events:none;width:2px;border-radius:2px;background:var(--brand-line);left:'+Math.round(x0+pick.cE+gC/2-1)+'px;top:'+Math.round(yc+Hc*.1)+'px;height:'+Math.round(Hc*.8)+'px';
-    var Hb=yc+Hc,sB=Math.min(s1,.72,(ch*.36)/Hb);
+    var Hb=yc+Hc,sB=Math.min(s1,low?.9:.72,(ch*(low?.5:.36))/Hb);
     if(sB>=s2*.9)return {e:eB,b:bB,d:dB,Hb:Hb,s:sB};   /* the two columns are used whenever they fit without making the text smaller */
    }
   }catch(err){}
