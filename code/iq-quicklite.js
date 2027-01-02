@@ -8,7 +8,7 @@ var u=new URLSearchParams(location.search),m=/^([a-z0-9][a-z0-9-]{0,40})(?::([0-
 var types=u.get('t');
 if(!m||u.get('x')==='m'||(types&&types.indexOf('m')<0))return;   /* mastery or no meaning questions: old way */
 window.__IQLITE_ON=1;
-var fid=m[1],N=parseInt(u.get('n'),10)>0?Math.min(+u.get('n'),999):25,TOTAL=N===25?720:N>=40?1200:N*29;
+var fid=m[1],N=parseInt(u.get('n'),10)>0?Math.min(+u.get('n'),999):(/^\d+$/.test(m[2]||'')?40:25),TOTAL=N===25?720:N>=40?1200:N*29;
 var app=null,frame,ov,box,pool=[],all=[],done=[],t0=0,started=false,over=false,clockId=0,wantStart=false,title='';
 
 function fallback(){if(over)return;over=true;clearInterval(clockId);

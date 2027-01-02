@@ -169,9 +169,9 @@ function land(P){
   /* quiz site quick start: the light page outside this frame has already asked the first questions */
   var L=null;try{L=window.parent!==window&&window.parent.__IQLITE}catch(e){}
   if(L&&!P.mx){L.ready({signed:signed,connect:function(){var g=gd();return g&&g.connect?g.connect():Promise.reject()},
-    start:function(first,sec){P.n=P.n||25;P.total=P.n===25?720:P.n>=40?1200:P.n*29;P.first=first;P.elapsed=sec;return !!begin(P).ok}});return}
+    start:function(first,sec){P.n=P.n||(P.sets.length===1?40:25);P.total=P.n===25?720:P.n>=40?1200:P.n*29;P.first=first;P.elapsed=sec;return !!begin(P).ok}});return}
   var chip=function(){return E('div',{class:'ql-chip'},[E('b',{text:f.name||'Quiz'}),E('span',{text:setsText(P,f)+(P.n?' \u00b7 '+P.n+' questions':'')})])};
-  var pick=function(){P.n=P.n||25;P.total=P.n>=40?1200:P.n*29;if(P.n===25)P.total=720;startNow(P)};   /* the link decides the size */
+  var pick=function(){P.n=P.n||(P.sets.length===1?40:25);P.total=P.n>=40?1200:P.n*29;if(P.n===25)P.total=720;startNow(P)};   /* the link decides the size */
   var go=function(){if(P.mx){var B=window.__IQQLB;cleanUrl();if(!B||!B.mastery(P.fid,P.sets).ok)failSheet('sets');return}appChoice(P,pick)};
   if(signed()){go();return}                       /* already signed in: no login screen */
   var s=sheet('Attend the quiz','Choose how you want to take it.');
