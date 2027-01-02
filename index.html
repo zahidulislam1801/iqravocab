@@ -19583,55 +19583,114 @@ html body article.wcard>.rel[data-ijr] .reldet{margin-top:6px}
    It steps aside while the big animated picture (iqf-pic) is showing. Self-contained and fail-safe: any problem = nothing is shown. */
 (function(){'use strict';
 if(window.__iqfWide)return;window.__iqfWide=1;
-var cur='',box=null,img=null,seq=0,t0=0,timer=0,GAP=14,MINH=46,RATIO=2.55;
+/* Small pictures of Vocab Flow. Version 1 is the big one (iqf-pic below); here only the small files:
+   version 2 (wide) in free space near the headword, version 3 (black and white) in a bottom corner.
+   Every place is measured; a picture never sits on text. No version stands in for another. */
+var cur='',seq=0,timer=0,two=null,three=null;
 function stage(){return document.querySelector('.vfl-stage');}
 function wordOf(){var s=document.querySelector('.vfl-prog small');if(!s)return '';var t=s.textContent||'',i=t.lastIndexOf('\u00b7');return (i>=0?t.slice(i+1):t).trim().toLowerCase();}
-var low=null,li=null,hw=null,dx=0;
- function unshift(){if(hw){hw.style.translate='';hw=null;}dx=0;}
- function clear(){[box,low].forEach(function(b){if(b&&b.parentNode)b.parentNode.removeChild(b);});box=img=low=li=null;unshift();}
-function load(word){var my=++seq,P=window.IqraPics,M=window.IqraMedia;if(!P||!M||!P.lookup)return;
+function drop(p){if(p&&p.box.parentNode)p.box.parentNode.removeChild(p.box);}
+function clear(){drop(two);drop(three);two=three=null;unshift();}
+var hw=null,dx=0;
+function unshift(){if(hw){hw.style.translate='';hw=null;}dx=0;}
+function make(cls){var box=document.createElement('div');box.className=cls;box.setAttribute('aria-hidden','true');var img=document.createElement('img');img.alt='';img.decoding='async';img.draggable=false;box.appendChild(img);return {box:box,img:img,at:null,next:'',n:0};}
+function load(word){var my=++seq,P=window.IqraPics,M=window.IqraMedia;if(!P||!M||!P.lookup||!P.version)return;
  try{if(P.cfg&&P.cfg.on===false)return;}catch(e){}
- P.lookup(word,'').then(function(it){if(!it||my!==seq||String(it.w||'').toLowerCase()!==word)return null;return window.IqraV2?window.IqraV2(it):it;}).then(function(it){
-  if(!it||my!==seq)return;var card=document.querySelector('.vfl-card');if(!card)return;
-  box=document.createElement('div');box.className='vfw-pic';box.setAttribute('aria-hidden','true');img=document.createElement('img');img.alt='';img.decoding='async';img.draggable=false;box.appendChild(img);card.appendChild(box);
-  M.show(img,it).then(function(){if(my===seq&&M.open)return M.open(img,it);}).catch(function(){});
-   /* version 3: small, fixed size, multiplied, under the examples */
-   return P.lookup(word,'').then(function(a){return a&&P.version?P.version(a,3):null;}).then(function(v3){if(!v3||my!==seq)return;low=document.createElement('div');low.className='vfw-low';li=document.createElement('img');li.alt='';low.appendChild(li);card.appendChild(low);return M.show(li,v3);});
+ P.lookup(word,'').then(function(it){
+  if(!it||my!==seq||String(it.w||'').toLowerCase()!==word)return;
+  [[2,'vfw-pic'],[3,'vfw-low']].forEach(function(s){
+   P.version(it,s[0]).then(function(v){
+    var card=document.querySelector('.vfl-card');if(!v||my!==seq||!card)return;
+    var p=make(s[1]);if(s[0]===2)two=p;else three=p;card.appendChild(p.box);
+    M.show(p.img,v).catch(function(){});}).catch(function(){});});
  }).catch(function(){});}
-function vis(e){if(!e)return false;var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&parseFloat(c.opacity)>0.1;}
+var SKIP='.vfl-wm,.vfl-orb,.ghost,.vfl-wipe,.iqf-pic,.vfw-pic,.vfw-low';
+/* parts of Word Flow and Review Bar that have a fixed place: their room is kept even before they show */
+var KEEP='.vfl-sh,.vfl-sn,.vfl-rbb,.vfl-rbh';
+var CONTENT='.vfl-en,.vfl-bn,.vfl-ex,.vfl-cbox,.vfl-sx,.vfl-rbb';
+/* what is on the card now: rects of all text (even not yet typed, so its room stays free), boxes and buttons */
+function scan(card,layer){
+ var c=card.getBoundingClientRect(),memo=new Map(),out={c:c,rects:[],content:false};
+ function look(e){if(!e||e===card)return {o:1,v:true};var m=memo.get(e);if(m)return m;
+  var s=getComputedStyle(e),up=look(e.parentElement);
+  m={o:s.display==='none'?0:up.o*parseFloat(s.opacity),v:s.visibility!=='hidden'&&!/rgba\([^)]*, 0\)$/.test(s.color)};memo.set(e,m);return m;}
+ function add(r,own){if(r.width<1||r.height<1||r.bottom<=c.top||r.top>=c.bottom||r.right<=c.left||r.left>=c.right)return;out.rects.push({l:r.left-c.left,t:r.top-c.top,r:r.right-c.left,b:r.bottom-c.top,own:own});}
+ var tw=document.createTreeWalker(layer,4),n,g=document.createRange();
+ while((n=tw.nextNode())){if(!n.textContent.trim())continue;var e=n.parentElement;if(e.closest(SKIP))continue;var L=look(e);if(L.o<.08&&!e.closest(KEEP))continue;
+  if(!out.content&&L.v&&L.o>.4&&e.closest(CONTENT))out.content=true;
+  g.selectNodeContents(n);var own=!!e.closest('.vfl-word');[].forEach.call(g.getClientRects(),function(r){add(r,own);});}
+ [].forEach.call(card.querySelectorAll('button,.pill,.vfl-rbb,.vfl-rbo,.vfl-cbox,.vfl-sx,.vfl-sn,[class*=logo]'),function(e){if(e.closest(SKIP)||look(e).o<.08&&!e.closest(KEEP))return;var r=e.getBoundingClientRect();
+   if(e.classList.contains('vfl-rbo')&&e.offsetWidth){var x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,hw2=e.offsetWidth/2+4;r={left:x-hw2,right:x+hw2,top:y-hw2,bottom:y+hw2,width:2*hw2,height:2*hw2};} /* it grows in: keep its full size */
+   add(r,false);});
+ return out;}
+function free(rects,x,y,w,h,skipOwn){return !rects.some(function(r){return !(skipOwn&&r.own)&&r.l<x+w+6&&r.r>x-6&&r.t<y+h+6&&r.b>y-6;});}
+/* a picture stays where it is while that place is still empty; a new place must be the same twice before it is used */
+function settle(p,want,rects){
+ var a=p.at;
+ if(a&&want&&a.mode===want.mode&&free(rects,a.x,a.y,a.w,a.h,a.mode==='side')&&(a.mode!=='side'||Math.abs(a.y-want.y)<6&&Math.abs(a.x-want.x)<6))return a;
+ if(a){p.at=null;p.box.classList.remove('on');}
+ if(!want){p.next='';return null;}
+ var key=[want.mode,Math.round(want.x/8),Math.round(want.y/8),Math.round(want.w/8)].join();
+ if(key!==p.next){p.next=key;p.n=0;return null;}
+ p.at=want;p.box.style.left=Math.round(want.x)+'px';p.box.style.top=Math.round(want.y)+'px';p.img.style.width=want.w+'px';p.img.style.height=want.h+'px';p.box.classList.add('on');return want;}
+function corner(s,W,H){for(var z=84;z>=56;z-=7){var y=H-z-12;
+ if(free(s.rects,W-z-12,y,z,z))return {mode:'c',x:W-z-12,y:y,w:z,h:z};
+ if(free(s.rects,12,y,z,z))return {mode:'c',x:12,y:y,w:z,h:z};}
+ for(var q=70;q>=56;q-=7)if(free(s.rects,10,10,q,q))return {mode:'c',x:10,y:10,w:q,h:q}; /* top left, when both bottom corners hold text */
+ return null;}
+function ratioOf(img){var r=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:2.5;return Math.max(1,r);}
+/* version 2 beside the risen headword (the word slides left), when nothing else is on that line */
+function beside(s,layer,W,H,ratio){
+ var w=layer.querySelector('.vfl-word');if(!w||parseFloat(getComputedStyle(w).opacity)<.5)return null;
+ var o=s.rects.filter(function(r){return r.own;}),c=s.c;if(!o.length)return null;
+ var L=Math.min.apply(null,o.map(function(r){return r.l;})),T=Math.min.apply(null,o.map(function(r){return r.t;})),R=Math.max.apply(null,o.map(function(r){return r.r;})),B=Math.max.apply(null,o.map(function(r){return r.b;}));
+ var t={left:c.left+L,top:c.top+T,width:R-L,height:B-T};
+ if(!t.width||t.top-c.top>H*.34||t.height>H*.14)return null;
+ var pw=Math.min(160,W-t.width-34),ph=Math.min(pw/ratio,t.height*1.05);pw=Math.round(ph*ratio);ph=Math.round(ph);
+ if(pw<96||ph<36)return null;
+ var left0=t.left+(hw===w?dx:0),nl=c.left+(W-(t.width+10+pw))/2,x=nl+t.width+10-c.left,y=t.top-c.top+(t.height-ph)/2;
+ if(!free(s.rects,x,y,pw,ph,true)||!free(s.rects,nl-c.left,t.top-c.top,t.width,t.height,true))return null;
+ return {mode:'side',x:x,y:y,w:pw,h:ph,el:w,shift:left0-nl};}
+/* otherwise the largest empty strip of the card */
+function band(rects,W,H,ratio){
+ var iv=rects.map(function(r){return [r.t-10,r.b+10];}).sort(function(a,b){return a[0]-b[0];}),gaps=[],y=8;
+ iv.forEach(function(v){if(v[0]>y)gaps.push([y,v[0]]);if(v[1]>y)y=v[1];});if(H-8>y)gaps.push([y,H-8]);
+ var best=null;gaps.forEach(function(g){if(!best||g[1]-g[0]>best[1]-best[0]+24)best=g;});
+ if(!best)return null;var room=best[1]-best[0]-8;
+ var pw=Math.min(220,W-40),ph=Math.min(pw/ratio,room,88);if(ph<44)return null;pw=Math.round(ph*ratio);ph=Math.round(ph);
+ var spare=best[1]-best[0]-ph,top=best[0]<12&&best[1]<H-12?best[1]-ph-Math.min(16,spare/2):best[0]+Math.min(18,spare/2);
+ return {mode:'band',x:(W-pw)/2,y:top,w:pw,h:ph};}
 function tick(){
  var st=stage();if(!st){if(cur){cur='';seq++;clear();}stop();return;}
- var w=wordOf();if(w&&w!==cur){cur=w;t0=Date.now();clear();load(w);}
- if(!box||!img)return;
- var card=box.parentNode;if(!card)return;
- var ip=card.querySelector('.iqf-pic'),big=!!(ip&&ip.children.length);
- var c=card.getBoundingClientRect(),used=0,ex=false,rects=[];
-  ['.vfl-word','.vfl-col','.vfl-ex','.vfl-cbox','.vfl-cpron','.vfl-meta','.vfl-refs'].forEach(function(q){[].forEach.call(card.querySelectorAll('.vfl-layer '+q),function(e){if(!vis(e))return;var r=e.getBoundingClientRect();if(!r.height)return;if(q!=='.vfl-word')rects.push(r);if(q==='.vfl-ex'||q==='.vfl-cbox')ex=true;if(r.bottom-c.top>used)used=r.bottom-c.top;});});
-  /* version 2: beside the headword once it has risen; the word slides left to make room */
-  var w=card.querySelector('.vfl-layer .vfl-word'),ok=false;
-  if(w&&vis(w)&&!big&&img.getAttribute('src')&&Date.now()-t0>900){
-   var g=document.createRange();g.selectNodeContents(w);var t=g.getBoundingClientRect();
-   if(t.width&&t.top-c.top<c.height*.34){
-    var ratio=(img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:RATIO;if(ratio<1)ratio=1;
-    var pw=Math.min(150,c.width-t.width-36),ph=Math.min(pw/ratio,t.height*1.1);pw=Math.round(ph*ratio);
-    if(pw>=70&&ph>=30){var cur0=(hw===w)?dx:0,left0=t.left+cur0,nl=c.left+(c.width-(t.width+10+pw))/2,x=nl+t.width+10,y=t.top+(t.height-ph)/2;
-     ok=!rects.some(function(r){return r.left<x+pw&&r.right>x&&r.top<y+ph&&r.bottom>y;});
-     if(ok){hw=w;dx=left0-nl;w.style.transition='translate .6s ease';w.style.translate=(-dx)+'px';box.style.cssText='left:'+(x-c.left)+'px;top:'+(y-c.top)+'px;--vfw-w:'+pw+'px;--vfw-h:'+Math.round(ph)+'px';}}}}
-  if(ok)box.classList.add('on');else{box.classList.remove('on');unshift();}
-  if(low){var room=c.height-used-GAP*2;low.classList.toggle('on',ex&&!big&&room>=64&&!!li.getAttribute('src'));li.style.height=Math.min(84,Math.max(0,room))+'px';}}
-function start(){if(!timer)timer=setInterval(tick,250);}
+ var w=wordOf();if(w&&w!==cur){cur=w;clear();load(w);}
+ var p=two||three;if(!p)return;
+ var card=p.box.parentNode;if(!card)return;
+ var layers=card.querySelectorAll('.vfl-layer'),layer=layers[layers.length-1];
+ var big=card.querySelector('.iqf-pic'),quiz=st.querySelector('.vfl-opts,.vfl-qcard,.iqex-ov');
+ var s=layer&&!big&&!quiz?scan(card,layer):null,show=!!(s&&s.content),W=card.clientWidth,H=card.clientHeight,bar=st.classList.contains('vrb');
+ var a3=null;
+ if(three&&!bar){a3=settle(three,show&&three.img.naturalWidth?corner(s,W,H):null,s?s.rects:[]);}
+ if(two){
+  var want=null;
+  if(show&&two.img.naturalWidth){var rs=a3?s.rects.concat([{l:a3.x,t:a3.y,r:a3.x+a3.w,b:a3.y+a3.h}]):s.rects,s2={c:s.c,rects:rs},ratio=ratioOf(two.img);
+   want=beside(s2,layer,W,H,ratio)||band(rs,W,H,ratio);}
+  var a2=settle(two,want,s?s.rects:[]);
+  if(a2&&a2.mode==='side'){if(hw!==a2.el){unshift();hw=a2.el;dx=a2.shift;hw.style.transition='translate .6s ease';hw.style.translate=(-dx)+'px';}}else unshift();}
+ /* Review Bar: one small picture only, version 2, or version 3 when version 2 has no room */
+ if(three&&bar)settle(three,show&&!(two&&(two.at||two.next))&&three.img.naturalWidth?corner(s,W,H):null,s?s.rects:[]);
+}
+function start(){if(!timer)timer=setInterval(tick,220);}
 function stop(){if(timer){clearInterval(timer);timer=0;}}
 try{var mo=new MutationObserver(function(){if(stage())start();});mo.observe(document.body,{childList:true});if(stage())start();}catch(e){}
 })();
 </script>
-<style id="iq-vfwide-css">.vfl-card .vfw-pic{position:absolute;pointer-events:none;z-index:3;opacity:0;translate:40px 0;transition:opacity .45s ease,translate .6s ease}
-.vfl-card .vfw-pic.on{translate:0 0}
-.vfl-card .vfw-low{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;pointer-events:none;z-index:2;opacity:0;transition:opacity .45s ease}
-.vfl-card .vfw-low.on{opacity:1}
-.vfl-card .vfw-low img{max-width:130px;object-fit:contain;mix-blend-mode:multiply}
-.vfl-card .vfw-pic.on{opacity:1}
-.vfl-card .vfw-pic img{display:block;width:var(--vfw-w,0);height:var(--vfw-h,0);object-fit:contain;border-radius:14px;box-shadow:0 0 0 1px rgba(123,30,59,.22),0 10px 24px -12px rgba(60,20,30,.55);transition:width .35s ease,height .35s ease}
-@media (prefers-reduced-motion:reduce){.vfl-card .vfw-pic,.vfl-card .vfw-pic img{transition:none}}</style><script id="iqf-pic">
+<style id="iq-vfwide-css">.vfl-card .vfw-pic,.vfl-card .vfw-low{position:absolute;pointer-events:none;z-index:3;opacity:0;transition:opacity .45s ease,translate .6s ease}
+.vfl-card .vfw-pic{translate:40px 0}
+.vfl-card .vfw-low{z-index:2}
+.vfl-card .vfw-pic.on,.vfl-card .vfw-low.on{opacity:1;translate:0 0}
+.vfl-card .vfw-pic img{display:block;object-fit:contain;border-radius:14px;box-shadow:0 0 0 1px rgba(123,30,59,.22),0 10px 24px -12px rgba(60,20,30,.55)}
+.vfl-card .vfw-low img{display:block;object-fit:contain;mix-blend-mode:multiply}
+@media (prefers-reduced-motion:reduce){.vfl-card .vfw-pic,.vfl-card .vfw-low{transition:none}}</style><script id="iqf-pic">
 /* IQRA Vocab-Flow pictures: a short animated picture inside Vocab Flow / Word Play.
    Self-contained and fail-safe: any problem = the normal slideshow just continues. Delete this block to remove. */
 (function(){'use strict';
@@ -19677,7 +19736,7 @@ function pump(){
       if(b){c.src=URL.createObjectURL(b);var o=idx();o[sk]=Date.now();idxSave(o);return done(true);}
       var P=window.IqraPics,M=window.IqraMedia;
       P.lookup(c.word,slugOf(c.fi)).then(function(it){
-        if(!it)return done(false);
+        if(!it||String(it.w||'').toLowerCase()!==c.word)return done(false); /* never another word's picture */
         var urls=[];try{urls=M.urls(it,'m')||[];}catch(e){}
         var viaImg=function(){var im=new Image();M.open(im,it).then(function(){c.src=im.currentSrc||im.src;done(!!c.src);},function(){done(false);});};
         if(/Electron/.test(navigator.userAgent)&&M.saved){M.saved(it).then(function(u){if(u){c.src=u;done(true);}else if(urls.length)fetchBlob(urls).then(function(b2){c.src=URL.createObjectURL(b2);stPut(sk,b2);done(true);},viaImg);else viaImg();});return;}
@@ -19798,13 +19857,10 @@ window.__iqfPic={get:need,DUR:E+H+X,forExport:forExport,drawExport:drawExport,sh
         if(c.st!=='ok'){if(performance.now()-p.t0>WAIT){p.s=3;return false;}return true;}
         var card=st.els&&st.els.card;if(!card){p.s=3;return false;}
         var ch=card.clientHeight,cr=card.getBoundingClientRect(),top=ch*.36;
-        try{var wl=p.word.toLowerCase(),best=0,hb=0,all=card.querySelectorAll('*');
-          for(var q=0;q<all.length;q++){var el=all[q];if(el.closest&&el.closest('.iqf-pic'))continue;
-            var tx=(el.textContent||'').replace(/\s+/g,'').toLowerCase();
-            if(tx!==wl.replace(/\s+/g,'')||el.children.length>12)continue;
-            var cs=getComputedStyle(el),fs=parseFloat(cs.fontSize)||0,rr=el.getBoundingClientRect();
-            if(rr.height>0&&fs>=best&&rr.height<ch*.3){best=fs;hb=rr.bottom-cr.top;}}
-          if(hb){hb+=(st.vstyle==='bar'?54:6);if(hb>ch*.1&&hb<ch*.62)top=hb;}}catch(e){}
+        try{var hb=0,lay=card.querySelectorAll('.vfl-layer'),root=lay[lay.length-1]||card;
+          var shown=function(e){for(;e&&e!==card;e=e.parentElement){var q=getComputedStyle(e);if(q.display==='none'||q.visibility==='hidden'||parseFloat(q.opacity)<.3)return false;}return true;};
+          [].forEach.call(root.querySelectorAll('.vfl-word,.pron'),function(e){if(!shown(e))return;var g=document.createRange();g.selectNodeContents(e);var rr=g.getBoundingClientRect();if(rr.height>0&&rr.bottom-cr.top>hb)hb=rr.bottom-cr.top;});
+          if(hb){hb+=12;if(hb>ch*.1&&hb<ch*.62)top=hb;}}catch(e){}
         var sty=STY[(styleN++)%STY.length];p.sty=sty;p.o=build(st,sty,c.src,card,Math.round(top));p.c=0;p.s=1;
         if(sty==='brush')brushSound(SNDo,sndOn,st.speed||1);
         paint(p.o,sty,0);return true;}
@@ -21624,7 +21680,7 @@ var add=L.map(function(a){return Object.assign({},base,{id:'lk-'+a[0],name:a[1],
 var at=T.map(function(t){return t.id}).indexOf('classic');T.splice.apply(T,[at<0?1:at,0].concat(add));})();
 </script>
 
-<script id="iq-ppt" src="code/iq-ppt.js?v=690ee29a" data-code></script>
+<script id="iq-ppt" src="code/iq-ppt.js?v=f047c419" data-code></script>
 <script id="iq-vc-lux">
 /* V-card looks made from the liked slide designs (backgrounds; added beside the old ones, nothing removed) */
 (function(){var V=window.VCard;if(!V||!V.themes)return;var T=V.themes,base=T.filter(function(t){return t.id==='sand'})[0];if(!base)return;
