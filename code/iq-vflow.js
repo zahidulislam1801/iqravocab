@@ -3286,6 +3286,45 @@ function renderWordAudio(evs,spans,sp,durMs,tailSec){
  return p;}
 function opusHead(){var b=new Uint8Array(19);b.set([79,112,117,115,72,101,97,100],0);b[8]=1;b[9]=2;b[10]=312&255;b[11]=312>>8;b[12]=48000&255;b[13]=(48000>>8)&255;b[14]=(48000>>16)&255;b[15]=0;b[16]=0;b[17]=0;b[18]=0;return b;}
 
+/* Video export: the small pictures (version 2 wide, version 3 black and white), placed as on screen.
+   The text of the word is measured first, so a picture never sits on it. A missing version stays missing. */
+async function vxPic(word,v){
+ try{var P=window.IqraPics,M=window.IqraMedia;if(!P||!M||!P.version||(P.cfg&&P.cfg.on===false))return null;
+  var w=String(word||'').toLowerCase(),it=await P.lookup(w,'');if(!it||String(it.w||'').toLowerCase()!==w)return null;
+  it=await P.version(it,v);if(!it)return null;var urls=M.urls(it,'m')||[];
+  for(var i=0;i<urls.length;i++){try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort();},8000),r=await fetch(urls[i],{signal:ac.signal,mode:'cors'}),bl=r.ok&&await r.blob();clearTimeout(tm);
+    if(bl&&bl.size>500){var u0=URL.createObjectURL(bl),u=window.IqraBlur?await IqraBlur.src(u0,it):u0,im=new Image();
+     await new Promise(function(ok,no){im.onload=ok;im.onerror=no;im.src=u;});if(u!==u0)URL.revokeObjectURL(u);URL.revokeObjectURL(u0);return im;}}catch(e){}}
+ }catch(e){}return null;}
+/* boxes of everything written on the frame, sampled over the life of the word */
+function vxRects(ctx,W,H,sc,dur,opts){
+ var R=[],names=['fillText','strokeText','drawImage'],keep={};
+ names.forEach(function(n){keep[n]=ctx[n];ctx[n]=function(){var a=arguments;try{
+   if(ctx.globalAlpha>.1){var x,y,w,h;
+    if(n==='drawImage'){var k=a.length>8?5:1;x=a[k];y=a[k+1];w=a.length>3?a[k+2]:a[0].width;h=a.length>3?a[k+3]:a[0].height;}
+    else{var m=ctx.measureText(a[0]),l=m.actualBoundingBoxLeft,t=m.actualBoundingBoxAscent;x=a[1]-l;y=a[2]-t;w=l+m.actualBoundingBoxRight;h=t+m.actualBoundingBoxDescent;if(!String(a[0]).trim())w=0;}
+    var T=ctx.getTransform(),xs=[],ys=[];[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(function(q){xs.push(T.a*q[0]+T.c*q[1]+T.e);ys.push(T.b*q[0]+T.d*q[1]+T.f);});
+    var r={l:Math.min.apply(null,xs),r:Math.max.apply(null,xs),t:Math.min.apply(null,ys),b:Math.max.apply(null,ys)};
+    if(w>0&&h>0&&r.b-r.t<Math.min(W,H)*.3&&(n!=='drawImage'||r.r-r.l<Math.min(W,H)*.25))R.push(r);}  /* ghost letters, glows and backgrounds do not count; the logo does */
+  }catch(e){}return keep[n].apply(ctx,a);};});
+ try{for(var k=2;k<=80;k++)renderFrame(ctx,W,H,sc,dur*k/80,0,opts);}finally{names.forEach(function(n){ctx[n]=keep[n];});}
+ return R;}
+function vxPlace(R,W,H,two,three,oneOnly){
+ var out=[],S=Math.min(W,H),pad=S*.018; /* sizes follow the short side, so a landscape video gets its pictures too */
+ function free(x,y,w,h){return !R.some(function(r){return r.l<x+w+pad&&r.r>x-pad&&r.t<y+h+pad&&r.b>y-pad;});}
+ function add(im,x,y,w,h,mul){out.push({im:im,x:x,y:y,w:w,h:h,mul:mul});R=R.concat([{l:x,r:x+w,t:y,b:y+h}]);}
+ if(two){var ratio=Math.max(1,(two.naturalWidth/two.naturalHeight)||2.5),done=false;
+  for(var pw=S*.56;pw>=S*.28&&!done;pw-=S*.04){var ph=pw/ratio;if(ph>H*.16)continue;
+   for(var y=H*.04;y<H-ph-H*.03;y+=H*.01){if(free((W-pw)/2,y,pw,ph)){add(two,(W-pw)/2,y,pw,ph,false);done=true;break;}}}}
+ if(three&&!(oneOnly&&out.length)){for(var z=S*.23;z>=S*.15;z-=S*.02){var m=S*.035,spots=[[W-z-m,H-z-m],[m,H-z-m],[m,m]],hit=null;
+   for(var i=0;i<3&&!hit;i++)if(free(spots[i][0],spots[i][1],z,z))hit=spots[i];if(hit){add(three,hit[0],hit[1],z,z,true);break;}}}
+ return out;}
+function vxDraw(c,W,list,k){
+ var a=Math.min(1,Math.max(0,k));if(!a)return;
+ list.forEach(function(p){var iw=p.im.naturalWidth,ih=p.im.naturalHeight,z=Math.min(p.w/iw,p.h/ih),w=iw*z,h=ih*z,x=p.x+(p.w-w)/2+(p.mul?0:(1-a)*W*.1),y=p.y+(p.h-h)/2;
+  c.save();c.globalAlpha=a;if(p.mul)c.globalCompositeOperation='multiply';
+  else{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,W*.035);else c.rect(x,y,w,h);c.clip();}
+  c.drawImage(p.im,x,y,w,h);c.restore();});}
 async function generateVideo(o,ui){
  /* o: {list,off,speed,hold,type,keep,ratio,quality,fps} ; ui: {progress(frac,text),cancelled()} */
  var rt=o.ratio,q=o.quality,fps=o.fps||30;
@@ -3345,6 +3384,7 @@ async function generateVideo(o,ui){
     var sc=ES.scene;sc.reg=ES.reg.slice();sc.typed=ES.typed;sc.hue=ES.hue;sc.brand=parseColor(ES.brandCol||'#0A6D9C');if(!sc.tk)sc.tk=ES.themeTok;
     var pic=null,pT=0,pF=0,pS=0;try{if(window.__iqfPic&&ES.picT>0&&ES.picT<ES.dur-300){pic=await __iqfPic.forExport(ES.list[wi],(typeof CUR_FI==='undefined'?-1:CUR_FI));if(pic){pT=ES.picT;pF=Math.ceil(pT/o.speed/frameMs);pS=Math.ceil(__iqfPic.DUR/frameMs);}}}catch(e){pic=null;pS=0;}
     var dur=ES.dur,steps=Math.ceil(dur/o.speed/frameMs)+pS;
+    var small=[];try{var wd=ES.list[wi]&&ES.list[wi].w,two=await vxPic(wd,2),three=await vxPic(wd,3);if(two||three){var fo={logo:true,logoPos:o.logoPos||VS.logoPos};small=vxPlace(vxRects(ctx,W,H,sc,dur,fo),W,H,two,three,ES.vstyle==='bar'||VS.vstyle==='bar');}}catch(e){small=[];}
     durSum+=steps*frameMs;estTotal=durSum/(wi+1)*n;
     /* this word's sound */
     if(wantAudio&&(aOk||actx)){
@@ -3367,6 +3407,7 @@ async function generateVideo(o,ui){
       var inP=pS&&f>=pF&&f<pF+pS,ff=pS&&f>=pF+pS?f-pS:f,t=inP?pT:Math.min(dur,ff*frameMs*o.speed),clock=gFrame*frameMs;
       renderFrame(ctx,W,H,sc,t,clock,{logo:true,logoPos:o.logoPos||VS.logoPos});
       if(inP)__iqfPic.drawExport(ctx,W,H,pic,(f-pF)*frameMs);
+      else if(small.length)vxDraw(ctx,W,small,(t-dur*.3)/700);
       if(useCodec){
         var vf=new VideoFrame(canvas,{timestamp:Math.round(gFrame*1000000/fps),duration:Math.round(1000000/fps)});
         enc.encode(vf,{keyFrame:gFrame%(fps*2)===0});vf.close();
