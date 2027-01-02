@@ -32,7 +32,7 @@
   var JF = {};
   function netJson(urls, key, name) {
     if (JF[name]) return JF[name];
-    var o = order(urls, key);
+    var o = order(urls, key).sort(function (a, b) { return (HAVE[abs(b[0])] || 0) - (HAVE[abs(a[0])] || 0); });
     var p = JF[name] = race(o.length, function (k, ok, no) {
       var u = o[k], c = new AbortController(), t = setTimeout(function () { c.abort(); }, TIMEOUT);
       fetch(u[0], { signal: c.signal }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -60,11 +60,19 @@
     return m.concat(x);
   };
   /* tier: b = ঝাপসা (~৩ KB), t = মোবাইল থাম্বনেইল (২৫০px, ~১৫ KB), td = ডেস্কটপ থাম্বনেইল (৪০০px, ~৫০ KB), m = মাঝারি (৮০০px), f = পূর্ণ। b,t,td থাকে iqra-media-তে; m,f থাকে ছবি-রেপোতে। */
+  /* pictures already saved on this device: a saved big picture also serves the small places */
+  var HAVE = {};
+  function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
+  if (g.caches) g.caches.open("iqpdfpics").then(function (c) { return c.keys(); }).then(function (k) { k.forEach(function (r) { HAVE[r.url] = 1; }); }).catch(function () { });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.type === "iq-pic") HAVE[e.data.url] = 1; });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { });
+  IM.have = function (u) { HAVE[abs(u)] = 1; };
   IM.urls = function (it, tier) {
     var b = IM.idx.bases, p = it[tier], list;
     var q = it.v ? "?v=" + it.v : "";      // ছবি বদলালে v বদলায় → পুরনো জমা (cache) ছবি আর দেখায় না
     if (tier === "b" || tier === "t" || tier === "td") { list = b.site.map(function (x) { return x + "/" + p + q; }); if (tier === "b" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) list.unshift("pics/" + p); if (it.d && tier !== "b") list.push("https://drive.google.com/thumbnail?id=" + it.d + "&sz=w" + (tier === "td" ? 400 : 250)); }
     else { list = (b.img[it.s] || []).map(function (x) { return x + "/" + p + q; }); if (it.d) list.push(tier === "m" ? "https://drive.google.com/thumbnail?id=" + it.d + "&sz=w800" : b.drive + it.d); }
+    if (tier === "t" || tier === "td") list = IM.urls(it, "m").filter(function (u) { return HAVE[abs(u)]; }).concat(list);
     return list;
   };
   /* ডেস্কটপ কি? বড় পর্দা + মাউস + ধীর নেটওয়ার্ক/ডেটা-সেভার বন্ধ হলে ডেস্কটপ থাম্বনেইল (400px) আসবে; নাহলে মোবাইলেরটা (250px) */
@@ -83,7 +91,7 @@
     });
   }
   function loadInto(img, urls, key, rank) {
-    var o = order(urls, key);
+    var o = order(urls, key).sort(function (a, b) { return (HAVE[abs(b[0])] || 0) - (HAVE[abs(a[0])] || 0); });
     return race(o.length, function (k, ok, no) {
       var u = o[k], t = new Image(), timer = setTimeout(function () { t.onload = t.onerror = null; no(); }, TIMEOUT);
       t.onload = function () { clearTimeout(timer); ok(u); };
