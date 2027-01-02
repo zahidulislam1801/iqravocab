@@ -107,6 +107,18 @@ function networkFirst(r,key,wait){
   });
 }
 
+function picture(r,e){
+  return caches.open('iqpdfpics').then(function(c){return c.match(r.url).then(function(h){
+    if(h)return h;
+    return fetch(r.url,{mode:'cors',credentials:'omit'}).then(function(n){
+      if(n.ok)e.waitUntil(c.put(r.url,n.clone()).then(function(){return self.clients.matchAll();}).then(function(l){l.forEach(function(x){x.postMessage({type:'iq-pic',url:r.url});});}).catch(function(){}));
+      return n;
+    }).catch(function(){
+      return fetch(r).catch(function(){return caches.open('iqpics').then(function(o){return o.match(r.url).then(function(x){var a=x&&x.headers.get('x-iq-alias');return a?o.match(a):x;});}).then(function(x){return x||Response.error();});});
+    });
+  });});
+}
+
 self.addEventListener('fetch',function(e){
   var r=e.request;
   if(r.method!=='GET')return;
@@ -114,12 +126,10 @@ self.addEventListener('fetch',function(e){
   if(u.protocol!=='http:'&&u.protocol!=='https:')return;
   var same=u.origin===self.location.origin;
   var font=FONT_HOSTS.indexOf(u.hostname)>-1;
-  if(!same&&!font)return;                                   /* Firebase, APIs, auth: never touched */
-  if(!same&&r.method==='GET'&&r.destination==='image'&&/iqra-media/.test(u.href)){   /* word pictures: network first, saved small copy when offline */
-    e.respondWith(fetch(r).catch(function(){return caches.open('iqpics').then(function(c){return c.match(u.href).then(function(h){
-      var a=h&&h.headers.get('x-iq-alias');return a?c.match(a):h;}).then(function(h){return h||Response.error();});});}));
-    return;
-  }
+  /* word pictures: saved copy first, one store shared with the PDF maker; a changed picture has a new ?v= address */
+  var img=/\.(webp|jpe?g|png)$/i.test(u.pathname)&&(same?/\/iqra-media/.test(u.pathname):/(\.pages\.dev|\.github\.io|^cdn\.jsdelivr\.net|^raw\.githubusercontent\.com)$/.test(u.hostname));
+  if(img){e.respondWith(picture(r,e));return;}
+  if(!same&&!font)return;
   if(same&&/(^|\/)(firebase-messaging-sw|sw)\.js$/.test(u.pathname))return;   /* worker scripts: always straight from the network */
   if(same&&/\/(data\/(pack\d\.js|d\/[\w-]+\.json|f\/\w+\.(?:woff2|ttf|otf))|code\/[\w-]+\.js)$/.test(u.pathname)){   /* code and data: saved copy first */
     e.respondWith(caches.open(DATA).then(function(c){return c.match(r).then(function(h){
